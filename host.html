@@ -37,8 +37,8 @@
       <h2>切換遊戲階段</h2>
       <div class="btn-row">
         <button class="btn secondary" id="btn-phase-lobby">等待大廳</button>
-        <button class="btn secondary" id="btn-phase-riddle">猜謎遊戲</button>
         <button class="btn secondary" id="btn-phase-blind10">盲按 10 秒</button>
+        <button class="btn secondary" id="btn-phase-tug">狂點拔河</button>
         <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
         <button class="btn danger" id="btn-reset">重置全部</button>
       </div>
@@ -53,19 +53,6 @@
       <div id="team-controls" class="ranking-list"></div>
     </div>
 
-    <!-- 猜謎控制面板 -->
-    <div class="card hidden" id="panel-riddle">
-      <h2>猜謎進度控制（第 <span id="q-index">1</span> / <span id="q-total">1</span> 題）</h2>
-      <div id="q-text" class="question-text" style="font-size: 1.35rem;"></div>
-      <div class="hint-text" id="q-hint"></div>
-      <div class="hint-text">主持人可見答案：<strong id="q-answer" style="color: var(--gold);"></strong></div>
-      <div class="btn-row">
-        <button class="btn secondary" id="btn-prev">← 上一題</button>
-        <button class="btn gold" id="btn-toggle-answer">公布答案</button>
-        <button class="btn secondary" id="btn-next">下一題 →</button>
-      </div>
-    </div>
-
     <!-- 盲按 10 秒排名面板 -->
     <div class="card hidden" id="panel-blind10">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -77,6 +64,20 @@
       </div>
       <div id="b10-team-awards" class="ranking-list"></div>
       <div id="b10-ranking" class="ranking-list"></div>
+    </div>
+
+    <!-- 狂點螢幕拔河面板 -->
+    <div class="card hidden" id="panel-tug">
+      <h2>狂點螢幕大戰（10 秒全組 PK）</h2>
+      <div id="tug-host-timer" class="tug-timer">準備中</div>
+      <div id="tug-host-bars" class="tug-multi-list"></div>
+      <div id="tug-host-result" class="answer-box hidden"></div>
+      <div class="btn-row">
+        <button class="btn gold" id="btn-tug-start">開始 10 秒拔河！</button>
+        <button class="btn secondary" id="btn-tug-reset">重置拔河</button>
+      </div>
+      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
+      <div id="tug-host-ranking" class="ranking-list"></div>
     </div>
 
     <!-- 結束畫面面板 -->
@@ -143,22 +144,23 @@
 
     const phaseLabels = {
       lobby: '等待大廳',
-      riddle: '猜謎遊戲進行中',
       blind10: '盲按 10 秒挑戰中',
+      tug: '狂點螢幕拔河中',
       ended: '活動結束',
     };
 
     let currentData = {};
+    let tugTimerInterval = null;
 
     function showPanel(panel) {
-      document.getElementById('panel-riddle').classList.toggle('hidden', panel !== 'riddle');
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
+      document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const map = {
         lobby: 'btn-phase-lobby',
-        riddle: 'btn-phase-riddle',
         blind10: 'btn-phase-blind10',
+        tug: 'btn-phase-tug',
         ended: 'btn-phase-ended',
       };
       Object.entries(map).forEach(([key, id]) => {
@@ -182,13 +184,36 @@
       showPanel('lobby');
       roomRef.child('state').update({ phase: 'lobby' });
     });
-    document.getElementById('btn-phase-riddle').addEventListener('click', () => {
-      showPanel('riddle');
-      roomRef.child('state').update({ phase: 'riddle', showAnswer: false });
-    });
     document.getElementById('btn-phase-blind10').addEventListener('click', () => {
       showPanel('blind10');
       roomRef.child('state').update({ phase: 'blind10' });
+    });
+    document.getElementById('btn-phase-tug').addEventListener('click', () => {
+      showPanel('tug');
+      roomRef.child('state').update({ phase: 'tug' });
+    });
+    document.getElementById('btn-tug-start').addEventListener('click', () => {
+      const startAt = Date.now() + 3000;
+      roomRef.update({
+        tug: {
+          status: 'running',
+          startAt,
+          endAt: startAt + 10000,
+        },
+        tugCounts: null,
+        tugPlayerCounts: null,
+      });
+    });
+    document.getElementById('btn-tug-reset').addEventListener('click', () => {
+      roomRef.update({
+        tug: {
+          status: 'ready',
+          startAt: 0,
+          endAt: 0,
+        },
+        tugCounts: null,
+        tugPlayerCounts: null,
+      });
     });
     document.getElementById('btn-phase-ended').addEventListener('click', () => {
       showPanel('ended');
@@ -212,21 +237,6 @@
         blind10TeamAwards: null,
       });
     });
-    document.getElementById('btn-prev').addEventListener('click', () => {
-      const idx = (currentData.state?.questionIndex || 0);
-      if (idx > 0) roomRef.child('state').update({ questionIndex: idx - 1, showAnswer: false });
-    });
-    document.getElementById('btn-next').addEventListener('click', () => {
-      const idx = (currentData.state?.questionIndex || 0);
-      if (idx < window.RIDDLES.length - 1) {
-        roomRef.child('state').update({ questionIndex: idx + 1, showAnswer: false });
-      }
-    });
-    document.getElementById('btn-toggle-answer').addEventListener('click', () => {
-      const cur = !!currentData.state?.showAnswer;
-      roomRef.child('state/showAnswer').set(!cur);
-    });
-
     function scoreBlind10Teams() {
       const state = currentData.state || {};
       if (state.blind10Scored) return;
@@ -325,22 +335,15 @@
       showPanel(state.phase);
       document.getElementById('current-phase-label').textContent = phaseLabels[state.phase] || state.phase;
 
-      // 猜謎
-      const qIdx = Math.min(state.questionIndex || 0, window.RIDDLES.length - 1);
-      const riddle = window.RIDDLES[qIdx];
-      document.getElementById('q-index').textContent = qIdx + 1;
-      document.getElementById('q-total').textContent = window.RIDDLES.length;
-      document.getElementById('q-text').textContent = riddle.question;
-      document.getElementById('q-hint').textContent = riddle.hint ? `提示：${riddle.hint}` : '';
-      document.getElementById('q-answer').textContent = riddle.answer;
-      document.getElementById('btn-prev').disabled = qIdx <= 0;
-      document.getElementById('btn-next').disabled = qIdx >= window.RIDDLES.length - 1;
-      document.getElementById('btn-toggle-answer').textContent = state.showAnswer ? '隱藏答案' : '公布答案';
+      // 只顯示有成員的組別（若全場尚無人加入則顯示全部）
+      const activeTeamIds = Object.keys(teamsObj).sort().filter((id) =>
+        players.length === 0 || players.some((p) => p.teamId === id)
+      );
 
       // 組別計分板
       const teamControls = document.getElementById('team-controls');
       teamControls.innerHTML = '';
-      ['t1', 't2', 't3', 't4'].forEach((id) => {
+      activeTeamIds.forEach((id) => {
         const team = teamsObj[id] || DEFAULT_TEAMS[id];
         const members = players.filter((p) => p.teamId === id);
         const row = document.createElement('div');
@@ -405,6 +408,97 @@
         awardEl.appendChild(row);
       });
       renderRanking(document.getElementById('b10-ranking'), ranking);
+
+      // 狂點螢幕大戰（多組即時進度條，僅顯示有人的組別）
+      const TEAM_COLORS = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+      const tug = currentData.tug || { status: 'ready', startAt: 0, endAt: 0 };
+      const tugCounts = currentData.tugCounts || {};
+      const teamStats = activeTeamIds.map((id) => ({
+        id,
+        name: (teamsObj[id] || DEFAULT_TEAMS[id] || { name: id }).name,
+        count: tugCounts[id] || 0,
+        color: TEAM_COLORS[id] || '#fb6b01',
+      }));
+      const maxCnt = Math.max(1, ...teamStats.map((s) => s.count));
+      const hostBarsEl = document.getElementById('tug-host-bars');
+      hostBarsEl.innerHTML = '';
+      teamStats.forEach((s) => {
+        const pct = Math.round((s.count / maxCnt) * 100);
+        const row = document.createElement('div');
+        row.className = 'tug-multi-row';
+        row.innerHTML = `
+          <div class="tug-multi-head">
+            <span style="color:${s.color};">${s.name}</span>
+            <span>${s.count} 下</span>
+          </div>
+          <div class="tug-multi-track">
+            <div class="tug-multi-fill" style="width:${pct}%; background:${s.color};"></div>
+          </div>`;
+        hostBarsEl.appendChild(row);
+      });
+
+      const tugTimerEl = document.getElementById('tug-host-timer');
+      const tugResultEl = document.getElementById('tug-host-result');
+      if (tugTimerInterval) clearInterval(tugTimerInterval);
+      if (tug.status === 'running') {
+        const startAt = tug.startAt || 0;
+        const updateTimer = () => {
+          const now = Date.now();
+          if (now < startAt) {
+            const readySec = Math.ceil((startAt - now) / 1000);
+            tugTimerEl.textContent = `預備倒數：${readySec}`;
+            tugResultEl.classList.add('hidden');
+            return;
+          }
+          const left = Math.max(0, (tug.endAt - now) / 1000);
+          if (left > 0) {
+            tugTimerEl.textContent = `倒數 ${left.toFixed(1)} 秒`;
+            tugResultEl.classList.add('hidden');
+          } else {
+            clearInterval(tugTimerInterval);
+            tugTimerEl.textContent = '時間到！';
+            const sorted = [...teamStats].sort((a, b) => b.count - a.count);
+            if (sorted[0] && sorted[0].count > 0) {
+              tugResultEl.textContent = `🏆 第 1 名：${sorted[0].name}（${sorted[0].count} 下）`;
+            } else {
+              tugResultEl.textContent = '本回合無人點擊';
+            }
+            tugResultEl.classList.remove('hidden');
+          }
+        };
+        updateTimer();
+        tugTimerInterval = setInterval(updateTimer, 100);
+      } else {
+        tugTimerEl.textContent = '準備中';
+        tugResultEl.classList.add('hidden');
+      }
+
+      // 狂點拔河個人次數排名
+      const tugRankEl = document.getElementById('tug-host-ranking');
+      const tugPlayers = Object.values(currentData.tugPlayerCounts || {}).sort((a, b) => (b.count || 0) - (a.count || 0));
+      tugRankEl.innerHTML = '';
+      if (!tugPlayers.length) {
+        tugRankEl.innerHTML = '<span class="hint-text">尚未有人點擊</span>';
+      } else {
+        tugPlayers.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          if (idx === 0) row.classList.add('rank-best');
+          const left = document.createElement('div');
+          left.textContent = `#${idx + 1} ${p.nickname} (${p.teamName || ''})`;
+          if (idx === 0) {
+            const b = document.createElement('span');
+            b.className = 'rank-badge';
+            b.textContent = '👑 手速王';
+            left.appendChild(b);
+          }
+          const right = document.createElement('strong');
+          right.textContent = `${p.count || 0} 下`;
+          row.appendChild(left);
+          row.appendChild(right);
+          tugRankEl.appendChild(row);
+        });
+      }
 
       // 已加入玩家
       document.getElementById('player-count').textContent = players.length;

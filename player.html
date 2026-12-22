@@ -48,14 +48,6 @@
         <div id="lobby-players" class="player-list" style="justify-content: center;"></div>
       </div>
 
-      <!-- 階段：猜謎遊戲 -->
-      <div id="phase-riddle" class="card hidden">
-        <div class="badge">猜謎遊戲 · 第 <span id="riddle-index">1</span> / <span id="riddle-total">1</span> 題</div>
-        <div id="riddle-question" class="question-text"></div>
-        <div id="riddle-hint" class="hint-text"></div>
-        <div id="riddle-answer" class="answer-box hidden"></div>
-      </div>
-
       <!-- 階段：盲按 10 秒 -->
       <div id="phase-blind10" class="card hidden">
         <div class="badge">盲按 10 秒</div>
@@ -73,6 +65,20 @@
 
         <h3 style="color: var(--gold); font-size: 1.05rem; margin-top: 12px;">即時排名</h3>
         <div id="b10-ranking" class="ranking-list"></div>
+      </div>
+
+      <!-- 階段：狂點螢幕拔河 -->
+      <div id="phase-tug" class="card hidden">
+        <div class="badge">狂點螢幕大戰</div>
+        <div id="tug-player-timer" class="tug-timer">等待主持人開始</div>
+        <div id="tug-player-bars" class="tug-multi-list"></div>
+        <div id="tug-player-result" class="answer-box hidden"></div>
+        <div id="tug-action-area" style="margin-top: 16px;">
+          <button id="btn-tug-tap" class="tug-tap-btn" disabled>狂點！！</button>
+          <p id="tug-my-taps" class="subtitle" style="margin-top: 10px; margin-bottom: 0;">本回合你點了 0 下</p>
+        </div>
+        <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
+        <div id="tug-player-ranking" class="ranking-list"></div>
       </div>
 
       <!-- 階段：結束畫面 -->
@@ -117,9 +123,44 @@
     const scoreboardEl = document.getElementById('scoreboard');
 
     const phaseLobby = document.getElementById('phase-lobby');
-    const phaseRiddle = document.getElementById('phase-riddle');
     const phaseBlind10 = document.getElementById('phase-blind10');
+    const phaseTug = document.getElementById('phase-tug');
     const phaseEnded = document.getElementById('phase-ended');
+
+    const btnTugTap = document.getElementById('btn-tug-tap');
+    const tugMyTapsEl = document.getElementById('tug-my-taps');
+    const TEAM_COLORS = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+    let tugStartAt = 0;
+    let tugEndAt = 0;
+    let tugMyTaps = 0;
+    let tugPendingTaps = 0;
+    let tugFlushTimer = null;
+    let tugTimerInterval = null;
+    let lastTugEndAt = -1;
+
+    function flushTugTaps() {
+      if (tugPendingTaps <= 0 || !myInfo) return;
+      const n = tugPendingTaps;
+      tugPendingTaps = 0;
+      const inc = firebase.database.ServerValue.increment(n);
+      roomRef.update({
+        [`tugCounts/${myInfo.teamId}`]: inc,
+        [`tugPlayerCounts/${playerId}/id`]: playerId,
+        [`tugPlayerCounts/${playerId}/nickname`]: myInfo.nickname,
+        [`tugPlayerCounts/${playerId}/teamId`]: myInfo.teamId,
+        [`tugPlayerCounts/${playerId}/teamName`]: myInfo.teamName,
+        [`tugPlayerCounts/${playerId}/count`]: inc,
+      });
+    }
+
+    btnTugTap.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (!myInfo || now < tugStartAt || now >= tugEndAt) return;
+      tugMyTaps += 1;
+      tugPendingTaps += 1;
+      tugMyTapsEl.textContent = `本回合你點了 ${tugMyTaps} 下`;
+    });
 
     const blindOverlay = document.getElementById('blind-overlay');
     const btnB10Start = document.getElementById('btn-b10-start');
@@ -192,9 +233,12 @@
 
     blindOverlay.addEventListener('pointerdown', stopBlind10);
 
-    function renderScoreboard(teamsObj) {
+    function renderScoreboard(teamsObj, players) {
       scoreboardEl.innerHTML = '';
-      ['t1', 't2', 't3', 't4'].forEach((id) => {
+      const activeIds = ['t1', 't2', 't3', 't4'].filter((id) =>
+        !players || players.length === 0 || players.some((p) => p.teamId === id)
+      );
+      activeIds.forEach((id) => {
         const t = (teamsObj && teamsObj[id]) || { name: TEAM_NAMES[id], score: 0 };
         const card = document.createElement('div');
         card.className = 'score-card';
@@ -249,11 +293,11 @@
       const resultsObj = data.blind10Results || {};
       const ranking = Object.values(resultsObj).sort((a, b) => a.diffMs - b.diffMs);
 
-      renderScoreboard(data.teams);
+      renderScoreboard(data.teams, players);
 
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
-      phaseRiddle.classList.toggle('hidden', state.phase !== 'riddle');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
+      phaseTug.classList.toggle('hidden', state.phase !== 'tug');
       phaseEnded.classList.toggle('hidden', state.phase !== 'ended');
 
       // 大廳名單
@@ -267,23 +311,6 @@
         lobbyPlayers.appendChild(chip);
       });
 
-      // 猜謎
-      if (state.phase === 'riddle') {
-        const qIdx = Math.min(state.questionIndex || 0, window.RIDDLES.length - 1);
-        const riddle = window.RIDDLES[qIdx];
-        document.getElementById('riddle-index').textContent = qIdx + 1;
-        document.getElementById('riddle-total').textContent = window.RIDDLES.length;
-        document.getElementById('riddle-question').textContent = riddle.question;
-        document.getElementById('riddle-hint').textContent = riddle.hint ? `提示：${riddle.hint}` : '';
-        const ansBox = document.getElementById('riddle-answer');
-        if (state.showAnswer) {
-          ansBox.textContent = `答案：${riddle.answer}`;
-          ansBox.classList.remove('hidden');
-        } else {
-          ansBox.classList.add('hidden');
-        }
-      }
-
       // 盲按 10 秒重置偵測
       if (!resultsObj[playerId] && b10Submitted) {
         b10Submitted = false;
@@ -296,6 +323,121 @@
         renderRanking(ranking);
       } else {
         blindOverlay.classList.add('hidden');
+      }
+
+      // 狂點螢幕大戰（多組即時進度條）
+      if (state.phase === 'tug') {
+        const tug = data.tug || { status: 'ready', startAt: 0, endAt: 0 };
+        const tugCounts = data.tugCounts || {};
+        const teamsObj = data.teams || {};
+        const teamIds = Object.keys(TEAM_NAMES).filter((id) =>
+          players.length === 0 || players.some((p) => p.teamId === id)
+        );
+        const teamStats = teamIds.map((id) => ({
+          id,
+          name: (teamsObj[id] && teamsObj[id].name) || TEAM_NAMES[id],
+          count: tugCounts[id] || 0,
+          color: TEAM_COLORS[id] || '#fb6b01',
+        }));
+        const maxCnt = Math.max(1, ...teamStats.map((s) => s.count));
+        const playerBarsEl = document.getElementById('tug-player-bars');
+        playerBarsEl.innerHTML = '';
+        teamStats.forEach((s) => {
+          const pct = Math.round((s.count / maxCnt) * 100);
+          const row = document.createElement('div');
+          row.className = 'tug-multi-row';
+          row.innerHTML = `
+            <div class="tug-multi-head">
+              <span style="color:${s.color};">${s.name}</span>
+              <span>${s.count} 下</span>
+            </div>
+            <div class="tug-multi-track">
+              <div class="tug-multi-fill" style="width:${pct}%; background:${s.color};"></div>
+            </div>`;
+          playerBarsEl.appendChild(row);
+        });
+
+        tugStartAt = tug.startAt || 0;
+        tugEndAt = tug.endAt || 0;
+        btnTugTap.style.background = TEAM_COLORS[myInfo.teamId] || '#fb6b01';
+
+        if (tugEndAt !== lastTugEndAt) {
+          lastTugEndAt = tugEndAt;
+          tugMyTaps = 0;
+          tugPendingTaps = 0;
+          tugMyTapsEl.textContent = '本回合你點了 0 下';
+        }
+
+        const timerEl = document.getElementById('tug-player-timer');
+        const resultEl = document.getElementById('tug-player-result');
+        if (tugTimerInterval) clearInterval(tugTimerInterval);
+        if (tugFlushTimer) clearInterval(tugFlushTimer);
+
+        if (tug.status === 'running') {
+          tugFlushTimer = setInterval(flushTugTaps, 150);
+          const tick = () => {
+            const now = Date.now();
+            if (now < tugStartAt) {
+              const readySec = Math.ceil((tugStartAt - now) / 1000);
+              timerEl.textContent = `預備倒數：${readySec}`;
+              btnTugTap.disabled = true;
+              resultEl.classList.add('hidden');
+              return;
+            }
+            const left = Math.max(0, (tugEndAt - now) / 1000);
+            if (left > 0) {
+              timerEl.textContent = `倒數 ${left.toFixed(1)} 秒`;
+              btnTugTap.disabled = false;
+              resultEl.classList.add('hidden');
+            } else {
+              flushTugTaps();
+              clearInterval(tugTimerInterval);
+              clearInterval(tugFlushTimer);
+              btnTugTap.disabled = true;
+              timerEl.textContent = '時間到！';
+              const sorted = [...teamStats].sort((a, b) => b.count - a.count);
+              if (sorted[0] && sorted[0].count > 0) {
+                resultEl.textContent = `🏆 第 1 名：${sorted[0].name}（${sorted[0].count} 下）`;
+              } else {
+                resultEl.textContent = '本回合無人點擊';
+              }
+              resultEl.classList.remove('hidden');
+            }
+          };
+          tick();
+          tugTimerInterval = setInterval(tick, 100);
+        } else {
+          btnTugTap.disabled = true;
+          timerEl.textContent = '等待主持人開始';
+          resultEl.classList.add('hidden');
+        }
+
+        // 個人點擊次數排名
+        const tugRankEl = document.getElementById('tug-player-ranking');
+        const tugPlayers = Object.values(data.tugPlayerCounts || {}).sort((a, b) => (b.count || 0) - (a.count || 0));
+        tugRankEl.innerHTML = '';
+        if (!tugPlayers.length) {
+          tugRankEl.innerHTML = '<span class="hint-text">尚未有人點擊</span>';
+        } else {
+          tugPlayers.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'rank-item';
+            if (idx === 0) row.classList.add('rank-best');
+            const left = document.createElement('div');
+            left.textContent = `#${idx + 1} ${p.nickname} (${p.teamName || ''})`;
+            if (idx === 0) {
+              const b = document.createElement('span');
+              b.className = 'rank-badge';
+              b.textContent = '👑 手速王';
+              left.appendChild(b);
+            }
+            const right = document.createElement('strong');
+            right.textContent = `${p.count || 0} 下`;
+            row.appendChild(left);
+            row.appendChild(right);
+            tugRankEl.appendChild(row);
+          });
+        }
       }
     });
   </script>

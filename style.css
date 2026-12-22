@@ -341,3 +341,129 @@ select:focus {
   padding: 6px 12px;
   font-size: 0.9rem;
 }
+
+/* 狂點螢幕拔河 */
+.tug-bar-wrap {
+  width: 100%;
+  height: 36px;
+  background: #f0f0f0;
+  border-radius: 999px;
+  overflow: hidden;
+  display: flex;
+  border: 2px solid var(--border);
+  margin: 12px 0;
+}
+
+.tug-bar-a {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 12px;
+  transition: width 0.12s ease-out;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tug-bar-b {
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 12px;
+  transition: width 0.12s ease-out;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tug-scores {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 1.15rem;
+  margin-bottom: 6px;
+}
+
+.tug-tap-btn {
+  width: 100%;
+  height: 150px;
+  border-radius: 20px;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 800;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 8px 0 #c94e00;
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+
+.tug-tap-btn:active {
+  transform: translateY(5px);
+  box-shadow: 0 3px 0 #c94e00;
+}
+
+.tug-tap-btn.team-b {
+  background: #2563eb;
+  box-shadow: 0 8px 0 #1d4ed8;
+}
+
+.tug-tap-btn.team-b:active {
+  box-shadow: 0 3px 0 #1d4ed8;
+}
+
+.tug-tap-btn:disabled {
+  background: #cccccc;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.tug-timer {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-align: center;
+  margin: 8px 0;
+}
+
+.tug-multi-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.tug-multi-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tug-multi-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.98rem;
+}
+
+.tug-multi-track {
+  width: 100%;
+  height: 24px;
+  background: #f0f0f0;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.tug-multi-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.12s ease-out;
+}

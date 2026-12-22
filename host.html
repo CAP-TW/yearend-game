@@ -3,11 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>主持人控制台 - 尾牙互動遊戲</title>
+  <title>主持人控制台 - CAP 2027尾牙</title>
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="container wide">
+  <!-- 主持人密碼驗證層 -->
+  <div id="host-auth" class="container" style="max-width: 400px;">
+    <h1>主持人登入</h1>
+    <p class="subtitle">請輸入主持人密碼</p>
+    <form id="host-auth-form">
+      <input
+        type="password"
+        id="host-password-input"
+        placeholder="輸入密碼"
+        autocomplete="off"
+        required
+        style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border); background: #1b090b; color: var(--text); font-size: 1.05rem; margin-bottom: 12px;"
+      />
+      <div id="host-auth-error" class="error"></div>
+      <button type="submit" class="btn gold" style="width: 100%;">進入控制台</button>
+    </form>
+    <div class="center">
+      <a class="back-link" href="./index.html">← 返回首頁</a>
+    </div>
+  </div>
+
+  <div class="container wide hidden" id="host-main">
     <h1>主持人控制台</h1>
     <p class="subtitle">目前階段：<strong id="current-phase-label">等待大廳</strong></p>
 
@@ -16,10 +37,10 @@
       <h2>切換遊戲階段</h2>
       <div class="btn-row">
         <button class="btn secondary" id="btn-phase-lobby">等待大廳</button>
-        <button class="btn gold" id="btn-phase-riddle">猜謎遊戲</button>
-        <button class="btn gold" id="btn-phase-blind10">盲按 10 秒</button>
+        <button class="btn secondary" id="btn-phase-riddle">猜謎遊戲</button>
+        <button class="btn secondary" id="btn-phase-blind10">盲按 10 秒</button>
         <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
-        <button class="btn" id="btn-reset">重置全部</button>
+        <button class="btn danger" id="btn-reset">重置全部</button>
       </div>
     </div>
 
@@ -80,6 +101,35 @@
   <script src="./firebase-config.js"></script>
   <script src="./riddles.js"></script>
   <script>
+    // 主持人密碼驗證（簡單前端鎖）
+    const HOST_PASSWORD = '6666';
+    const hostAuth = document.getElementById('host-auth');
+    const hostMain = document.getElementById('host-main');
+    const hostAuthForm = document.getElementById('host-auth-form');
+    const hostPasswordInput = document.getElementById('host-password-input');
+    const hostAuthError = document.getElementById('host-auth-error');
+
+    function unlockHost() {
+      hostAuth.classList.add('hidden');
+      hostMain.classList.remove('hidden');
+    }
+
+    if (sessionStorage.getItem('host_unlocked') === '1') {
+      unlockHost();
+    }
+
+    hostAuthForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (hostPasswordInput.value === HOST_PASSWORD) {
+        sessionStorage.setItem('host_unlocked', '1');
+        unlockHost();
+      } else {
+        hostAuthError.textContent = '密碼錯誤，請重試';
+        hostPasswordInput.value = '';
+        hostPasswordInput.focus();
+      }
+    });
+
     firebase.initializeApp(window.FIREBASE_CONFIG);
     const db = firebase.database();
     const roomRef = db.ref('yearend');
@@ -104,6 +154,18 @@
       document.getElementById('panel-riddle').classList.toggle('hidden', panel !== 'riddle');
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
+
+      const map = {
+        lobby: 'btn-phase-lobby',
+        riddle: 'btn-phase-riddle',
+        blind10: 'btn-phase-blind10',
+        ended: 'btn-phase-ended',
+      };
+      Object.entries(map).forEach(([key, id]) => {
+        const el = document.getElementById(id);
+        el.classList.toggle('gold', key === panel);
+        el.classList.toggle('secondary', key !== panel);
+      });
     }
 
     // 初始化 Firebase 預設資料（若尚未存在）

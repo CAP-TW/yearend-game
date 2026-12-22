@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>主持人控制台 - 尾牙互動遊戲</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="container wide">
+    <h1>主持人控制台</h1>
+    <p class="subtitle">目前階段：<strong id="current-phase-label">等待大廳</strong></p>
+
+    <!-- 遊戲進程控制 -->
+    <div class="card">
+      <h2>切換遊戲階段</h2>
+      <div class="btn-row">
+        <button class="btn secondary" id="btn-phase-lobby">等待大廳</button>
+        <button class="btn gold" id="btn-phase-riddle">猜謎遊戲</button>
+        <button class="btn gold" id="btn-phase-blind10">盲按 10 秒</button>
+        <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
+        <button class="btn" id="btn-reset">重置全部</button>
+      </div>
+    </div>
+
+    <!-- 組別計分板（常駐顯示） -->
+    <div class="card" id="panel-scores">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin-bottom: 0;">組別與計分板</h2>
+        <button class="btn secondary" id="btn-reset-scores">分數歸零</button>
+      </div>
+      <div id="team-controls" class="ranking-list"></div>
+    </div>
+
+    <!-- 猜謎控制面板 -->
+    <div class="card hidden" id="panel-riddle">
+      <h2>猜謎進度控制（第 <span id="q-index">1</span> / <span id="q-total">1</span> 題）</h2>
+      <div id="q-text" class="question-text" style="font-size: 1.35rem;"></div>
+      <div class="hint-text" id="q-hint"></div>
+      <div class="hint-text">主持人可見答案：<strong id="q-answer" style="color: var(--gold);"></strong></div>
+      <div class="btn-row">
+        <button class="btn secondary" id="btn-prev">← 上一題</button>
+        <button class="btn gold" id="btn-toggle-answer">公布答案</button>
+        <button class="btn secondary" id="btn-next">下一題 →</button>
+      </div>
+    </div>
+
+    <!-- 盲按 10 秒排名面板 -->
+    <div class="card hidden" id="panel-blind10">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin-bottom: 0;">盲按 10 秒即時排名（<span id="b10-count">0</span> 人完成）</h2>
+        <div class="btn-row" style="margin-top: 0;">
+          <button class="btn gold" id="btn-score-blind10">結算組別加分</button>
+          <button class="btn secondary" id="btn-reset-blind10">重置盲按成績</button>
+        </div>
+      </div>
+      <div id="b10-team-awards" class="ranking-list"></div>
+      <div id="b10-ranking" class="ranking-list"></div>
+    </div>
+
+    <!-- 結束畫面面板 -->
+    <div class="card hidden center" id="panel-ended">
+      <h2>活動結束</h2>
+      <p class="hint-text">目前已切換至結束畫面，所有參加者都會看到結束訊息。</p>
+    </div>
+
+    <!-- 已加入玩家列表（常駐顯示） -->
+    <div class="card" id="panel-lobby">
+      <h2>已加入玩家（<span id="player-count">0</span> 人）</h2>
+      <div id="player-list" class="player-list"></div>
+    </div>
+
+    <div class="center">
+      <a class="back-link" href="./index.html">← 返回首頁</a>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+  <script src="./riddles.js"></script>
+  <script>
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    const db = firebase.database();
+    const roomRef = db.ref('yearend');
+
+    const DEFAULT_TEAMS = {
+      t1: { id: 't1', name: '第 1 組', score: 0 },
+      t2: { id: 't2', name: '第 2 組', score: 0 },
+      t3: { id: 't3', name: '第 3 組', score: 0 },
+      t4: { id: 't4', name: '第 4 組', score: 0 },
+    };
+
+    const phaseLabels = {
+      lobby: '等待大廳',
+      riddle: '猜謎遊戲進行中',
+      blind10: '盲按 10 秒挑戰中',
+      ended: '活動結束',
+    };
+
+    let currentData = {};
+
+    function showPanel(panel) {
+      document.getElementById('panel-riddle').classList.toggle('hidden', panel !== 'riddle');
+      document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
+      document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
+    }
+
+    // 初始化 Firebase 預設資料（若尚未存在）
+    roomRef.once('value', (snap) => {
+      if (!snap.exists()) {
+        roomRef.set({
+          state: { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false },
+          teams: DEFAULT_TEAMS,
+        });
+      }
+    });
+
+    document.getElementById('btn-phase-lobby').addEventListener('click', () => {
+      showPanel('lobby');
+      roomRef.child('state').update({ phase: 'lobby' });
+    });
+    document.getElementById('btn-phase-riddle').addEventListener('click', () => {
+      showPanel('riddle');
+      roomRef.child('state').update({ phase: 'riddle', showAnswer: false });
+    });
+    document.getElementById('btn-phase-blind10').addEventListener('click', () => {
+      showPanel('blind10');
+      roomRef.child('state').update({ phase: 'blind10' });
+    });
+    document.getElementById('btn-phase-ended').addEventListener('click', () => {
+      showPanel('ended');
+      roomRef.child('state').update({ phase: 'ended' });
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      showPanel('lobby');
+      roomRef.update({
+        state: { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false },
+        blind10Results: null,
+        blind10TeamAwards: null,
+      });
+    });
+    document.getElementById('btn-reset-scores').addEventListener('click', () => {
+      roomRef.child('teams').set(DEFAULT_TEAMS);
+    });
+    document.getElementById('btn-reset-blind10').addEventListener('click', () => {
+      roomRef.update({
+        'state/blind10Scored': false,
+        blind10Results: null,
+        blind10TeamAwards: null,
+      });
+    });
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      const idx = (currentData.state?.questionIndex || 0);
+      if (idx > 0) roomRef.child('state').update({ questionIndex: idx - 1, showAnswer: false });
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const idx = (currentData.state?.questionIndex || 0);
+      if (idx < window.RIDDLES.length - 1) {
+        roomRef.child('state').update({ questionIndex: idx + 1, showAnswer: false });
+      }
+    });
+    document.getElementById('btn-toggle-answer').addEventListener('click', () => {
+      const cur = !!currentData.state?.showAnswer;
+      roomRef.child('state/showAnswer').set(!cur);
+    });
+
+    function scoreBlind10Teams() {
+      const state = currentData.state || {};
+      if (state.blind10Scored) return;
+      const results = Object.values(currentData.blind10Results || {});
+      if (!results.length) return;
+
+      const bestByTeam = new Map();
+      results.forEach((r) => {
+        const existing = bestByTeam.get(r.teamId);
+        if (!existing || r.diffMs < existing.diffMs) {
+          bestByTeam.set(r.teamId, r);
+        }
+      });
+
+      const sortedTeams = Array.from(bestByTeam.values()).sort((a, b) => a.diffMs - b.diffMs);
+      const updates = { 'state/blind10Scored': true };
+      const awards = [];
+
+      sortedTeams.forEach((entry, idx) => {
+        const isLast = sortedTeams.length > 1 && idx === sortedTeams.length - 1;
+        let points = 0;
+        if (!isLast && idx === 0) points = 5;
+        else if (!isLast && idx === 1) points = 2;
+        else if (sortedTeams.length === 1 && idx === 0) points = 5;
+
+        if (points > 0) {
+          const curScore = currentData.teams?.[entry.teamId]?.score || 0;
+          updates[`teams/${entry.teamId}/score`] = curScore + points;
+        }
+        awards.push({
+          rank: idx + 1,
+          teamId: entry.teamId,
+          teamName: entry.teamName,
+          bestNickname: entry.nickname,
+          elapsedMs: entry.elapsedMs,
+          diffMs: entry.diffMs,
+          points,
+        });
+      });
+
+      updates.blind10TeamAwards = awards;
+      roomRef.update(updates);
+    }
+
+    document.getElementById('btn-score-blind10').addEventListener('click', scoreBlind10Teams);
+
+    function renderRanking(containerEl, ranking) {
+      containerEl.innerHTML = '';
+      if (!ranking.length) {
+        containerEl.innerHTML = '<span class="hint-text">尚未有人完成挑戰</span>';
+        return;
+      }
+      ranking.forEach((item, idx) => {
+        const isBest = idx === 0;
+        const isWorst = ranking.length > 1 && idx === ranking.length - 1;
+        const row = document.createElement('div');
+        row.className = 'rank-item';
+        if (isBest) row.classList.add('rank-best');
+        if (isWorst) row.classList.add('rank-worst');
+
+        const left = document.createElement('div');
+        left.textContent = `#${idx + 1} ${item.nickname}`;
+        if (isBest) {
+          const b = document.createElement('span');
+          b.className = 'rank-badge';
+          b.textContent = '👑 最贏';
+          left.appendChild(b);
+        } else if (isWorst) {
+          const b = document.createElement('span');
+          b.className = 'rank-badge';
+          b.textContent = '💀 最輸';
+          left.appendChild(b);
+        }
+
+        const right = document.createElement('div');
+        right.textContent = `${(item.elapsedMs / 1000).toFixed(2)} 秒（誤差 ${(item.diffMs / 1000).toFixed(2)} 秒）`;
+        row.appendChild(left);
+        row.appendChild(right);
+        containerEl.appendChild(row);
+      });
+    }
+
+    roomRef.on('value', (snap) => {
+      currentData = snap.val() || {};
+      const state = currentData.state || { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false };
+      const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      const players = Object.values(currentData.players || {});
+      const ranking = Object.values(currentData.blind10Results || {}).sort((a, b) => a.diffMs - b.diffMs);
+
+      // 若全部已加入玩家都完成挑戰，自動結算組別加分
+      if (state.phase === 'blind10' && players.length > 0 && ranking.length >= players.length && !state.blind10Scored) {
+        scoreBlind10Teams();
+        return;
+      }
+
+      showPanel(state.phase);
+      document.getElementById('current-phase-label').textContent = phaseLabels[state.phase] || state.phase;
+
+      // 猜謎
+      const qIdx = Math.min(state.questionIndex || 0, window.RIDDLES.length - 1);
+      const riddle = window.RIDDLES[qIdx];
+      document.getElementById('q-index').textContent = qIdx + 1;
+      document.getElementById('q-total').textContent = window.RIDDLES.length;
+      document.getElementById('q-text').textContent = riddle.question;
+      document.getElementById('q-hint').textContent = riddle.hint ? `提示：${riddle.hint}` : '';
+      document.getElementById('q-answer').textContent = riddle.answer;
+      document.getElementById('btn-prev').disabled = qIdx <= 0;
+      document.getElementById('btn-next').disabled = qIdx >= window.RIDDLES.length - 1;
+      document.getElementById('btn-toggle-answer').textContent = state.showAnswer ? '隱藏答案' : '公布答案';
+
+      // 組別計分板
+      const teamControls = document.getElementById('team-controls');
+      teamControls.innerHTML = '';
+      ['t1', 't2', 't3', 't4'].forEach((id) => {
+        const team = teamsObj[id] || DEFAULT_TEAMS[id];
+        const members = players.filter((p) => p.teamId === id);
+        const row = document.createElement('div');
+        row.className = 'team-row';
+
+        const info = document.createElement('div');
+        const title = document.createElement('strong');
+        title.style.color = 'var(--gold)';
+        title.textContent = `${team.name}：${team.score || 0} 分`;
+        info.appendChild(title);
+
+        const memberText = document.createElement('div');
+        memberText.className = 'hint-text';
+        memberText.style.marginBottom = '0';
+        memberText.style.fontSize = '0.85rem';
+        memberText.textContent = members.length
+          ? `成員：${members.map((m) => m.nickname).join('、')}`
+          : '成員：尚無人加入';
+        info.appendChild(memberText);
+
+        const actions = document.createElement('div');
+        actions.className = 'btn-row';
+        actions.style.marginTop = '0';
+        [
+          { label: '-1', delta: -1, cls: 'btn secondary' },
+          { label: '+1', delta: 1, cls: 'btn gold' },
+          { label: '+5', delta: 5, cls: 'btn' },
+        ].forEach(({ label, delta, cls }) => {
+          const btn = document.createElement('button');
+          btn.className = cls;
+          btn.textContent = label;
+          btn.addEventListener('click', () => {
+            const nextScore = Math.max(0, (team.score || 0) + delta);
+            roomRef.child(`teams/${id}/score`).set(nextScore);
+          });
+          actions.appendChild(btn);
+        });
+
+        row.appendChild(info);
+        row.appendChild(actions);
+        teamControls.appendChild(row);
+      });
+
+      // 盲按 10 秒排名與組別結算
+      document.getElementById('b10-count').textContent = ranking.length;
+      const btnScoreB10 = document.getElementById('btn-score-blind10');
+      btnScoreB10.disabled = !!state.blind10Scored || ranking.length === 0;
+      btnScoreB10.textContent = state.blind10Scored ? '本回合已結算' : '結算組別加分';
+
+      const awardEl = document.getElementById('b10-team-awards');
+      awardEl.innerHTML = '';
+      (currentData.blind10TeamAwards || []).forEach((a) => {
+        const row = document.createElement('div');
+        row.className = 'rank-item';
+        if (a.rank === 1) row.classList.add('rank-best');
+        const left = document.createElement('div');
+        left.textContent = `組別第 ${a.rank} 名：${a.teamName}（最佳：${a.bestNickname} ${(a.elapsedMs / 1000).toFixed(2)} 秒）`;
+        const right = document.createElement('strong');
+        right.textContent = `+${a.points} 分`;
+        row.appendChild(left);
+        row.appendChild(right);
+        awardEl.appendChild(row);
+      });
+      renderRanking(document.getElementById('b10-ranking'), ranking);
+
+      // 已加入玩家
+      document.getElementById('player-count').textContent = players.length;
+      const list = document.getElementById('player-list');
+      list.innerHTML = '';
+      if (!players.length) {
+        list.innerHTML = '<span class="hint-text">尚未有玩家加入</span>';
+      } else {
+        players.forEach((p) => {
+          const chip = document.createElement('span');
+          chip.className = 'player-chip';
+          chip.textContent = p.teamName ? `${p.nickname} (${p.teamName})` : p.nickname;
+          list.appendChild(chip);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

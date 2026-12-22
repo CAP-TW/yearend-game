@@ -1,14 +1,14 @@
 :root {
-  --bg: #ffffff;
-  --card-bg: #fffaf5;
-  --border: #f0d7c4;
+  --bg: radial-gradient(circle at 50% 20%, #fff7ed 0%, #ffedd5 40%, #fed7aa 100%);
+  --card-bg: rgba(255, 255, 255, 0.78);
+  --border: rgba(234, 88, 12, 0.25);
   --accent: #fb6b01;
   --accent-hover: #e05e00;
   --accent-soft: rgba(251, 107, 1, 0.12);
-  --danger: #d93829;
-  --danger-soft: rgba(217, 56, 41, 0.1);
-  --text: #242424;
-  --muted: #666666;
+  --danger: #ed1b23;
+  --danger-soft: rgba(237, 27, 35, 0.1);
+  --text: #7c2d12;
+  --muted: #9a3412;
 }
 
 * {
@@ -20,6 +20,7 @@
 body {
   font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   background: var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   min-height: 100vh;
   display: flex;
@@ -29,13 +30,17 @@ body {
 }
 
 .container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 720px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(234, 88, 12, 0.28);
+  border-radius: 24px;
   padding: 28px;
-  box-shadow: 0 8px 28px rgba(251, 107, 1, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 25px 60px -15px rgba(234, 88, 12, 0.18), 0 0 35px rgba(251, 191, 36, 0.2);
 }
 
 .container.wide {
@@ -466,4 +471,131 @@ select:focus {
   height: 100%;
   border-radius: 999px;
   transition: width 0.12s ease-out;
+}
+
+/* 貪婪礦坑 */
+.mine-stats {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+
+.mine-stones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.mine-stone-btn {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 8px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+
+.mine-rock-svg {
+  width: 56px;
+  height: 48px;
+  display: block;
+}
+
+.mine-pickaxe-fx {
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 1.8rem;
+  pointer-events: none;
+  transform-origin: bottom right;
+  animation: pickaxe-swing 0.42s ease-out forwards;
+}
+
+@keyframes pickaxe-swing {
+  0% { transform: rotate(25deg) scale(0.9); opacity: 1; }
+  45% { transform: rotate(-55deg) scale(1.15); opacity: 1; }
+  100% { transform: rotate(-35deg) scale(0.8); opacity: 0; }
+}
+
+.mine-stone-btn.cracking {
+  animation: rock-shake 0.35s ease-in-out;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+@keyframes rock-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  45% { transform: translateX(6px) rotate(3deg); }
+  70% { transform: translateX(-4px) rotate(-2deg); }
+}
+
+.mine-stone-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+}
+
+.mine-stone-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.mine-stone-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mine-stone-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.mine-feedback {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  min-height: 1.6em;
+  margin: 6px 0 12px;
+  color: var(--accent);
+}
+
+.mine-status-tag {
+  font-size: 0.78rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.mine-status-playing {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.mine-status-cashed {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+}
+
+.mine-status-busted {
+  background: var(--danger-soft);
+  color: var(--danger);
 }

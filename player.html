@@ -81,6 +81,38 @@
         <div id="tug-player-ranking" class="ranking-list"></div>
       </div>
 
+      <!-- 階段：貪婪礦坑 -->
+      <div id="phase-mine" class="card hidden">
+        <div class="badge">⛏️ 貪婪礦坑</div>
+        <h2 style="font-size: 1.2rem;">挑一顆石頭敲開，見好就收！</h2>
+        <p class="hint-text" style="font-size: 0.92rem;">每輪三顆石頭隨機藏有 +2、+5 或 💣 炸彈。敲到 2 次炸彈會直接歸零！</p>
+
+        <div id="mine-play-area">
+          <div class="mine-stats">
+            <div>目前分數：<span id="mine-my-score" style="color: var(--accent);">0</span></div>
+            <div>已敲：<span id="mine-my-hits">0</span> 次</div>
+            <div>炸彈：<span id="mine-my-bombs">0</span> / 2</div>
+          </div>
+
+          <div class="mine-stones" id="mine-stones">
+            <button class="mine-stone-btn" data-idx="0"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
+            <button class="mine-stone-btn" data-idx="1"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
+            <button class="mine-stone-btn" data-idx="2"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
+          </div>
+
+          <div id="mine-feedback" class="mine-feedback"></div>
+
+          <button id="btn-mine-cashout" class="btn gold" style="width: 100%; font-size: 1.1rem;">💰 見好就收（鎖定目前分數）</button>
+        </div>
+
+        <div id="mine-ended-box" class="answer-box hidden"></div>
+
+        <div id="mine-live-board" class="hidden" style="margin-top: 16px;">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 8px;">即時戰況（還在賭 / 已結算排行）</h3>
+          <div id="mine-player-ranking" class="ranking-list"></div>
+        </div>
+      </div>
+
       <!-- 階段：結束畫面 -->
       <div id="phase-ended" class="card center hidden">
         <div class="badge">活動結束</div>
@@ -125,7 +157,171 @@
     const phaseLobby = document.getElementById('phase-lobby');
     const phaseBlind10 = document.getElementById('phase-blind10');
     const phaseTug = document.getElementById('phase-tug');
+    const phaseMine = document.getElementById('phase-mine');
     const phaseEnded = document.getElementById('phase-ended');
+
+    // === 貪婪礦坑狀態 ===
+    const minePlayArea = document.getElementById('mine-play-area');
+    const mineEndedBox = document.getElementById('mine-ended-box');
+    const mineLiveBoard = document.getElementById('mine-live-board');
+    const mineFeedback = document.getElementById('mine-feedback');
+    const mineMyScoreEl = document.getElementById('mine-my-score');
+    const mineMyHitsEl = document.getElementById('mine-my-hits');
+    const mineMyBombsEl = document.getElementById('mine-my-bombs');
+    const btnMineCashout = document.getElementById('btn-mine-cashout');
+    const mineStoneBtns = Array.from(document.querySelectorAll('.mine-stone-btn'));
+
+    let mineScore = 0;
+    let mineHits = 0;
+    let mineBombs = 0;
+    let mineStatus = 'playing'; // 'playing' | 'cashed_out' | 'busted'
+    let mineLocked = false;
+
+    const ROCK_SVG = `<svg class="mine-rock-svg" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="14,50 4,34 12,14 34,4 54,16 60,36 48,50" fill="#8d8a85" stroke="#5c5955" stroke-width="2.5" stroke-linejoin="round"/>
+      <polygon points="12,14 34,4 40,22 22,26" fill="#a8a49e"/>
+      <polygon points="40,22 54,16 60,36 44,34" fill="#73706b"/>
+      <path d="M22,26 L30,36 L44,34" fill="none" stroke="#5c5955" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`;
+    const ROCK_CRACKED_SVG = `<svg class="mine-rock-svg" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="14,50 4,34 12,14 34,4 54,16 60,36 48,50" fill="#8d8a85" stroke="#5c5955" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32,6 L27,20 L36,28 L29,48" fill="none" stroke="#242424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M27,20 L16,25 M36,28 L49,24" fill="none" stroke="#242424" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+
+    function setStoneIconsDefault() {
+      mineStoneBtns.forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('cracking');
+        const oldFx = btn.querySelector('.mine-pickaxe-fx');
+        if (oldFx) oldFx.remove();
+        btn.querySelector('.mine-stone-icon').innerHTML = ROCK_SVG;
+        btn.querySelector('.mine-stone-label').textContent = '敲這顆';
+      });
+    }
+    setStoneIconsDefault();
+
+    function resetMineLocal() {
+      mineScore = 0;
+      mineHits = 0;
+      mineBombs = 0;
+      mineStatus = 'playing';
+      mineLocked = false;
+      mineMyScoreEl.textContent = '0';
+      mineMyHitsEl.textContent = '0';
+      mineMyBombsEl.textContent = '0';
+      mineFeedback.textContent = '';
+      minePlayArea.classList.remove('hidden');
+      mineEndedBox.classList.add('hidden');
+      mineLiveBoard.classList.add('hidden');
+      setStoneIconsDefault();
+    }
+
+    function syncMineState() {
+      if (!myInfo || !playerId) return;
+      roomRef.child(`mineResults/${playerId}`).set({
+        id: playerId,
+        nickname: myInfo.nickname,
+        teamId: myInfo.teamId,
+        teamName: myInfo.teamName,
+        score: mineScore,
+        hits: mineHits,
+        bombs: mineBombs,
+        status: mineStatus,
+        updatedAt: Date.now(),
+      });
+    }
+
+    function shuffleStones() {
+      const arr = ['+2', '+5', 'bomb'];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    mineStoneBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (mineStatus !== 'playing' || mineLocked) return;
+        mineLocked = true;
+        const idx = Number(btn.dataset.idx);
+        const outcomes = shuffleStones();
+        const picked = outcomes[idx];
+
+        mineHits += 1;
+        if (picked === '+2') {
+          mineScore += 2;
+          mineFeedback.textContent = '⛏️ 敲到小礦石！+2 分';
+          mineFeedback.style.color = 'var(--accent)';
+        } else if (picked === '+5') {
+          mineScore += 5;
+          mineFeedback.textContent = '💎 敲到大礦石！+5 分';
+          mineFeedback.style.color = 'var(--accent)';
+        } else {
+          mineBombs += 1;
+          if (mineBombs >= 2) {
+            mineScore = 0;
+            mineStatus = 'busted';
+            mineFeedback.textContent = '💥 第 2 次炸彈！爆掉歸零！';
+            mineFeedback.style.color = 'var(--danger)';
+          } else {
+            mineFeedback.textContent = '💣 踩到 1 次炸彈！再一次就歸零！';
+            mineFeedback.style.color = 'var(--danger)';
+          }
+        }
+
+        // 播放礦鎬揮擊 + 石頭震動裂開動畫
+        btn.classList.add('cracking');
+        btn.querySelector('.mine-stone-icon').innerHTML = ROCK_CRACKED_SVG;
+        const fx = document.createElement('span');
+        fx.className = 'mine-pickaxe-fx';
+        fx.textContent = '⛏️';
+        btn.appendChild(fx);
+
+        mineStoneBtns.forEach((b) => { b.disabled = true; });
+
+        setTimeout(() => {
+          // 動畫結束後揭曉 3 顆石頭內容
+          mineStoneBtns.forEach((b, i) => {
+            const oldFx = b.querySelector('.mine-pickaxe-fx');
+            if (oldFx) oldFx.remove();
+            b.classList.remove('cracking');
+            const val = outcomes[i];
+            b.querySelector('.mine-stone-icon').textContent = val === 'bomb' ? '💣' : val === '+5' ? '💎' : '✨';
+            b.querySelector('.mine-stone-label').textContent = val === 'bomb' ? '炸彈' : val;
+          });
+
+          mineMyScoreEl.textContent = String(mineScore);
+          mineMyHitsEl.textContent = String(mineHits);
+          mineMyBombsEl.textContent = String(mineBombs);
+          syncMineState();
+
+          if (mineStatus === 'busted') {
+            minePlayArea.classList.add('hidden');
+            mineEndedBox.textContent = `💥 你敲到 2 次炸彈爆掉了！最終 0 分（共敲了 ${mineHits} 次）`;
+            mineEndedBox.classList.remove('hidden');
+            mineLiveBoard.classList.remove('hidden');
+          } else {
+            setTimeout(() => {
+              if (mineStatus !== 'playing') return;
+              setStoneIconsDefault();
+              mineLocked = false;
+            }, 650);
+          }
+        }, 380);
+      });
+    });
+
+    btnMineCashout.addEventListener('click', () => {
+      if (mineStatus !== 'playing') return;
+      mineStatus = 'cashed_out';
+      syncMineState();
+      minePlayArea.classList.add('hidden');
+      mineEndedBox.textContent = `💰 見好就收！鎖定 ${mineScore} 分（共敲了 ${mineHits} 次）`;
+      mineEndedBox.classList.remove('hidden');
+      mineLiveBoard.classList.remove('hidden');
+    });
 
     const btnTugTap = document.getElementById('btn-tug-tap');
     const tugMyTapsEl = document.getElementById('tug-my-taps');
@@ -298,6 +494,7 @@
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
       phaseTug.classList.toggle('hidden', state.phase !== 'tug');
+      phaseMine.classList.toggle('hidden', state.phase !== 'mine');
       phaseEnded.classList.toggle('hidden', state.phase !== 'ended');
 
       // 大廳名單
@@ -439,7 +636,54 @@
           });
         }
       }
+
+      // 貪婪礦坑：偵測主持人重置 & 顯示即時戰況
+      if (state.phase === 'mine') {
+        const mineObj = data.mineResults || {};
+        if (!mineObj[playerId] && mineStatus !== 'playing') {
+          resetMineLocal();
+        }
+        const mineSorted = Object.values(mineObj).sort((a, b) => {
+          if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+          return (b.hits || 0) - (a.hits || 0);
+        });
+        const mineRankEl = document.getElementById('mine-player-ranking');
+        mineRankEl.innerHTML = '';
+        if (!mineSorted.length) {
+          mineRankEl.innerHTML = '<span class="hint-text">尚未有人開始挖礦</span>';
+        } else {
+          mineSorted.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'rank-item';
+            if (p.status === 'busted') row.classList.add('rank-worst');
+            else if (idx === 0 && (p.score || 0) > 0) row.classList.add('rank-best');
+
+            const left = document.createElement('div');
+            left.textContent = `#${idx + 1} ${p.nickname}`;
+            const tag = document.createElement('span');
+            tag.className = 'mine-status-tag';
+            if (p.status === 'playing') {
+              tag.classList.add('mine-status-playing');
+              tag.textContent = '⛏️ 還在賭';
+            } else if (p.status === 'cashed_out') {
+              tag.classList.add('mine-status-cashed');
+              tag.textContent = '💰 已收手';
+            } else {
+              tag.classList.add('mine-status-busted');
+              tag.textContent = '💥 爆掉';
+            }
+            left.appendChild(tag);
+
+            const right = document.createElement('strong');
+            right.textContent = `${p.score || 0} 分（敲了 ${p.hits || 0} 次）`;
+            row.appendChild(left);
+            row.appendChild(right);
+            mineRankEl.appendChild(row);
+          });
+        }
+      }
     });
   </script>
+  <script src="./fireworks.js"></script>
 </body>
 </html>

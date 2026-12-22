@@ -39,6 +39,7 @@
         <button class="btn secondary" id="btn-phase-lobby">等待大廳</button>
         <button class="btn secondary" id="btn-phase-blind10">盲按 10 秒</button>
         <button class="btn secondary" id="btn-phase-tug">狂點拔河</button>
+        <button class="btn secondary" id="btn-phase-mine">貪婪礦坑</button>
         <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
         <button class="btn danger" id="btn-reset">重置全部</button>
       </div>
@@ -74,10 +75,26 @@
       <div id="tug-host-result" class="answer-box hidden"></div>
       <div class="btn-row">
         <button class="btn gold" id="btn-tug-start">開始 10 秒拔河！</button>
+        <button class="btn gold" id="btn-score-tug">結算組別加分</button>
         <button class="btn secondary" id="btn-tug-reset">重置拔河</button>
       </div>
+      <div id="tug-team-awards" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
       <div id="tug-host-ranking" class="ranking-list"></div>
+    </div>
+
+    <!-- 貪婪礦坑面板 -->
+    <div class="card hidden" id="panel-mine">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin-bottom: 0;">⛏️ 貪婪礦坑（<span id="mine-done-count">0</span> 人已結束）</h2>
+        <div class="btn-row" style="margin-top: 0;">
+          <button class="btn gold" id="btn-score-mine">結算組別加分</button>
+          <button class="btn secondary" id="btn-reset-mine">重置礦坑</button>
+        </div>
+      </div>
+      <div id="mine-team-awards" class="ranking-list"></div>
+      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時戰況 / 排行</h3>
+      <div id="mine-host-ranking" class="ranking-list"></div>
     </div>
 
     <!-- 結束畫面面板 -->
@@ -146,6 +163,7 @@
       lobby: '等待大廳',
       blind10: '盲按 10 秒挑戰中',
       tug: '狂點螢幕拔河中',
+      mine: '貪婪礦坑進行中',
       ended: '活動結束',
     };
 
@@ -155,12 +173,14 @@
     function showPanel(panel) {
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
       document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
+      document.getElementById('panel-mine').classList.toggle('hidden', panel !== 'mine');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const map = {
         lobby: 'btn-phase-lobby',
         blind10: 'btn-phase-blind10',
         tug: 'btn-phase-tug',
+        mine: 'btn-phase-mine',
         ended: 'btn-phase-ended',
       };
       Object.entries(map).forEach(([key, id]) => {
@@ -192,6 +212,43 @@
       showPanel('tug');
       roomRef.child('state').update({ phase: 'tug' });
     });
+    document.getElementById('btn-phase-mine').addEventListener('click', () => {
+      showPanel('mine');
+      roomRef.child('state').update({ phase: 'mine' });
+    });
+    document.getElementById('btn-reset-mine').addEventListener('click', () => {
+      roomRef.update({
+        'state/mineScored': false,
+        mineResults: null,
+        mineTeamAwards: null,
+      });
+    });
+
+    function scoreMineTeams() {
+      const state = currentData.state || {};
+      if (state.mineScored) return;
+      const results = Object.values(currentData.mineResults || {});
+      if (!results.length) return;
+
+      const sumByTeam = {};
+      results.forEach((r) => {
+        if (!sumByTeam[r.teamId]) {
+          sumByTeam[r.teamId] = { teamId: r.teamId, teamName: r.teamName || r.teamId, total: 0 };
+        }
+        sumByTeam[r.teamId].total += (r.score || 0);
+      });
+
+      const updates = { 'state/mineScored': true };
+      const awards = Object.values(sumByTeam).sort((a, b) => b.total - a.total);
+      awards.forEach((a) => {
+        const curScore = currentData.teams?.[a.teamId]?.score || 0;
+        updates[`teams/${a.teamId}/score`] = curScore + a.total;
+      });
+      updates.mineTeamAwards = awards;
+      roomRef.update(updates);
+    }
+
+    document.getElementById('btn-score-mine').addEventListener('click', scoreMineTeams);
     document.getElementById('btn-tug-start').addEventListener('click', () => {
       const startAt = Date.now() + 3000;
       roomRef.update({
@@ -200,8 +257,10 @@
           startAt,
           endAt: startAt + 10000,
         },
+        'state/tugScored': false,
         tugCounts: null,
         tugPlayerCounts: null,
+        tugTeamAwards: null,
       });
     });
     document.getElementById('btn-tug-reset').addEventListener('click', () => {
@@ -211,10 +270,47 @@
           startAt: 0,
           endAt: 0,
         },
+        'state/tugScored': false,
         tugCounts: null,
         tugPlayerCounts: null,
+        tugTeamAwards: null,
       });
     });
+
+    function scoreTugTeams() {
+      const state = currentData.state || {};
+      if (state.tugScored) return;
+      const tugCounts = currentData.tugCounts || {};
+      const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      const players = Object.values(currentData.players || {});
+      const activeTeamIds = Object.keys(teamsObj).sort().filter((id) =>
+        players.length === 0 || players.some((p) => p.teamId === id)
+      );
+      const sorted = activeTeamIds
+        .map((id) => ({
+          teamId: id,
+          teamName: (teamsObj[id] || DEFAULT_TEAMS[id] || { name: id }).name,
+          count: tugCounts[id] || 0,
+        }))
+        .sort((a, b) => b.count - a.count);
+
+      if (!sorted.length || sorted.every((t) => t.count === 0)) return;
+
+      const POINT_TABLE = [5, 3, 1];
+      const updates = { 'state/tugScored': true };
+      const awards = sorted.map((t, idx) => {
+        const points = t.count > 0 ? (POINT_TABLE[idx] ?? 0) : 0;
+        if (points > 0) {
+          const curScore = teamsObj[t.teamId]?.score || 0;
+          updates[`teams/${t.teamId}/score`] = curScore + points;
+        }
+        return { ...t, rank: idx + 1, points };
+      });
+      updates.tugTeamAwards = awards;
+      roomRef.update(updates);
+    }
+
+    document.getElementById('btn-score-tug').addEventListener('click', scoreTugTeams);
     document.getElementById('btn-phase-ended').addEventListener('click', () => {
       showPanel('ended');
       roomRef.child('state').update({ phase: 'ended' });
@@ -243,38 +339,40 @@
       const results = Object.values(currentData.blind10Results || {});
       if (!results.length) return;
 
-      const bestByTeam = new Map();
-      results.forEach((r) => {
-        const existing = bestByTeam.get(r.teamId);
-        if (!existing || r.diffMs < existing.diffMs) {
-          bestByTeam.set(r.teamId, r);
-        }
+      // 排序：未超時（<=10s）優先且越接近 10s 越前面；超時（>10s）排在後面且超時越久越後面
+      const sorted = [...results].sort((a, b) => {
+        const aOver = (a.elapsedMs || 0) > 10000;
+        const bOver = (b.elapsedMs || 0) > 10000;
+        if (aOver !== bOver) return aOver ? 1 : -1;
+        if (aOver && bOver) return (a.elapsedMs || 0) - (b.elapsedMs || 0); // 超時少的在前、超時最久的在最後
+        return (a.diffMs || 0) - (b.diffMs || 0); // 未超時越接近 10s 越在前
       });
 
-      const sortedTeams = Array.from(bestByTeam.values()).sort((a, b) => a.diffMs - b.diffMs);
-      const updates = { 'state/blind10Scored': true };
-      const awards = [];
-
-      sortedTeams.forEach((entry, idx) => {
-        const isLast = sortedTeams.length > 1 && idx === sortedTeams.length - 1;
-        let points = 0;
-        if (!isLast && idx === 0) points = 5;
-        else if (!isLast && idx === 1) points = 2;
-        else if (sortedTeams.length === 1 && idx === 0) points = 5;
-
-        if (points > 0) {
-          const curScore = currentData.teams?.[entry.teamId]?.score || 0;
-          updates[`teams/${entry.teamId}/score`] = curScore + points;
+      const totalPlayers = sorted.length;
+      const sumByTeam = {};
+      sorted.forEach((entry, idx) => {
+        const isOver = (entry.elapsedMs || 0) > 10000;
+        // 最後一名（超時最久）+0，依序往上 +1
+        const points = totalPlayers - 1 - idx;
+        if (!sumByTeam[entry.teamId]) {
+          sumByTeam[entry.teamId] = {
+            teamId: entry.teamId,
+            teamName: entry.teamName || entry.teamId,
+            total: 0,
+            members: [],
+          };
         }
-        awards.push({
-          rank: idx + 1,
-          teamId: entry.teamId,
-          teamName: entry.teamName,
-          bestNickname: entry.nickname,
-          elapsedMs: entry.elapsedMs,
-          diffMs: entry.diffMs,
-          points,
-        });
+        sumByTeam[entry.teamId].total += points;
+        sumByTeam[entry.teamId].members.push(
+          isOver ? `${entry.nickname} +${points}（超時）` : `${entry.nickname} +${points}`
+        );
+      });
+
+      const updates = { 'state/blind10Scored': true };
+      const awards = Object.values(sumByTeam).sort((a, b) => b.total - a.total);
+      awards.forEach((a) => {
+        const curScore = currentData.teams?.[a.teamId]?.score || 0;
+        updates[`teams/${a.teamId}/score`] = curScore + a.total;
       });
 
       updates.blind10TeamAwards = awards;
@@ -395,14 +493,15 @@
 
       const awardEl = document.getElementById('b10-team-awards');
       awardEl.innerHTML = '';
-      (currentData.blind10TeamAwards || []).forEach((a) => {
+      (currentData.blind10TeamAwards || []).forEach((a, idx) => {
         const row = document.createElement('div');
         row.className = 'rank-item';
-        if (a.rank === 1) row.classList.add('rank-best');
+        if (idx === 0) row.classList.add('rank-best');
         const left = document.createElement('div');
-        left.textContent = `組別第 ${a.rank} 名：${a.teamName}（最佳：${a.bestNickname} ${(a.elapsedMs / 1000).toFixed(2)} 秒）`;
+        const detail = a.members && a.members.length ? `（${a.members.join('、')}）` : '';
+        left.textContent = `組別加分第 ${idx + 1} 名：${a.teamName}${detail}`;
         const right = document.createElement('strong');
-        right.textContent = `+${a.points} 分`;
+        right.textContent = `+${a.total ?? a.points ?? 0} 分`;
         row.appendChild(left);
         row.appendChild(right);
         awardEl.appendChild(row);
@@ -473,6 +572,27 @@
         tugResultEl.classList.add('hidden');
       }
 
+      // 狂點拔河結算按鈕與結果
+      const btnScoreTug = document.getElementById('btn-score-tug');
+      const hasTugCounts = Object.values(tugCounts).some((c) => c > 0);
+      btnScoreTug.disabled = !!state.tugScored || !hasTugCounts;
+      btnScoreTug.textContent = state.tugScored ? '本回合已結算' : '結算組別加分';
+
+      const tugAwardEl = document.getElementById('tug-team-awards');
+      tugAwardEl.innerHTML = '';
+      (currentData.tugTeamAwards || []).forEach((a) => {
+        const row = document.createElement('div');
+        row.className = 'rank-item';
+        if (a.rank === 1) row.classList.add('rank-best');
+        const left = document.createElement('div');
+        left.textContent = `組別第 ${a.rank} 名：${a.teamName}（${a.count} 下）`;
+        const right = document.createElement('strong');
+        right.textContent = `+${a.points} 分`;
+        row.appendChild(left);
+        row.appendChild(right);
+        tugAwardEl.appendChild(row);
+      });
+
       // 狂點拔河個人次數排名
       const tugRankEl = document.getElementById('tug-host-ranking');
       const tugPlayers = Object.values(currentData.tugPlayerCounts || {}).sort((a, b) => (b.count || 0) - (a.count || 0));
@@ -500,6 +620,79 @@
         });
       }
 
+      // 貪婪礦坑即時排行與自動結算
+      const mineResults = Object.values(currentData.mineResults || {});
+      const mineDone = mineResults.filter((r) => r.status === 'cashed_out' || r.status === 'busted');
+      document.getElementById('mine-done-count').textContent = mineDone.length;
+
+      if (
+        state.phase === 'mine' &&
+        players.length > 0 &&
+        mineDone.length >= players.length &&
+        !state.mineScored
+      ) {
+        scoreMineTeams();
+        return;
+      }
+
+      const btnScoreMine = document.getElementById('btn-score-mine');
+      btnScoreMine.disabled = !!state.mineScored || mineResults.length === 0;
+      btnScoreMine.textContent = state.mineScored ? '本回合已結算' : '結算組別加分';
+
+      const mineAwardEl = document.getElementById('mine-team-awards');
+      mineAwardEl.innerHTML = '';
+      (currentData.mineTeamAwards || []).forEach((a, idx) => {
+        const row = document.createElement('div');
+        row.className = 'rank-item';
+        if (idx === 0) row.classList.add('rank-best');
+        const left = document.createElement('div');
+        left.textContent = `組別總分第 ${idx + 1} 名：${a.teamName}`;
+        const right = document.createElement('strong');
+        right.textContent = `+${a.total} 分`;
+        row.appendChild(left);
+        row.appendChild(right);
+        mineAwardEl.appendChild(row);
+      });
+
+      const mineSorted = [...mineResults].sort((a, b) => {
+        if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+        return (b.hits || 0) - (a.hits || 0);
+      });
+      const mineRankEl = document.getElementById('mine-host-ranking');
+      mineRankEl.innerHTML = '';
+      if (!mineSorted.length) {
+        mineRankEl.innerHTML = '<span class="hint-text">尚未有人開始挖礦</span>';
+      } else {
+        mineSorted.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          if (p.status === 'busted') row.classList.add('rank-worst');
+          else if (idx === 0 && (p.score || 0) > 0) row.classList.add('rank-best');
+
+          const left = document.createElement('div');
+          left.textContent = `#${idx + 1} ${p.nickname} (${p.teamName || ''})`;
+          const tag = document.createElement('span');
+          tag.className = 'mine-status-tag';
+          if (p.status === 'playing') {
+            tag.classList.add('mine-status-playing');
+            tag.textContent = '⛏️ 還在賭';
+          } else if (p.status === 'cashed_out') {
+            tag.classList.add('mine-status-cashed');
+            tag.textContent = '💰 已收手';
+          } else {
+            tag.classList.add('mine-status-busted');
+            tag.textContent = '💥 爆掉歸零';
+          }
+          left.appendChild(tag);
+
+          const right = document.createElement('strong');
+          right.textContent = `${p.score || 0} 分（敲了 ${p.hits || 0} 次）`;
+          row.appendChild(left);
+          row.appendChild(right);
+          mineRankEl.appendChild(row);
+        });
+      }
+
       // 已加入玩家
       document.getElementById('player-count').textContent = players.length;
       const list = document.getElementById('player-list');
@@ -516,5 +709,6 @@
       }
     });
   </script>
+  <script src="./fireworks.js"></script>
 </body>
 </html>

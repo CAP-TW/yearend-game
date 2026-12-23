@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>主持人控制台 - CAP 2027尾牙</title>
+  <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -37,7 +38,7 @@
       <button type="button" id="btn-close-sidebar" class="sidebar-close-btn">✕</button>
     </div>
     <button class="btn secondary" id="btn-phase-lobby" style="width: 100%; text-align: left;">⏳ 等待大廳</button>
-    <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（可拖移或點上下鍵排序）：</div>
+    <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
     <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
@@ -248,8 +249,12 @@
         row.draggable = true;
         row.dataset.key = key;
 
-        row.addEventListener('dragstart', () => {
+        row.addEventListener('dragstart', (e) => {
           dragSrcKey = key;
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', key);
+          }
           row.classList.add('dragging');
         });
         row.addEventListener('dragend', () => {
@@ -270,11 +275,6 @@
           next.splice(toIdx, 0, dragSrcKey);
           saveGameOrder(next);
         });
-
-        const handle = document.createElement('span');
-        handle.className = 'drag-handle';
-        handle.textContent = '⋮⋮';
-        row.appendChild(handle);
 
         const btn = document.createElement('button');
         btn.type = 'button';

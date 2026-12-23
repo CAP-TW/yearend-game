@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>參加者 - CAP 2027尾牙</title>
+  <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -129,10 +130,21 @@
           <div class="badge">🎯 破冰賓果 3×3</div>
           <div id="bingo-player-timer" class="tug-timer">06:00</div>
           <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
-          <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 6px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
-          <p class="hint-text" style="font-size: 0.9rem; margin-bottom: 4px;">
-            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 9 格 ｜ 跨部門：<strong id="bingo-my-cross" style="color: #2563eb;">0</strong> / 2 人
-          </p>
+          <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 10px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
+          <div style="display: flex; width: 100%; background: var(--accent-soft); border: 1px solid rgba(251, 107, 1, 0.2); border-radius: 12px; padding: 10px 0; margin-bottom: 20px;">
+            <div style="flex: 1 1 0; min-width: 0; text-align: center;">
+              <div style="font-size: 0.78rem; color: var(--muted);">連線</div>
+              <div id="bingo-my-lines" style="font-size: 1.25rem; font-weight: 700; color: var(--accent);">0</div>
+            </div>
+            <div style="flex: 1 1 0; min-width: 0; text-align: center; border-left: 1px solid rgba(251, 107, 1, 0.2); border-right: 1px solid rgba(251, 107, 1, 0.2);">
+              <div style="font-size: 0.78rem; color: var(--muted);">已完成</div>
+              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="bingo-my-filled">0</span>/9</div>
+            </div>
+            <div style="flex: 1 1 0; min-width: 0; text-align: center;">
+              <div style="font-size: 0.78rem; color: var(--muted);">跨部門</div>
+              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="bingo-my-cross">0</span>/2</div>
+            </div>
+          </div>
         </div>
 
         <div class="bingo-board-wrap">
@@ -942,12 +954,16 @@
       const filledCount = Object.keys(marks).length;
       const crossDeptCount = Object.values(marks).filter((m) => m.dept && myInfo && myInfo.dept && m.dept !== myInfo.dept).length;
       const validLines = crossDeptCount >= 2 ? completed.length : 0;
-      document.getElementById('bingo-my-lines').textContent = validLines;
-      document.getElementById('bingo-my-filled').textContent = filledCount;
+      const linesEl = document.getElementById('bingo-my-lines');
+      linesEl.textContent = validLines;
+      linesEl.style.color = validLines >= 1 ? '#16a34a' : 'var(--accent)';
+      const filledEl = document.getElementById('bingo-my-filled');
+      filledEl.textContent = filledCount;
+      filledEl.parentElement.style.color = filledCount >= 9 ? '#16a34a' : 'var(--accent)';
       const crossEl = document.getElementById('bingo-my-cross');
       if (crossEl) {
         crossEl.textContent = crossDeptCount;
-        crossEl.style.color = crossDeptCount >= 2 ? '#16a34a' : '#2563eb';
+        crossEl.parentElement.style.color = crossDeptCount >= 2 ? '#16a34a' : 'var(--accent)';
       }
       drawHandLines(completed);
     }

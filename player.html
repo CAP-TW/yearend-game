@@ -119,7 +119,8 @@
           <div class="badge">破冰賓果 4×4</div>
           <div id="bingo-player-timer" class="tug-timer">06:00</div>
           <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
-          <p class="hint-text" style="font-size: 0.88rem; margin-bottom: 6px;">點擊格子輸入對方的 4 碼代碼（同一組代碼每張只能填一次）</p>
+          <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 6px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
+          <p class="hint-text" style="font-size: 0.88rem; margin-bottom: 6px;">點擊格子輸入對方的 4 碼代碼（同一組代碼每張只能填一次，每人最多幫別人填 2 次）</p>
           <p class="hint-text" style="font-size: 0.9rem; margin-bottom: 4px;">
             目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 16 格
           </p>
@@ -895,7 +896,7 @@
       const activeIdx = window.bingoActiveIdx;
       const card = window.myBingoCard;
       if (activeIdx < 0 || !card || !myInfo) return;
-      const BINGO_TEST_ANY_CODE = true; // 測試模式：可亂填 4 碼代碼；正式活動前改回 false
+      const BINGO_TEST_ANY_CODE = false; // 正式模式：嚴格驗證代碼存在、不能填自己、同卡不重複、每代碼上限 2 次
       const code = bingoCodeInput.value.trim().toUpperCase();
       const answer = bingoAnswerInput.value.trim().slice(0, 30);
       if (code.length !== 4) {
@@ -922,6 +923,11 @@
           bingoModalError.textContent = '找不到這個代碼，請再確認一次';
           return;
         }
+        const usedCount = (window.latestBingoCodeUses && window.latestBingoCodeUses[code]) || 0;
+        if (usedCount >= 2) {
+          bingoModalError.textContent = '這個代碼已經幫別人填滿 2 次囉！請找其他人';
+          return;
+        }
       } else if (!target) {
         target = { nickname: `測試(${code})` };
       }
@@ -934,6 +940,7 @@
 
       roomRef.update({
         [`bingoCards/${playerId}/marks/${activeIdx}`]: { code, nickname: target.nickname, answer },
+        [`bingoCodeUses/${code}`]: firebase.database.ServerValue.increment(1),
         [`bingoStats/${playerId}`]: {
           id: playerId,
           nickname: myInfo.nickname,
@@ -954,6 +961,12 @@
 
       // 破冰賓果：倒數計時、卡片初始化、前三名即時排行
       if (state.phase === 'bingo') {
+        const codeUsesObj = data.bingoCodeUses || {};
+        window.latestBingoCodeUses = codeUsesObj;
+        const myUsesEl = document.getElementById('bingo-my-code-uses');
+        if (myUsesEl && myInfo && myInfo.code) {
+          myUsesEl.textContent = codeUsesObj[myInfo.code] || 0;
+        }
         const bingo = data.bingo || { status: 'ready', endAt: 0 };
         const bingoTimerEl = document.getElementById('bingo-player-timer');
         if (bingoTimerInterval) clearInterval(bingoTimerInterval);

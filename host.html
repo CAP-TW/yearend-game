@@ -28,23 +28,24 @@
     </div>
   </div>
 
+  <!-- 漂浮式階段選單（放在 #host-main 外面，真正固定於螢幕左上角） -->
+  <button type="button" id="btn-open-sidebar" class="sidebar-toggle-btn hidden">☰ 階段選單</button>
+  <div id="host-sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+  <aside id="host-sidebar" class="host-sidebar closed">
+    <div class="sidebar-header">
+      <h2 style="margin-bottom: 0; font-size: 1.15rem;">切換遊戲階段</h2>
+      <button type="button" id="btn-close-sidebar" class="sidebar-close-btn">✕</button>
+    </div>
+    <button class="btn secondary" id="btn-phase-lobby" style="width: 100%; text-align: left;">⏳ 等待大廳</button>
+    <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（可拖移或點上下鍵排序）：</div>
+    <div id="host-game-list" class="sidebar-game-list"></div>
+    <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
+    <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
+  </aside>
+
   <div class="container wide hidden" id="host-main">
     <h1>主持人控制台</h1>
     <p class="subtitle">目前階段：<strong id="current-phase-label">等待大廳</strong></p>
-
-    <!-- 遊戲進程控制 -->
-    <div class="card">
-      <h2>切換遊戲階段</h2>
-      <div class="btn-row">
-        <button class="btn secondary" id="btn-phase-lobby">等待大廳</button>
-        <button class="btn secondary" id="btn-phase-blind10">盲按 10 秒</button>
-        <button class="btn secondary" id="btn-phase-tug">狂點拔河</button>
-        <button class="btn secondary" id="btn-phase-mine">貪婪礦坑</button>
-        <button class="btn secondary" id="btn-phase-bingo">破冰賓果</button>
-        <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
-        <button class="btn danger" id="btn-reset">重置全部</button>
-      </div>
-    </div>
 
     <!-- 組別計分板（常駐顯示） -->
     <div class="card" id="panel-scores">
@@ -70,7 +71,7 @@
 
     <!-- 狂點螢幕拔河面板 -->
     <div class="card hidden" id="panel-tug">
-      <h2>狂點螢幕大戰（10 秒全組 PK）</h2>
+      <h2>狂點拔河（10 秒全組 PK）</h2>
       <div id="tug-host-timer" class="tug-timer">準備中</div>
       <div id="tug-host-bars" class="tug-multi-list"></div>
       <div id="tug-host-result" class="answer-box hidden"></div>
@@ -148,6 +149,7 @@
     function unlockHost() {
       hostAuth.classList.add('hidden');
       hostMain.classList.remove('hidden');
+      document.getElementById('btn-open-sidebar').classList.remove('hidden');
     }
 
     if (sessionStorage.getItem('host_unlocked') === '1') {
@@ -197,6 +199,127 @@
     let tugTimerInterval = null;
     let bingoTimerInterval = null;
 
+    const hostSidebar = document.getElementById('host-sidebar');
+    const hostSidebarBackdrop = document.getElementById('host-sidebar-backdrop');
+    const hostGameListEl = document.getElementById('host-game-list');
+    const GAME_ORDER_KEY = 'cap2027_host_game_order';
+    const GAME_META = {
+      blind10: '⏱️ 盲按 10 秒',
+      tug: '💪 狂點拔河',
+      mine: '⛏️ 貪婪礦坑',
+      bingo: '🎯 破冰賓果',
+    };
+    const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo'];
+    let gameOrder = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GAME_ORDER_KEY) || 'null');
+        if (Array.isArray(saved) && saved.length === DEFAULT_GAME_ORDER.length && saved.every((k) => GAME_META[k])) {
+          return saved;
+        }
+      } catch (_) {}
+      return [...DEFAULT_GAME_ORDER];
+    })();
+    let dragSrcKey = null;
+
+    function openSidebar() {
+      hostSidebar.classList.remove('closed');
+      hostSidebarBackdrop.classList.remove('hidden');
+    }
+    function closeSidebar() {
+      hostSidebar.classList.add('closed');
+      hostSidebarBackdrop.classList.add('hidden');
+    }
+    document.getElementById('btn-open-sidebar').addEventListener('click', openSidebar);
+    document.getElementById('btn-close-sidebar').addEventListener('click', closeSidebar);
+    hostSidebarBackdrop.addEventListener('click', closeSidebar);
+
+    function saveGameOrder(nextOrder) {
+      gameOrder = nextOrder;
+      localStorage.setItem(GAME_ORDER_KEY, JSON.stringify(gameOrder));
+      roomRef.child('hostGameOrder').set(gameOrder);
+      renderSidebarGames(currentData.state?.phase || 'lobby');
+    }
+
+    function renderSidebarGames(activePhase) {
+      hostGameListEl.innerHTML = '';
+      gameOrder.forEach((key, idx) => {
+        const row = document.createElement('div');
+        row.className = 'sidebar-game-item';
+        row.draggable = true;
+        row.dataset.key = key;
+
+        row.addEventListener('dragstart', () => {
+          dragSrcKey = key;
+          row.classList.add('dragging');
+        });
+        row.addEventListener('dragend', () => {
+          row.classList.remove('dragging');
+          dragSrcKey = null;
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (!dragSrcKey || dragSrcKey === key) return;
+          const next = [...gameOrder];
+          const fromIdx = next.indexOf(dragSrcKey);
+          const toIdx = next.indexOf(key);
+          if (fromIdx < 0 || toIdx < 0) return;
+          next.splice(fromIdx, 1);
+          next.splice(toIdx, 0, dragSrcKey);
+          saveGameOrder(next);
+        });
+
+        const handle = document.createElement('span');
+        handle.className = 'drag-handle';
+        handle.textContent = '⋮⋮';
+        row.appendChild(handle);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn ${activePhase === key ? 'gold' : 'secondary'}`;
+        btn.id = `btn-phase-${key}`;
+        btn.textContent = GAME_META[key];
+        btn.addEventListener('click', () => {
+          showPanel(key);
+          roomRef.child('state').update({ phase: key });
+          closeSidebar();
+        });
+        row.appendChild(btn);
+
+        const orderBtns = document.createElement('div');
+        orderBtns.className = 'order-btns';
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'order-btn';
+        upBtn.textContent = '▲';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx === 0) return;
+          const next = [...gameOrder];
+          [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
+          saveGameOrder(next);
+        });
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'order-btn';
+        downBtn.textContent = '▼';
+        downBtn.disabled = idx === gameOrder.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx === gameOrder.length - 1) return;
+          const next = [...gameOrder];
+          [next[idx], next[idx + 1]] = [next[idx + 1], next[idx]];
+          saveGameOrder(next);
+        });
+        orderBtns.appendChild(upBtn);
+        orderBtns.appendChild(downBtn);
+        row.appendChild(orderBtns);
+
+        hostGameListEl.appendChild(row);
+      });
+    }
+
     function showPanel(panel) {
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
       document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
@@ -204,20 +327,16 @@
       document.getElementById('panel-bingo').classList.toggle('hidden', panel !== 'bingo');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
-      const map = {
-        lobby: 'btn-phase-lobby',
-        blind10: 'btn-phase-blind10',
-        tug: 'btn-phase-tug',
-        mine: 'btn-phase-mine',
-        bingo: 'btn-phase-bingo',
-        ended: 'btn-phase-ended',
-      };
-      Object.entries(map).forEach(([key, id]) => {
-        const el = document.getElementById(id);
-        el.classList.toggle('gold', key === panel);
-        el.classList.toggle('secondary', key !== panel);
-      });
+      const lobbyBtn = document.getElementById('btn-phase-lobby');
+      const endedBtn = document.getElementById('btn-phase-ended');
+      lobbyBtn.classList.toggle('gold', panel === 'lobby');
+      lobbyBtn.classList.toggle('secondary', panel !== 'lobby');
+      endedBtn.classList.toggle('gold', panel === 'ended');
+      endedBtn.classList.toggle('secondary', panel !== 'ended');
+      renderSidebarGames(panel);
     }
+
+    renderSidebarGames('lobby');
 
     // 初始化 Firebase 預設資料（若尚未存在）
     roomRef.once('value', (snap) => {
@@ -232,22 +351,12 @@
     document.getElementById('btn-phase-lobby').addEventListener('click', () => {
       showPanel('lobby');
       roomRef.child('state').update({ phase: 'lobby' });
+      closeSidebar();
     });
-    document.getElementById('btn-phase-blind10').addEventListener('click', () => {
-      showPanel('blind10');
-      roomRef.child('state').update({ phase: 'blind10' });
-    });
-    document.getElementById('btn-phase-tug').addEventListener('click', () => {
-      showPanel('tug');
-      roomRef.child('state').update({ phase: 'tug' });
-    });
-    document.getElementById('btn-phase-mine').addEventListener('click', () => {
-      showPanel('mine');
-      roomRef.child('state').update({ phase: 'mine' });
-    });
-    document.getElementById('btn-phase-bingo').addEventListener('click', () => {
-      showPanel('bingo');
-      roomRef.child('state').update({ phase: 'bingo' });
+    document.getElementById('btn-phase-ended').addEventListener('click', () => {
+      showPanel('ended');
+      roomRef.child('state').update({ phase: 'ended' });
+      closeSidebar();
     });
     document.getElementById('btn-bingo-start').addEventListener('click', () => {
       roomRef.update({
@@ -502,6 +611,10 @@
 
     roomRef.on('value', (snap) => {
       currentData = snap.val() || {};
+      if (Array.isArray(currentData.hostGameOrder) && currentData.hostGameOrder.length === DEFAULT_GAME_ORDER.length && currentData.hostGameOrder.every((k) => GAME_META[k])) {
+        gameOrder = currentData.hostGameOrder;
+        localStorage.setItem(GAME_ORDER_KEY, JSON.stringify(gameOrder));
+      }
       const state = currentData.state || { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false };
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
       const players = Object.values(currentData.players || {});
@@ -613,23 +726,33 @@
         count: tugCounts[id] || 0,
         color: TEAM_COLORS[id] || '#fb6b01',
       }));
-      const maxCnt = Math.max(1, ...teamStats.map((s) => s.count));
+      const totalTaps = teamStats.reduce((sum, s) => sum + s.count, 0);
       const hostBarsEl = document.getElementById('tug-host-bars');
       hostBarsEl.innerHTML = '';
+
+      // 上方圖例：各組顏色與點擊數
+      const legend = document.createElement('div');
+      legend.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-weight:700;font-size:0.95rem;';
       teamStats.forEach((s) => {
-        const pct = Math.round((s.count / maxCnt) * 100);
-        const row = document.createElement('div');
-        row.className = 'tug-multi-row';
-        row.innerHTML = `
-          <div class="tug-multi-head">
-            <span style="color:${s.color};">${s.name}</span>
-            <span>${s.count} 下</span>
-          </div>
-          <div class="tug-multi-track">
-            <div class="tug-multi-fill" style="width:${pct}%; background:${s.color};"></div>
-          </div>`;
-        hostBarsEl.appendChild(row);
+        const item = document.createElement('span');
+        item.style.color = s.color;
+        item.textContent = `● ${s.name}：${s.count} 下`;
+        legend.appendChild(item);
       });
+      hostBarsEl.appendChild(legend);
+
+      // 單一條多色比例能量條
+      const track = document.createElement('div');
+      track.className = 'tug-bar-wrap';
+      track.style.height = '40px';
+      teamStats.forEach((s) => {
+        const pct = totalTaps === 0 ? (100 / teamStats.length) : ((s.count / totalTaps) * 100);
+        const seg = document.createElement('div');
+        seg.style.cssText = `width:${pct}%;background:${s.color};color:#fff;font-weight:700;font-size:0.85rem;display:flex;align-items:center;justify-content:center;transition:width 0.12s ease-out;overflow:hidden;white-space:nowrap;`;
+        seg.textContent = pct >= 14 ? `${Math.round(pct)}%` : '';
+        track.appendChild(seg);
+      });
+      hostBarsEl.appendChild(track);
 
       const tugTimerEl = document.getElementById('tug-host-timer');
       const tugResultEl = document.getElementById('tug-host-result');
@@ -657,7 +780,7 @@
             tugTimerEl.textContent = '時間到！';
             const sorted = [...teamStats].sort((a, b) => b.count - a.count);
             if (sorted[0] && sorted[0].count > 0) {
-              tugResultEl.textContent = `🏆 第 1 名：${sorted[0].name}（${sorted[0].count} 下）`;
+              tugResultEl.textContent = `🏆 第 1 名：${sorted[0].name}（共 ${sorted[0].count} 下）`;
             } else {
               tugResultEl.textContent = '本回合無人點擊';
             }
@@ -907,7 +1030,20 @@
           const chip = document.createElement('span');
           chip.className = 'player-chip';
           const label = document.createElement('span');
-          label.textContent = [p.dept, p.nickname, p.teamName].filter(Boolean).join(' ');
+          if (p.dept) {
+            const d = document.createElement('span');
+            d.textContent = `${p.dept} `;
+            label.appendChild(d);
+          }
+          const n = document.createElement('strong');
+          n.className = 'player-name-bold';
+          n.textContent = p.nickname;
+          label.appendChild(n);
+          if (p.teamName) {
+            const t = document.createElement('span');
+            t.textContent = ` ${p.teamName}`;
+            label.appendChild(t);
+          }
           chip.appendChild(label);
 
           const removeBtn = document.createElement('button');

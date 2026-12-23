@@ -259,6 +259,31 @@ select option {
   font-size: 0.95rem;
 }
 
+.player-name-bold {
+  font-weight: 700;
+}
+
+.lobby-team-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  text-align: left;
+}
+
+.lobby-team-box {
+  background: #ffffff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.lobby-team-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
 .chip-remove-btn {
   border: none;
   background: rgba(237, 27, 35, 0.12);
@@ -616,10 +641,143 @@ select option {
 }
 
 .tug-tap-btn:disabled {
-  background: #cccccc;
-  box-shadow: none;
+  background: #cccccc !important;
+  box-shadow: none !important;
   cursor: not-allowed;
   transform: none;
+}
+
+/* 主持人側邊欄抽屜 */
+.sidebar-toggle-btn {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.92rem;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.16);
+  backdrop-filter: blur(10px);
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 70;
+}
+
+.host-sidebar {
+  position: fixed;
+  top: 64px;
+  left: 16px;
+  width: 280px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 84px);
+  background: #fffaf5;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+  z-index: 80;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  transform-origin: top left;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.host-sidebar.closed {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.96);
+  pointer-events: none;
+}
+
+.sidebar-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.sidebar-close-btn {
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  color: var(--text);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.sidebar-game-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-game-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  cursor: grab;
+}
+
+.sidebar-game-item.dragging {
+  opacity: 0.45;
+  border-color: var(--accent);
+}
+
+.sidebar-game-item .btn {
+  flex: 1;
+  text-align: left;
+  padding: 9px 10px;
+  font-size: 0.92rem;
+}
+
+.drag-handle {
+  color: var(--muted);
+  font-size: 1rem;
+  padding: 0 4px;
+  user-select: none;
+}
+
+.order-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.order-btn {
+  border: none;
+  background: #f5f5f5;
+  color: var(--muted);
+  font-size: 0.65rem;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.order-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .tug-timer {

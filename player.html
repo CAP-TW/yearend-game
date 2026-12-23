@@ -167,7 +167,7 @@
     <div class="bingo-modal-card">
       <div class="badge">輸入對方代碼與驗證答案</div>
       <h2 id="bingo-modal-prompt" style="font-size: 1.15rem; margin-bottom: 12px;"></h2>
-      <input type="text" id="bingo-code-input" maxlength="4" placeholder="對方 4 碼代碼（如：A7K3）" autocomplete="off" style="text-transform: uppercase; text-align: center; font-size: 1.2rem; letter-spacing: 2px;" />
+      <input type="text" id="bingo-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="對方 4 位數代碼（如：5467）" autocomplete="off" style="text-align: center; font-size: 1.25rem; letter-spacing: 3px;" />
       <label id="bingo-answer-label" class="hint-text" style="display: block; text-align: left; font-size: 0.9rem; margin: 4px 0 6px;">驗證答案：</label>
       <input type="text" id="bingo-answer-input" maxlength="30" placeholder="請輸入驗證答案" autocomplete="off" />
       <div id="bingo-modal-error" class="error"></div>
@@ -437,12 +437,7 @@
     const STORAGE_KEY = 'cap2027_player';
 
     function generatePlayerCode() {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let code = '';
-      for (let i = 0; i < 4; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
+      return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
     }
 
     function enterGame(info) {
@@ -925,8 +920,8 @@
       const BINGO_TEST_ANY_CODE = false; // 正式模式：嚴格驗證代碼存在、不能填自己、同卡不重複、每代碼上限 2 次
       const code = bingoCodeInput.value.trim().toUpperCase();
       const answer = bingoAnswerInput.value.trim().slice(0, 30);
-      if (code.length !== 4) {
-        bingoModalError.textContent = '請輸入 4 碼英數代碼';
+      if (!/^\d{4}$/.test(code)) {
+        bingoModalError.textContent = '請輸入 4 位數字代碼';
         return;
       }
       if (!answer) {

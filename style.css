@@ -377,7 +377,7 @@ select option {
 }
 
 .bingo-modal.hidden {
-  display: none;
+  display: none !important;
 }
 
 .bingo-modal-card {
@@ -403,7 +403,7 @@ select option {
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .back-link {
@@ -433,7 +433,7 @@ select option {
 }
 
 .blind-overlay.hidden {
-  display: none;
+  display: none !important;
 }
 
 .ranking-list {

@@ -14,10 +14,16 @@
     <div id="join-section">
       <p class="subtitle">輸入你的暱稱並選擇組別加入遊戲</p>
       <form id="join-form">
+        <select id="dept-select" required>
+          <option value="RT">RT</option>
+          <option value="設計">設計</option>
+          <option value="投資">投資</option>
+          <option value="TTS">TTS</option>
+        </select>
         <input
           type="text"
           id="nickname-input"
-          placeholder="例如：小明、工程部阿華..."
+          placeholder="例如：小明、阿華..."
           maxlength="20"
           autocomplete="off"
           required
@@ -122,7 +128,7 @@
           <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 6px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
           <p class="hint-text" style="font-size: 0.88rem; margin-bottom: 6px;">點擊格子輸入對方的 4 碼代碼（同一組代碼每張只能填一次，每人最多幫別人填 2 次）</p>
           <p class="hint-text" style="font-size: 0.9rem; margin-bottom: 4px;">
-            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 16 格
+            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 16 格 ｜ 跨部門：<strong id="bingo-my-cross" style="color: #2563eb;">0</strong> / 2 人
           </p>
         </div>
 
@@ -189,6 +195,7 @@
     const joinSection = document.getElementById('join-section');
     const gameSection = document.getElementById('game-section');
     const joinForm = document.getElementById('join-form');
+    const deptSelect = document.getElementById('dept-select');
     const nicknameInput = document.getElementById('nickname-input');
     const teamSelect = document.getElementById('team-select');
     const joinError = document.getElementById('join-error');
@@ -470,11 +477,12 @@
         joinError.textContent = '請輸入暱稱';
         return;
       }
+      const dept = deptSelect.value;
       const teamId = teamSelect.value;
       const teamName = TEAM_NAMES[teamId] || '第 1 組';
 
       const newRef = roomRef.child('players').push();
-      const info = { id: newRef.key, nickname, teamId, teamName, code: generatePlayerCode(), joinedAt: Date.now() };
+      const info = { id: newRef.key, dept, nickname, teamId, teamName, code: generatePlayerCode(), joinedAt: Date.now() };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
       enterGame(info);
     });
@@ -883,8 +891,15 @@
 
       const completed = getCompletedLines(marks);
       const filledCount = Object.keys(marks).length;
-      document.getElementById('bingo-my-lines').textContent = completed.length;
+      const crossDeptCount = Object.values(marks).filter((m) => m.dept && myInfo && myInfo.dept && m.dept !== myInfo.dept).length;
+      const validLines = crossDeptCount >= 2 ? completed.length : 0;
+      document.getElementById('bingo-my-lines').textContent = validLines;
       document.getElementById('bingo-my-filled').textContent = filledCount;
+      const crossEl = document.getElementById('bingo-my-cross');
+      if (crossEl) {
+        crossEl.textContent = crossDeptCount;
+        crossEl.style.color = crossDeptCount >= 2 ? '#16a34a' : '#2563eb';
+      }
       drawHandLines(completed);
     }
 
@@ -932,21 +947,25 @@
         target = { nickname: `測試(${code})` };
       }
 
-      const nextMarks = { ...marks, [activeIdx]: { code, nickname: target.nickname, answer } };
+      const nextMarks = { ...marks, [activeIdx]: { code, nickname: target.nickname, dept: target.dept || '', answer } };
       card.marks = nextMarks;
-      const lines = getCompletedLines(nextMarks).length;
+      const rawLines = getCompletedLines(nextMarks).length;
+      const crossDeptCount = Object.values(nextMarks).filter((m) => m.dept && myInfo && myInfo.dept && m.dept !== myInfo.dept).length;
+      const lines = crossDeptCount >= 2 ? rawLines : 0;
       const filled = Object.keys(nextMarks).length;
       const now = Date.now();
 
       roomRef.update({
-        [`bingoCards/${playerId}/marks/${activeIdx}`]: { code, nickname: target.nickname, answer },
+        [`bingoCards/${playerId}/marks/${activeIdx}`]: { code, nickname: target.nickname, dept: target.dept || '', answer },
         [`bingoCodeUses/${code}`]: firebase.database.ServerValue.increment(1),
         [`bingoStats/${playerId}`]: {
           id: playerId,
           nickname: myInfo.nickname,
+          dept: myInfo.dept || '',
           teamName: myInfo.teamName,
           lines,
           filled,
+          crossDept: crossDeptCount,
           updatedAt: now,
         },
       });

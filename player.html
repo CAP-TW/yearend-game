@@ -873,11 +873,11 @@
       drawHandLines(completed);
     }
 
-    btnBingoCancel.addEventListener('click', () => {
+    btnBingoCancel.onclick = () => {
       bingoModal.classList.add('hidden');
-    });
+    };
 
-    btnBingoSubmit.addEventListener('click', () => {
+    btnBingoSubmit.onclick = () => {
       if (bingoActiveIdx < 0 || !myBingoCard || !myInfo) return;
       const code = bingoCodeInput.value.trim().toUpperCase();
       if (code.length !== 4) {
@@ -919,8 +919,9 @@
       });
 
       bingoModal.classList.add('hidden');
+      bingoActiveIdx = -1;
       renderBingoBoard(myBingoCard);
-    });
+    };
 
       latestPlayersList = players;
 

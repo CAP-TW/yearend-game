@@ -101,7 +101,7 @@
     <!-- 破冰賓果面板 -->
     <div class="card hidden" id="panel-bingo">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">破冰賓果（4×4 找人代碼）</h2>
+        <h2 style="margin-bottom: 0;">破冰賓果（3×3 找人代碼）</h2>
         <div class="btn-row" style="margin-top: 0;">
           <button class="btn gold" id="btn-bingo-start">開始 6 分鐘倒數</button>
           <button class="btn secondary" id="btn-bingo-reset">重置賓果</button>
@@ -169,6 +169,13 @@
     firebase.initializeApp(window.FIREBASE_CONFIG);
     const db = firebase.database();
     const roomRef = db.ref('yearend');
+
+    // 與 Firebase 伺服器時間同步，避免電腦與手機時鐘誤差造成倒數不同步
+    let serverTimeOffset = 0;
+    db.ref('.info/serverTimeOffset').on('value', (snap) => {
+      serverTimeOffset = snap.val() || 0;
+    });
+    const serverNow = () => Date.now() + serverTimeOffset;
 
     const DEFAULT_TEAMS = {
       t1: { id: 't1', name: '第 1 組', score: 0 },
@@ -298,7 +305,7 @@
 
     document.getElementById('btn-score-mine').addEventListener('click', scoreMineTeams);
     document.getElementById('btn-tug-start').addEventListener('click', () => {
-      const startAt = Date.now() + 3000;
+      const startAt = serverNow() + 3000;
       roomRef.update({
         tug: {
           status: 'running',
@@ -626,23 +633,27 @@
 
       const tugTimerEl = document.getElementById('tug-host-timer');
       const tugResultEl = document.getElementById('tug-host-result');
+      const btnTugStart = document.getElementById('btn-tug-start');
       if (tugTimerInterval) clearInterval(tugTimerInterval);
       if (tug.status === 'running') {
         const startAt = tug.startAt || 0;
         const updateTimer = () => {
-          const now = Date.now();
+          const now = serverNow();
           if (now < startAt) {
             const readySec = Math.ceil((startAt - now) / 1000);
+            btnTugStart.disabled = true;
             tugTimerEl.textContent = `預備倒數：${readySec}`;
             tugResultEl.classList.add('hidden');
             return;
           }
           const left = Math.max(0, (tug.endAt - now) / 1000);
           if (left > 0) {
+            btnTugStart.disabled = true;
             tugTimerEl.textContent = `倒數 ${left.toFixed(1)} 秒`;
             tugResultEl.classList.add('hidden');
           } else {
             clearInterval(tugTimerInterval);
+            btnTugStart.disabled = false;
             tugTimerEl.textContent = '時間到！';
             const sorted = [...teamStats].sort((a, b) => b.count - a.count);
             if (sorted[0] && sorted[0].count > 0) {
@@ -656,6 +667,7 @@
         updateTimer();
         tugTimerInterval = setInterval(updateTimer, 100);
       } else {
+        btnTugStart.disabled = false;
         tugTimerEl.textContent = '準備中';
         tugResultEl.classList.add('hidden');
       }

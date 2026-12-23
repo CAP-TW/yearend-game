@@ -52,7 +52,7 @@
 
       <!-- 階段：等待大廳 -->
       <div id="phase-lobby" class="card center">
-        <div class="badge">等待大廳</div>
+        <div class="badge">⏳ 等待大廳</div>
         <h2>等待主持人開始遊戲…</h2>
         <p class="hint-text">目前已有 <span id="lobby-count">0</span> 人加入</p>
         <div id="lobby-players" class="player-list" style="justify-content: center;"></div>
@@ -60,8 +60,8 @@
 
       <!-- 階段：盲按 10 秒 -->
       <div id="phase-blind10" class="card hidden">
-        <div class="badge">盲按 10 秒</div>
-        <h2>挑戰最接近 10.00 秒！</h2>
+        <div class="center"><div class="badge">⏱️ 盲按 10 秒</div></div>
+        <h2 class="center">挑戰最接近 10.00 秒！</h2>
         <p class="hint-text">按下「開始計時」後畫面會全黑並在背景計時，覺得 10 秒到了就點一下螢幕！</p>
 
         <div id="b10-ready" class="center" style="margin: 16px 0;">
@@ -79,7 +79,7 @@
 
       <!-- 階段：狂點螢幕拔河 -->
       <div id="phase-tug" class="card hidden">
-        <div class="badge">狂點螢幕大戰</div>
+        <div class="center"><div class="badge">💪 狂點螢幕大戰</div></div>
         <div id="tug-player-timer" class="tug-timer">等待主持人開始</div>
         <div id="tug-player-bars" class="tug-multi-list"></div>
         <div id="tug-player-result" class="answer-box hidden"></div>
@@ -93,8 +93,8 @@
 
       <!-- 階段：貪婪礦坑 -->
       <div id="phase-mine" class="card hidden">
-        <div class="badge">⛏️ 貪婪礦坑</div>
-        <h2 style="font-size: 1.2rem;">挑一顆石頭敲開，見好就收！</h2>
+        <div class="center"><div class="badge">⛏️ 貪婪礦坑</div></div>
+        <h2 class="center" style="font-size: 1.2rem;">挑一顆石頭敲開，見好就收！</h2>
         <p class="hint-text" style="font-size: 0.92rem;">每輪三顆石頭隨機藏有 +2、+5 或 💣 炸彈。敲到 2 次炸彈會直接歸零！</p>
 
         <div id="mine-play-area">
@@ -123,16 +123,15 @@
         </div>
       </div>
 
-      <!-- 階段：破冰賓果 4x4 -->
+      <!-- 階段：破冰賓果 3x3 -->
       <div id="phase-bingo" class="card hidden">
         <div class="center">
-          <div class="badge">破冰賓果 4×4</div>
+          <div class="badge">🎯 破冰賓果 3×3</div>
           <div id="bingo-player-timer" class="tug-timer">06:00</div>
           <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
           <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 6px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
-          <p class="hint-text" style="font-size: 0.88rem; margin-bottom: 6px;">點擊格子輸入對方的 4 碼代碼（同一組代碼每張只能填一次，每人最多幫別人填 2 次）</p>
           <p class="hint-text" style="font-size: 0.9rem; margin-bottom: 4px;">
-            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 16 格 ｜ 跨部門：<strong id="bingo-my-cross" style="color: #2563eb;">0</strong> / 2 人
+            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 9 格 ｜ 跨部門：<strong id="bingo-my-cross" style="color: #2563eb;">0</strong> / 2 人
           </p>
         </div>
 
@@ -147,7 +146,7 @@
 
       <!-- 階段：結束畫面 -->
       <div id="phase-ended" class="card center hidden">
-        <div class="badge">活動結束</div>
+        <div class="badge">🎉 活動結束</div>
         <h2>感謝參與，祝大家尾牙大獎抱回家！</h2>
         <h3 style="color: var(--accent); font-size: 1.1rem; margin-top: 16px;">最終組別排名</h3>
         <div id="ended-player-podium" class="ranking-list"></div>
@@ -188,6 +187,13 @@
     firebase.initializeApp(window.FIREBASE_CONFIG);
     const db = firebase.database();
     const roomRef = db.ref('yearend');
+
+    // 與 Firebase 伺服器時間同步，避免電腦與手機時鐘誤差造成倒數不同步
+    let serverTimeOffset = 0;
+    db.ref('.info/serverTimeOffset').on('value', (snap) => {
+      serverTimeOffset = snap.val() || 0;
+    });
+    const serverNow = () => Date.now() + serverTimeOffset;
 
     const TEAM_NAMES = {
       t1: '第 1 組',
@@ -406,7 +412,7 @@
 
     btnTugTap.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      const now = Date.now();
+      const now = serverNow();
       if (!myInfo || !tugCanTap || now < tugStartAt || now >= tugEndAt) return;
       tugMyTaps += 1;
       tugPendingTaps += 1;
@@ -584,6 +590,7 @@
       const ranking = Object.values(resultsObj).sort((a, b) => a.diffMs - b.diffMs);
 
       renderScoreboard(data.teams, players);
+      scoreboardEl.classList.toggle('hidden', state.phase === 'bingo');
 
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
@@ -668,7 +675,7 @@
         if (tug.status === 'running') {
           tugFlushTimer = setInterval(flushTugTaps, 150);
           const tick = () => {
-            const now = Date.now();
+            const now = serverNow();
             if (now < tugStartAt) {
               const readySec = Math.ceil((tugStartAt - now) / 1000);
               tugCanTap = false;
@@ -807,9 +814,9 @@
     let myBingoCard = window.myBingoCard;
 
     const BINGO_LINES = [
-      [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15], // 橫排
-      [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15], // 直排
-      [0, 5, 10, 15], [3, 6, 9, 12],                                // 斜線
+      [0, 1, 2], [3, 4, 5], [6, 7, 8], // 橫排
+      [0, 3, 6], [1, 4, 7], [2, 5, 8], // 直排
+      [0, 4, 8], [2, 4, 6],            // 斜線
     ];
 
     const HAND_CIRCLE_SVG = `<svg class="bingo-circle-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -823,7 +830,7 @@
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
-      return pool.slice(0, 16);
+      return pool.slice(0, 9);
     }
 
     function getCompletedLines(marks) {
@@ -834,11 +841,11 @@
       bingoLinesSvg.innerHTML = '';
       completedLines.forEach((line) => {
         const first = line[0];
-        const last = line[3];
-        const r1 = Math.floor(first / 4), c1 = first % 4;
-        const r2 = Math.floor(last / 4), c2 = last % 4;
-        const x1 = c1 * 25 + 12.5, y1 = r1 * 25 + 12.5;
-        const x2 = c2 * 25 + 12.5, y2 = r2 * 25 + 12.5;
+        const last = line[2];
+        const r1 = Math.floor(first / 3), c1 = first % 3;
+        const r2 = Math.floor(last / 3), c2 = last % 3;
+        const x1 = c1 * 33.333 + 16.667, y1 = r1 * 33.333 + 16.667;
+        const x2 = c2 * 33.333 + 16.667, y2 = r2 * 33.333 + 16.667;
         const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * 2.5;
         const my = (y1 + y2) / 2 + (Math.random() - 0.5) * 2.5;
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');

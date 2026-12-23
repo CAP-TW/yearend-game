@@ -14,21 +14,25 @@
     <div id="join-section">
       <p class="subtitle">輸入你的暱稱並選擇組別加入遊戲</p>
       <form id="join-form">
-        <select id="dept-select" required>
-          <option value="RT">RT</option>
-          <option value="設計">設計</option>
-          <option value="投資">投資</option>
-          <option value="TTS">TTS</option>
-        </select>
-        <input
-          type="text"
-          id="nickname-input"
-          placeholder="例如：小明、阿華..."
-          maxlength="20"
-          autocomplete="off"
-          required
-        />
+        <div class="join-name-row">
+          <select id="dept-select" required>
+            <option value="" disabled selected>部門</option>
+            <option value="RT">RT</option>
+            <option value="設計">設計</option>
+            <option value="投資">投資</option>
+            <option value="TTS">TTS</option>
+          </select>
+          <input
+            type="text"
+            id="nickname-input"
+            placeholder="例如：小明、阿華..."
+            maxlength="20"
+            autocomplete="off"
+            required
+          />
+        </div>
         <select id="team-select" required>
+          <option value="" disabled selected>組別</option>
           <option value="t1">第 1 組</option>
           <option value="t2">第 2 組</option>
           <option value="t3">第 3 組</option>
@@ -445,7 +449,7 @@
       hasJoined = true;
       roomRef.child(`players/${playerId}`).set(myInfo);
       roomRef.child(`players/${playerId}`).onDisconnect().remove();
-      myNicknameEl.textContent = info.nickname;
+      myNicknameEl.textContent = [info.dept, info.nickname].filter(Boolean).join(' ');
       myTeamEl.textContent = info.teamName;
       document.getElementById('bingo-my-code').textContent = info.code;
       joinSection.classList.add('hidden');
@@ -595,7 +599,7 @@
       players.forEach((p) => {
         const chip = document.createElement('span');
         chip.className = 'player-chip';
-        chip.textContent = p.teamName ? `${p.nickname} (${p.teamName})` : p.nickname;
+        chip.textContent = [p.dept, p.nickname, p.teamName].filter(Boolean).join(' ');
         lobbyPlayers.appendChild(chip);
       });
 

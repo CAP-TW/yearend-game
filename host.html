@@ -867,7 +867,7 @@
           const chip = document.createElement('span');
           chip.className = 'player-chip';
           const label = document.createElement('span');
-          label.textContent = p.teamName ? `${p.nickname} (${p.teamName})` : p.nickname;
+          label.textContent = [p.dept, p.nickname, p.teamName].filter(Boolean).join(' ');
           chip.appendChild(label);
 
           const removeBtn = document.createElement('button');

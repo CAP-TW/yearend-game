@@ -152,12 +152,14 @@
   <!-- 盲按 10 秒：全黑畫面覆蓋層 -->
   <div id="blind-overlay" class="blind-overlay hidden" role="button" aria-label="點一下停止計時"></div>
 
-  <!-- 破冰賓果：輸入對方代碼彈窗 -->
+  <!-- 破冰賓果：輸入對方代碼與驗證答案彈窗 -->
   <div id="bingo-modal" class="bingo-modal hidden">
     <div class="bingo-modal-card">
-      <div class="badge">輸入對方代碼</div>
+      <div class="badge">輸入對方代碼與驗證答案</div>
       <h2 id="bingo-modal-prompt" style="font-size: 1.15rem; margin-bottom: 12px;"></h2>
-      <input type="text" id="bingo-code-input" maxlength="4" placeholder="例如：A7K3" autocomplete="off" style="text-transform: uppercase; text-align: center; font-size: 1.35rem; letter-spacing: 3px;" />
+      <input type="text" id="bingo-code-input" maxlength="4" placeholder="對方 4 碼代碼（如：A7K3）" autocomplete="off" style="text-transform: uppercase; text-align: center; font-size: 1.2rem; letter-spacing: 2px;" />
+      <label id="bingo-answer-label" class="hint-text" style="display: block; text-align: left; font-size: 0.9rem; margin: 4px 0 6px;">驗證答案：</label>
+      <input type="text" id="bingo-answer-input" maxlength="30" placeholder="請輸入驗證答案" autocomplete="off" />
       <div id="bingo-modal-error" class="error"></div>
       <div class="btn-row" style="justify-content: center;">
         <button type="button" id="btn-bingo-cancel" class="btn secondary">取消</button>
@@ -775,6 +777,8 @@
     const bingoModal = document.getElementById('bingo-modal');
     const bingoModalPrompt = document.getElementById('bingo-modal-prompt');
     const bingoCodeInput = document.getElementById('bingo-code-input');
+    const bingoAnswerLabel = document.getElementById('bingo-answer-label');
+    const bingoAnswerInput = document.getElementById('bingo-answer-input');
     const bingoModalError = document.getElementById('bingo-modal-error');
     const btnBingoCancel = document.getElementById('btn-bingo-cancel');
     const btnBingoSubmit = document.getElementById('btn-bingo-submit');
@@ -835,7 +839,9 @@
       if (!card || !card.items) return;
       const marks = card.marks || {};
       bingoGridEl.innerHTML = '';
-      card.items.forEach((promptText, idx) => {
+      card.items.forEach((item, idx) => {
+        const promptText = typeof item === 'string' ? item : item.text;
+        const askText = typeof item === 'string' ? '驗證答案' : (item.ask || '驗證答案');
         const mark = marks[idx];
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -849,7 +855,7 @@
         if (mark) {
           const whoEl = document.createElement('div');
           whoEl.className = 'bingo-cell-who';
-          whoEl.textContent = mark.nickname;
+          whoEl.textContent = mark.answer ? `${mark.nickname}・${mark.answer}` : mark.nickname;
           btn.appendChild(whoEl);
           btn.insertAdjacentHTML('beforeend', HAND_CIRCLE_SVG);
         } else {
@@ -858,6 +864,9 @@
             bingoActiveIdx = idx;
             bingoModalPrompt.textContent = promptText;
             bingoCodeInput.value = '';
+            bingoAnswerLabel.textContent = `${askText}：`;
+            bingoAnswerInput.value = '';
+            bingoAnswerInput.placeholder = `請輸入${askText}`;
             bingoModalError.textContent = '';
             bingoModal.classList.remove('hidden');
             setTimeout(() => bingoCodeInput.focus(), 50);
@@ -879,35 +888,45 @@
 
     btnBingoSubmit.onclick = () => {
       if (bingoActiveIdx < 0 || !myBingoCard || !myInfo) return;
+      const BINGO_TEST_ANY_CODE = true; // 測試模式：可亂填 4 碼代碼；正式活動前改回 false
       const code = bingoCodeInput.value.trim().toUpperCase();
+      const answer = bingoAnswerInput.value.trim().slice(0, 30);
       if (code.length !== 4) {
         bingoModalError.textContent = '請輸入 4 碼英數代碼';
         return;
       }
-      if (code === myInfo.code) {
-        bingoModalError.textContent = '不能填自己的代碼喔！';
+      if (!answer) {
+        bingoModalError.textContent = '請填寫驗證答案';
         return;
       }
       const marks = myBingoCard.marks || {};
-      const alreadyUsed = Object.values(marks).some((m) => m.code === code);
-      if (alreadyUsed) {
-        bingoModalError.textContent = '這個代碼已經填在別格囉！';
-        return;
-      }
-      const target = latestPlayersList.find((p) => (p.code || '').toUpperCase() === code);
-      if (!target) {
-        bingoModalError.textContent = '找不到這個代碼，請再確認一次';
-        return;
+      let target = latestPlayersList.find((p) => (p.code || '').toUpperCase() === code);
+      if (!BINGO_TEST_ANY_CODE) {
+        if (code === myInfo.code) {
+          bingoModalError.textContent = '不能填自己的代碼喔！';
+          return;
+        }
+        const alreadyUsed = Object.values(marks).some((m) => m.code === code);
+        if (alreadyUsed) {
+          bingoModalError.textContent = '這個代碼已經填在別格囉！';
+          return;
+        }
+        if (!target) {
+          bingoModalError.textContent = '找不到這個代碼，請再確認一次';
+          return;
+        }
+      } else if (!target) {
+        target = { nickname: `測試(${code})` };
       }
 
-      const nextMarks = { ...marks, [bingoActiveIdx]: { code, nickname: target.nickname } };
+      const nextMarks = { ...marks, [bingoActiveIdx]: { code, nickname: target.nickname, answer } };
       myBingoCard.marks = nextMarks;
       const lines = getCompletedLines(nextMarks).length;
       const filled = Object.keys(nextMarks).length;
       const now = Date.now();
 
       roomRef.update({
-        [`bingoCards/${playerId}/marks/${bingoActiveIdx}`]: { code, nickname: target.nickname },
+        [`bingoCards/${playerId}/marks/${bingoActiveIdx}`]: { code, nickname: target.nickname, answer },
         [`bingoStats/${playerId}`]: {
           id: playerId,
           nickname: myInfo.nickname,

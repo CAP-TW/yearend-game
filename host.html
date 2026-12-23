@@ -110,6 +110,8 @@
       <div id="bingo-host-timer" class="tug-timer">06:00</div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 10px;">即時前三名（連線數 → 完成格數 → 達成時間）</h3>
       <div id="bingo-host-top3" class="ranking-list"></div>
+      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">前三名題目與驗證答案</h3>
+      <div id="bingo-host-details" class="ranking-list"></div>
     </div>
 
     <!-- 結束畫面面板 -->
@@ -776,11 +778,15 @@
         })
         .slice(0, 3);
       const bingoTopEl = document.getElementById('bingo-host-top3');
+      const bingoDetailsEl = document.getElementById('bingo-host-details');
       bingoTopEl.innerHTML = '';
+      bingoDetailsEl.innerHTML = '';
       if (!bingoTop3.length) {
         bingoTopEl.innerHTML = '<span class="hint-text">尚未有人填入代碼</span>';
+        bingoDetailsEl.innerHTML = '<span class="hint-text">尚無作答明細</span>';
       } else {
         const medals = ['🥇 第 1 名', '🥈 第 2 名', '🥉 第 3 名'];
+        const cardsObj = currentData.bingoCards || {};
         bingoTop3.forEach((p, idx) => {
           const row = document.createElement('div');
           row.className = 'rank-item';
@@ -792,6 +798,34 @@
           row.appendChild(left);
           row.appendChild(right);
           bingoTopEl.appendChild(row);
+
+          // 顯示該玩家的已填題目與驗證答案
+          const card = cardsObj[p.id];
+          if (card && card.items && card.marks) {
+            const box = document.createElement('div');
+            box.className = 'team-row';
+            box.style.flexDirection = 'column';
+            box.style.alignItems = 'flex-start';
+
+            const head = document.createElement('strong');
+            head.style.color = 'var(--accent)';
+            head.textContent = `${medals[idx]} ${p.nickname} 的作答明細`;
+            box.appendChild(head);
+
+            Object.keys(card.marks).sort((a, b) => Number(a) - Number(b)).forEach((i) => {
+              const item = card.items[Number(i)];
+              const mark = card.marks[i];
+              const qText = typeof item === 'string' ? item : (item?.text || '');
+              const askText = typeof item === 'string' ? '答案' : (item?.ask || '答案');
+              const line = document.createElement('div');
+              line.className = 'hint-text';
+              line.style.fontSize = '0.9rem';
+              line.style.marginBottom = '2px';
+              line.textContent = `• ${qText} — ${mark.nickname}（${askText}：${mark.answer || '未填'}）`;
+              box.appendChild(line);
+            });
+            bingoDetailsEl.appendChild(box);
+          }
         });
       }
 

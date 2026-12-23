@@ -783,11 +783,15 @@
     const btnBingoCancel = document.getElementById('btn-bingo-cancel');
     const btnBingoSubmit = document.getElementById('btn-bingo-submit');
 
-    let bingoTimerInterval = null;
-    let bingoActiveIdx = -1;
-    let bingoCanEdit = false;
-    let latestPlayersList = [];
-    let myBingoCard = null; // { items: string[16], marks: { [idx]: { code, nickname } } }
+    let bingoTimerInterval = window.__bingoTimerInterval || null;
+    if (window.bingoActiveIdx === undefined) window.bingoActiveIdx = -1;
+    if (window.bingoCanEdit === undefined) window.bingoCanEdit = false;
+    if (window.latestPlayersList === undefined) window.latestPlayersList = [];
+    if (window.myBingoCard === undefined) window.myBingoCard = null;
+    let bingoActiveIdx = window.bingoActiveIdx;
+    let bingoCanEdit = window.bingoCanEdit;
+    let latestPlayersList = window.latestPlayersList;
+    let myBingoCard = window.myBingoCard;
 
     const BINGO_LINES = [
       [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15], // 橫排
@@ -860,7 +864,8 @@
           btn.insertAdjacentHTML('beforeend', HAND_CIRCLE_SVG);
         } else {
           btn.addEventListener('click', () => {
-            if (!bingoCanEdit) return;
+            if (!window.bingoCanEdit) return;
+            window.bingoActiveIdx = idx;
             bingoActiveIdx = idx;
             bingoModalPrompt.textContent = promptText;
             bingoCodeInput.value = '';
@@ -887,7 +892,9 @@
     };
 
     btnBingoSubmit.onclick = () => {
-      if (bingoActiveIdx < 0 || !myBingoCard || !myInfo) return;
+      const activeIdx = window.bingoActiveIdx;
+      const card = window.myBingoCard;
+      if (activeIdx < 0 || !card || !myInfo) return;
       const BINGO_TEST_ANY_CODE = true; // 測試模式：可亂填 4 碼代碼；正式活動前改回 false
       const code = bingoCodeInput.value.trim().toUpperCase();
       const answer = bingoAnswerInput.value.trim().slice(0, 30);
@@ -899,8 +906,8 @@
         bingoModalError.textContent = '請填寫驗證答案';
         return;
       }
-      const marks = myBingoCard.marks || {};
-      let target = latestPlayersList.find((p) => (p.code || '').toUpperCase() === code);
+      const marks = card.marks || {};
+      let target = (window.latestPlayersList || []).find((p) => (p.code || '').toUpperCase() === code);
       if (!BINGO_TEST_ANY_CODE) {
         if (code === myInfo.code) {
           bingoModalError.textContent = '不能填自己的代碼喔！';
@@ -919,14 +926,14 @@
         target = { nickname: `測試(${code})` };
       }
 
-      const nextMarks = { ...marks, [bingoActiveIdx]: { code, nickname: target.nickname, answer } };
-      myBingoCard.marks = nextMarks;
+      const nextMarks = { ...marks, [activeIdx]: { code, nickname: target.nickname, answer } };
+      card.marks = nextMarks;
       const lines = getCompletedLines(nextMarks).length;
       const filled = Object.keys(nextMarks).length;
       const now = Date.now();
 
       roomRef.update({
-        [`bingoCards/${playerId}/marks/${bingoActiveIdx}`]: { code, nickname: target.nickname, answer },
+        [`bingoCards/${playerId}/marks/${activeIdx}`]: { code, nickname: target.nickname, answer },
         [`bingoStats/${playerId}`]: {
           id: playerId,
           nickname: myInfo.nickname,
@@ -938,10 +945,11 @@
       });
 
       bingoModal.classList.add('hidden');
-      bingoActiveIdx = -1;
-      renderBingoBoard(myBingoCard);
+      window.bingoActiveIdx = -1;
+      renderBingoBoard(card);
     };
 
+      window.latestPlayersList = players;
       latestPlayersList = players;
 
       // 破冰賓果：倒數計時、卡片初始化、前三名即時排行
@@ -957,17 +965,20 @@
             const mm = String(Math.floor(sec / 60)).padStart(2, '0');
             const ss = String(sec % 60).padStart(2, '0');
             bingoCanEdit = leftMs > 0;
+            window.bingoCanEdit = bingoCanEdit;
             bingoTimerEl.textContent = leftMs > 0 ? `${mm}:${ss}` : '時間到！';
             if (leftMs <= 0) {
               clearInterval(bingoTimerInterval);
               bingoModal.classList.add('hidden');
-              renderBingoBoard(myBingoCard);
+              renderBingoBoard(window.myBingoCard);
             }
           };
           tickBingo();
           bingoTimerInterval = setInterval(tickBingo, 500);
+          window.__bingoTimerInterval = bingoTimerInterval;
         } else {
           bingoCanEdit = false;
+          window.bingoCanEdit = false;
           bingoTimerEl.textContent = '等待主持人開始（06:00）';
         }
 
@@ -975,9 +986,11 @@
         if (!existingCard) {
           const newItems = buildRandomBingoItems();
           myBingoCard = { items: newItems, marks: {} };
+          window.myBingoCard = myBingoCard;
           roomRef.child(`bingoCards/${playerId}`).set(myBingoCard);
         } else {
           myBingoCard = { items: existingCard.items || [], marks: existingCard.marks || {} };
+          window.myBingoCard = myBingoCard;
         }
         renderBingoBoard(myBingoCard);
 

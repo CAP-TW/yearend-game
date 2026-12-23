@@ -364,11 +364,39 @@
       roomRef.child('state').update({ phase: 'ended' });
     });
     document.getElementById('btn-reset').addEventListener('click', () => {
+      if (!confirm('確定要重置全部遊戲紀錄與組別分數嗎？（已加入的玩家會保留）')) return;
       showPanel('lobby');
+      const resetTeams = {};
+      const curTeams = currentData.teams || DEFAULT_TEAMS;
+      ['t1', 't2', 't3', 't4'].forEach((id) => {
+        resetTeams[id] = {
+          id,
+          name: curTeams[id]?.name || DEFAULT_TEAMS[id].name,
+          score: 0,
+        };
+      });
       roomRef.update({
-        state: { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false },
+        state: {
+          phase: 'lobby',
+          questionIndex: 0,
+          showAnswer: false,
+          blind10Scored: false,
+          tugScored: false,
+          mineScored: false,
+        },
+        teams: resetTeams,
         blind10Results: null,
         blind10TeamAwards: null,
+        tug: { status: 'ready', startAt: 0, endAt: 0 },
+        tugCounts: null,
+        tugPlayerCounts: null,
+        tugTeamAwards: null,
+        mineResults: null,
+        mineTeamAwards: null,
+        bingo: { status: 'ready', endAt: 0 },
+        bingoCards: null,
+        bingoStats: null,
+        bingoCodeUses: null,
       });
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {

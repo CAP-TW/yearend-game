@@ -40,6 +40,7 @@
         <button class="btn secondary" id="btn-phase-blind10">盲按 10 秒</button>
         <button class="btn secondary" id="btn-phase-tug">狂點拔河</button>
         <button class="btn secondary" id="btn-phase-mine">貪婪礦坑</button>
+        <button class="btn secondary" id="btn-phase-bingo">破冰賓果</button>
         <button class="btn secondary" id="btn-phase-ended">結束畫面</button>
         <button class="btn danger" id="btn-reset">重置全部</button>
       </div>
@@ -97,10 +98,25 @@
       <div id="mine-host-ranking" class="ranking-list"></div>
     </div>
 
+    <!-- 破冰賓果面板 -->
+    <div class="card hidden" id="panel-bingo">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin-bottom: 0;">破冰賓果（4×4 找人代碼）</h2>
+        <div class="btn-row" style="margin-top: 0;">
+          <button class="btn gold" id="btn-bingo-start">開始 6 分鐘倒數</button>
+          <button class="btn secondary" id="btn-bingo-reset">重置賓果</button>
+        </div>
+      </div>
+      <div id="bingo-host-timer" class="tug-timer">06:00</div>
+      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 10px;">即時前三名（連線數 → 完成格數 → 達成時間）</h3>
+      <div id="bingo-host-top3" class="ranking-list"></div>
+    </div>
+
     <!-- 結束畫面面板 -->
     <div class="card hidden center" id="panel-ended">
       <h2>活動結束</h2>
-      <p class="hint-text">目前已切換至結束畫面，所有參加者都會看到結束訊息。</p>
+      <p class="hint-text">目前已切換至結束畫面，所有參加者都會看到最終排名。</p>
+      <div id="ended-host-podium" class="ranking-list"></div>
     </div>
 
     <!-- 已加入玩家列表（常駐顯示） -->
@@ -164,16 +180,19 @@
       blind10: '盲按 10 秒挑戰中',
       tug: '狂點螢幕拔河中',
       mine: '貪婪礦坑進行中',
+      bingo: '破冰賓果進行中',
       ended: '活動結束',
     };
 
     let currentData = {};
     let tugTimerInterval = null;
+    let bingoTimerInterval = null;
 
     function showPanel(panel) {
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
       document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
       document.getElementById('panel-mine').classList.toggle('hidden', panel !== 'mine');
+      document.getElementById('panel-bingo').classList.toggle('hidden', panel !== 'bingo');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const map = {
@@ -181,6 +200,7 @@
         blind10: 'btn-phase-blind10',
         tug: 'btn-phase-tug',
         mine: 'btn-phase-mine',
+        bingo: 'btn-phase-bingo',
         ended: 'btn-phase-ended',
       };
       Object.entries(map).forEach(([key, id]) => {
@@ -215,6 +235,30 @@
     document.getElementById('btn-phase-mine').addEventListener('click', () => {
       showPanel('mine');
       roomRef.child('state').update({ phase: 'mine' });
+    });
+    document.getElementById('btn-phase-bingo').addEventListener('click', () => {
+      showPanel('bingo');
+      roomRef.child('state').update({ phase: 'bingo' });
+    });
+    document.getElementById('btn-bingo-start').addEventListener('click', () => {
+      roomRef.update({
+        bingo: {
+          status: 'running',
+          endAt: Date.now() + 6 * 60 * 1000,
+        },
+        bingoCards: null,
+        bingoStats: null,
+      });
+    });
+    document.getElementById('btn-bingo-reset').addEventListener('click', () => {
+      roomRef.update({
+        bingo: {
+          status: 'ready',
+          endAt: 0,
+        },
+        bingoCards: null,
+        bingoStats: null,
+      });
     });
     document.getElementById('btn-reset-mine').addEventListener('click', () => {
       roomRef.update({
@@ -465,6 +509,18 @@
         const actions = document.createElement('div');
         actions.className = 'btn-row';
         actions.style.marginTop = '0';
+
+        const renameBtn = document.createElement('button');
+        renameBtn.className = 'btn secondary';
+        renameBtn.textContent = '改名';
+        renameBtn.addEventListener('click', () => {
+          const nextName = prompt(`修改「${team.name}」的名稱：`, team.name);
+          if (nextName && nextName.trim()) {
+            roomRef.child(`teams/${id}/name`).set(nextName.trim().slice(0, 16));
+          }
+        });
+        actions.appendChild(renameBtn);
+
         [
           { label: '-1', delta: -1, cls: 'btn secondary' },
           { label: '+1', delta: 1, cls: 'btn gold' },
@@ -693,7 +749,78 @@
         });
       }
 
-      // 已加入玩家
+      // 破冰賓果倒數與前三名
+      const bingo = currentData.bingo || { status: 'ready', endAt: 0 };
+      const bingoTimerEl = document.getElementById('bingo-host-timer');
+      if (bingoTimerInterval) clearInterval(bingoTimerInterval);
+      if (bingo.status === 'running') {
+        const tickBingo = () => {
+          const leftMs = Math.max(0, (bingo.endAt || 0) - Date.now());
+          const sec = Math.ceil(leftMs / 1000);
+          const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+          const ss = String(sec % 60).padStart(2, '0');
+          bingoTimerEl.textContent = leftMs > 0 ? `${mm}:${ss}` : '時間到！';
+          if (leftMs <= 0) clearInterval(bingoTimerInterval);
+        };
+        tickBingo();
+        bingoTimerInterval = setInterval(tickBingo, 250);
+      } else {
+        bingoTimerEl.textContent = '06:00（尚未開始）';
+      }
+
+      const bingoTop3 = Object.values(currentData.bingoStats || {})
+        .sort((a, b) => {
+          if ((b.lines || 0) !== (a.lines || 0)) return (b.lines || 0) - (a.lines || 0);
+          if ((b.filled || 0) !== (a.filled || 0)) return (b.filled || 0) - (a.filled || 0);
+          return (a.updatedAt || 0) - (b.updatedAt || 0);
+        })
+        .slice(0, 3);
+      const bingoTopEl = document.getElementById('bingo-host-top3');
+      bingoTopEl.innerHTML = '';
+      if (!bingoTop3.length) {
+        bingoTopEl.innerHTML = '<span class="hint-text">尚未有人填入代碼</span>';
+      } else {
+        const medals = ['🥇 第 1 名', '🥈 第 2 名', '🥉 第 3 名'];
+        bingoTop3.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          if (idx === 0) row.classList.add('rank-best');
+          const left = document.createElement('div');
+          left.textContent = `${medals[idx]} ${p.nickname} (${p.teamName || ''})`;
+          const right = document.createElement('strong');
+          right.textContent = `${p.lines || 0} 條線 / ${p.filled || 0} 格`;
+          row.appendChild(left);
+          row.appendChild(right);
+          bingoTopEl.appendChild(row);
+        });
+      }
+
+      // 結束畫面：最終組別排名
+      if (state.phase === 'ended') {
+        const podiumEl = document.getElementById('ended-host-podium');
+        const sortedTeams = activeTeamIds
+          .map((id) => ({
+            name: (teamsObj[id] || DEFAULT_TEAMS[id] || { name: id }).name,
+            score: teamsObj[id]?.score || 0,
+          }))
+          .sort((a, b) => b.score - a.score);
+        const medals = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍', '第 4 名'];
+        podiumEl.innerHTML = '';
+        sortedTeams.forEach((t, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          if (idx === 0) row.classList.add('rank-best');
+          const left = document.createElement('div');
+          left.textContent = `${medals[idx] || `第 ${idx + 1} 名`}：${t.name}`;
+          const right = document.createElement('strong');
+          right.textContent = `${t.score} 分`;
+          row.appendChild(left);
+          row.appendChild(right);
+          podiumEl.appendChild(row);
+        });
+      }
+
+      // 已加入玩家（含移除按鈕）
       document.getElementById('player-count').textContent = players.length;
       const list = document.getElementById('player-list');
       list.innerHTML = '';
@@ -703,7 +830,21 @@
         players.forEach((p) => {
           const chip = document.createElement('span');
           chip.className = 'player-chip';
-          chip.textContent = p.teamName ? `${p.nickname} (${p.teamName})` : p.nickname;
+          const label = document.createElement('span');
+          label.textContent = p.teamName ? `${p.nickname} (${p.teamName})` : p.nickname;
+          chip.appendChild(label);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.className = 'chip-remove-btn';
+          removeBtn.type = 'button';
+          removeBtn.title = `移除 ${p.nickname}`;
+          removeBtn.textContent = '×';
+          removeBtn.addEventListener('click', () => {
+            if (confirm(`確定要移除玩家「${p.nickname}」嗎？`)) {
+              roomRef.child(`players/${p.id}`).remove();
+            }
+          });
+          chip.appendChild(removeBtn);
           list.appendChild(chip);
         });
       }

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
@@ -113,25 +113,64 @@
         </div>
       </div>
 
+      <!-- 階段：破冰賓果 4x4 -->
+      <div id="phase-bingo" class="card hidden">
+        <div class="center">
+          <div class="badge">破冰賓果 4×4</div>
+          <div id="bingo-player-timer" class="tug-timer">06:00</div>
+          <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
+          <p class="hint-text" style="font-size: 0.88rem; margin-bottom: 6px;">點擊格子輸入對方的 4 碼代碼（同一組代碼每張只能填一次）</p>
+          <p class="hint-text" style="font-size: 0.9rem; margin-bottom: 4px;">
+            目前連線：<strong id="bingo-my-lines" style="color: #dc2626;">0</strong> 條 ｜ 已完成：<strong id="bingo-my-filled" style="color: var(--accent);">0</strong> / 16 格
+          </p>
+        </div>
+
+        <div class="bingo-board-wrap">
+          <div id="bingo-grid" class="bingo-grid"></div>
+          <svg id="bingo-lines-svg" class="bingo-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        </div>
+
+        <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時前三名</h3>
+        <div id="bingo-player-top3" class="ranking-list"></div>
+      </div>
+
       <!-- 階段：結束畫面 -->
       <div id="phase-ended" class="card center hidden">
         <div class="badge">活動結束</div>
         <h2>感謝參與，祝大家尾牙大獎抱回家！</h2>
+        <h3 style="color: var(--accent); font-size: 1.1rem; margin-top: 16px;">最終組別排名</h3>
+        <div id="ended-player-podium" class="ranking-list"></div>
       </div>
     </div>
 
-    <div class="center">
+    <div class="center" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
       <a class="back-link" href="./index.html">← 返回首頁</a>
+      <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">更換暱稱</button>
     </div>
   </div>
 
   <!-- 盲按 10 秒：全黑畫面覆蓋層 -->
   <div id="blind-overlay" class="blind-overlay hidden" role="button" aria-label="點一下停止計時"></div>
 
+  <!-- 破冰賓果：輸入對方代碼彈窗 -->
+  <div id="bingo-modal" class="bingo-modal hidden">
+    <div class="bingo-modal-card">
+      <div class="badge">輸入對方代碼</div>
+      <h2 id="bingo-modal-prompt" style="font-size: 1.15rem; margin-bottom: 12px;"></h2>
+      <input type="text" id="bingo-code-input" maxlength="4" placeholder="例如：A7K3" autocomplete="off" style="text-transform: uppercase; text-align: center; font-size: 1.35rem; letter-spacing: 3px;" />
+      <div id="bingo-modal-error" class="error"></div>
+      <div class="btn-row" style="justify-content: center;">
+        <button type="button" id="btn-bingo-cancel" class="btn secondary">取消</button>
+        <button type="button" id="btn-bingo-submit" class="btn gold">確定填入</button>
+      </div>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="./firebase-config.js"></script>
   <script src="./riddles.js"></script>
+  <script src="./bingo-items.js"></script>
   <script>
     firebase.initializeApp(window.FIREBASE_CONFIG);
     const db = firebase.database();
@@ -158,6 +197,7 @@
     const phaseBlind10 = document.getElementById('phase-blind10');
     const phaseTug = document.getElementById('phase-tug');
     const phaseMine = document.getElementById('phase-mine');
+    const phaseBingo = document.getElementById('phase-bingo');
     const phaseEnded = document.getElementById('phase-ended');
 
     // === 貪婪礦坑狀態 ===
@@ -328,6 +368,7 @@
     const TEAM_COLORS = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
     let tugStartAt = 0;
     let tugEndAt = 0;
+    let tugCanTap = false;
     let tugMyTaps = 0;
     let tugPendingTaps = 0;
     let tugFlushTimer = null;
@@ -352,7 +393,7 @@
     btnTugTap.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       const now = Date.now();
-      if (!myInfo || now < tugStartAt || now >= tugEndAt) return;
+      if (!myInfo || !tugCanTap || now < tugStartAt || now >= tugEndAt) return;
       tugMyTaps += 1;
       tugPendingTaps += 1;
       tugMyTapsEl.textContent = `本回合你點了 ${tugMyTaps} 下`;
@@ -372,6 +413,52 @@
     let b10StartTime = null;
     let b10Submitted = false;
 
+    const btnLogoutPlayer = document.getElementById('btn-logout-player');
+    const STORAGE_KEY = 'cap2027_player';
+
+    function generatePlayerCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    function enterGame(info) {
+      if (!info.code) {
+        info.code = generatePlayerCode();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
+      }
+      playerId = info.id;
+      myInfo = info;
+      hasJoined = true;
+      roomRef.child(`players/${playerId}`).set(myInfo);
+      roomRef.child(`players/${playerId}`).onDisconnect().remove();
+      myNicknameEl.textContent = info.nickname;
+      myTeamEl.textContent = info.teamName;
+      document.getElementById('bingo-my-code').textContent = info.code;
+      joinSection.classList.add('hidden');
+      gameSection.classList.remove('hidden');
+      btnLogoutPlayer.classList.remove('hidden');
+    }
+
+    // 自動恢復先前登入的暱稱與組別（重整不掉線）
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && saved.id && saved.nickname && saved.teamId) {
+        enterGame(saved);
+      }
+    } catch (_) {}
+
+    btnLogoutPlayer.addEventListener('click', () => {
+      if (playerId) {
+        roomRef.child(`players/${playerId}`).remove();
+      }
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    });
+
     joinForm.addEventListener('submit', (e) => {
       e.preventDefault();
       joinError.textContent = '';
@@ -384,17 +471,9 @@
       const teamName = TEAM_NAMES[teamId] || '第 1 組';
 
       const newRef = roomRef.child('players').push();
-      playerId = newRef.key;
-      myInfo = { id: playerId, nickname, teamId, teamName, joinedAt: Date.now() };
-      newRef.set(myInfo);
-      // 關閉分頁或斷線時自動移除該玩家
-      newRef.onDisconnect().remove();
-
-      hasJoined = true;
-      myNicknameEl.textContent = nickname;
-      myTeamEl.textContent = teamName;
-      joinSection.classList.add('hidden');
-      gameSection.classList.remove('hidden');
+      const info = { id: newRef.key, nickname, teamId, teamName, code: generatePlayerCode(), joinedAt: Date.now() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
+      enterGame(info);
     });
 
     btnB10Start.addEventListener('click', () => {
@@ -495,6 +574,7 @@
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
       phaseTug.classList.toggle('hidden', state.phase !== 'tug');
       phaseMine.classList.toggle('hidden', state.phase !== 'mine');
+      phaseBingo.classList.toggle('hidden', state.phase !== 'bingo');
       phaseEnded.classList.toggle('hidden', state.phase !== 'ended');
 
       // 大廳名單
@@ -576,6 +656,8 @@
             const now = Date.now();
             if (now < tugStartAt) {
               const readySec = Math.ceil((tugStartAt - now) / 1000);
+              tugCanTap = false;
+              tugPendingTaps = 0;
               timerEl.textContent = `預備倒數：${readySec}`;
               btnTugTap.disabled = true;
               resultEl.classList.add('hidden');
@@ -583,10 +665,12 @@
             }
             const left = Math.max(0, (tugEndAt - now) / 1000);
             if (left > 0) {
+              tugCanTap = true;
               timerEl.textContent = `倒數 ${left.toFixed(1)} 秒`;
               btnTugTap.disabled = false;
               resultEl.classList.add('hidden');
             } else {
+              tugCanTap = false;
               flushTugTaps();
               clearInterval(tugTimerInterval);
               clearInterval(tugFlushTimer);
@@ -604,6 +688,8 @@
           tick();
           tugTimerInterval = setInterval(tick, 100);
         } else {
+          tugCanTap = false;
+          tugPendingTaps = 0;
           btnTugTap.disabled = true;
           timerEl.textContent = '等待主持人開始';
           resultEl.classList.add('hidden');
@@ -681,6 +767,254 @@
             mineRankEl.appendChild(row);
           });
         }
+      }
+
+    // === 破冰賓果 4x4 邏輯 ===
+    const bingoGridEl = document.getElementById('bingo-grid');
+    const bingoLinesSvg = document.getElementById('bingo-lines-svg');
+    const bingoModal = document.getElementById('bingo-modal');
+    const bingoModalPrompt = document.getElementById('bingo-modal-prompt');
+    const bingoCodeInput = document.getElementById('bingo-code-input');
+    const bingoModalError = document.getElementById('bingo-modal-error');
+    const btnBingoCancel = document.getElementById('btn-bingo-cancel');
+    const btnBingoSubmit = document.getElementById('btn-bingo-submit');
+
+    let bingoTimerInterval = null;
+    let bingoActiveIdx = -1;
+    let bingoCanEdit = false;
+    let latestPlayersList = [];
+    let myBingoCard = null; // { items: string[16], marks: { [idx]: { code, nickname } } }
+
+    const BINGO_LINES = [
+      [0, 1, 2, 3], [4, 5, 6, 7], [8, 9, 10, 11], [12, 13, 14, 15], // 橫排
+      [0, 4, 8, 12], [1, 5, 9, 13], [2, 6, 10, 14], [3, 7, 11, 15], // 直排
+      [0, 5, 10, 15], [3, 6, 9, 12],                                // 斜線
+    ];
+
+    const HAND_CIRCLE_SVG = `<svg class="bingo-circle-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="M50 8 C78 6, 94 24, 92 50 C90 77, 74 94, 48 92 C22 90, 6 73, 8 48 C10 22, 27 10, 55 10 C75 11, 90 28, 89 49"
+            fill="none" stroke="#dc2626" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88"/>
+    </svg>`;
+
+    function buildRandomBingoItems() {
+      const pool = [...(window.BINGO_ITEMS || [])];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      return pool.slice(0, 16);
+    }
+
+    function getCompletedLines(marks) {
+      return BINGO_LINES.filter((line) => line.every((i) => marks && marks[i]));
+    }
+
+    function drawHandLines(completedLines) {
+      bingoLinesSvg.innerHTML = '';
+      completedLines.forEach((line) => {
+        const first = line[0];
+        const last = line[3];
+        const r1 = Math.floor(first / 4), c1 = first % 4;
+        const r2 = Math.floor(last / 4), c2 = last % 4;
+        const x1 = c1 * 25 + 12.5, y1 = r1 * 25 + 12.5;
+        const x2 = c2 * 25 + 12.5, y2 = r2 * 25 + 12.5;
+        const mx = (x1 + x2) / 2 + (Math.random() - 0.5) * 2.5;
+        const my = (y1 + y2) / 2 + (Math.random() - 0.5) * 2.5;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#dc2626');
+        path.setAttribute('stroke-width', '2.8');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('opacity', '0.82');
+        bingoLinesSvg.appendChild(path);
+      });
+    }
+
+    function renderBingoBoard(card) {
+      if (!card || !card.items) return;
+      const marks = card.marks || {};
+      bingoGridEl.innerHTML = '';
+      card.items.forEach((promptText, idx) => {
+        const mark = marks[idx];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bingo-cell' + (mark ? ' filled' : '');
+        btn.disabled = !!mark || !bingoCanEdit;
+
+        const textEl = document.createElement('div');
+        textEl.textContent = promptText;
+        btn.appendChild(textEl);
+
+        if (mark) {
+          const whoEl = document.createElement('div');
+          whoEl.className = 'bingo-cell-who';
+          whoEl.textContent = mark.nickname;
+          btn.appendChild(whoEl);
+          btn.insertAdjacentHTML('beforeend', HAND_CIRCLE_SVG);
+        } else {
+          btn.addEventListener('click', () => {
+            if (!bingoCanEdit) return;
+            bingoActiveIdx = idx;
+            bingoModalPrompt.textContent = promptText;
+            bingoCodeInput.value = '';
+            bingoModalError.textContent = '';
+            bingoModal.classList.remove('hidden');
+            setTimeout(() => bingoCodeInput.focus(), 50);
+          });
+        }
+        bingoGridEl.appendChild(btn);
+      });
+
+      const completed = getCompletedLines(marks);
+      const filledCount = Object.keys(marks).length;
+      document.getElementById('bingo-my-lines').textContent = completed.length;
+      document.getElementById('bingo-my-filled').textContent = filledCount;
+      drawHandLines(completed);
+    }
+
+    btnBingoCancel.addEventListener('click', () => {
+      bingoModal.classList.add('hidden');
+    });
+
+    btnBingoSubmit.addEventListener('click', () => {
+      if (bingoActiveIdx < 0 || !myBingoCard || !myInfo) return;
+      const code = bingoCodeInput.value.trim().toUpperCase();
+      if (code.length !== 4) {
+        bingoModalError.textContent = '請輸入 4 碼英數代碼';
+        return;
+      }
+      if (code === myInfo.code) {
+        bingoModalError.textContent = '不能填自己的代碼喔！';
+        return;
+      }
+      const marks = myBingoCard.marks || {};
+      const alreadyUsed = Object.values(marks).some((m) => m.code === code);
+      if (alreadyUsed) {
+        bingoModalError.textContent = '這個代碼已經填在別格囉！';
+        return;
+      }
+      const target = latestPlayersList.find((p) => (p.code || '').toUpperCase() === code);
+      if (!target) {
+        bingoModalError.textContent = '找不到這個代碼，請再確認一次';
+        return;
+      }
+
+      const nextMarks = { ...marks, [bingoActiveIdx]: { code, nickname: target.nickname } };
+      myBingoCard.marks = nextMarks;
+      const lines = getCompletedLines(nextMarks).length;
+      const filled = Object.keys(nextMarks).length;
+      const now = Date.now();
+
+      roomRef.update({
+        [`bingoCards/${playerId}/marks/${bingoActiveIdx}`]: { code, nickname: target.nickname },
+        [`bingoStats/${playerId}`]: {
+          id: playerId,
+          nickname: myInfo.nickname,
+          teamName: myInfo.teamName,
+          lines,
+          filled,
+          updatedAt: now,
+        },
+      });
+
+      bingoModal.classList.add('hidden');
+      renderBingoBoard(myBingoCard);
+    });
+
+      latestPlayersList = players;
+
+      // 破冰賓果：倒數計時、卡片初始化、前三名即時排行
+      if (state.phase === 'bingo') {
+        const bingo = data.bingo || { status: 'ready', endAt: 0 };
+        const bingoTimerEl = document.getElementById('bingo-player-timer');
+        if (bingoTimerInterval) clearInterval(bingoTimerInterval);
+
+        if (bingo.status === 'running') {
+          const tickBingo = () => {
+            const leftMs = Math.max(0, (bingo.endAt || 0) - Date.now());
+            const sec = Math.ceil(leftMs / 1000);
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            bingoCanEdit = leftMs > 0;
+            bingoTimerEl.textContent = leftMs > 0 ? `${mm}:${ss}` : '時間到！';
+            if (leftMs <= 0) {
+              clearInterval(bingoTimerInterval);
+              bingoModal.classList.add('hidden');
+              renderBingoBoard(myBingoCard);
+            }
+          };
+          tickBingo();
+          bingoTimerInterval = setInterval(tickBingo, 500);
+        } else {
+          bingoCanEdit = false;
+          bingoTimerEl.textContent = '等待主持人開始（06:00）';
+        }
+
+        const existingCard = data.bingoCards?.[playerId];
+        if (!existingCard) {
+          const newItems = buildRandomBingoItems();
+          myBingoCard = { items: newItems, marks: {} };
+          roomRef.child(`bingoCards/${playerId}`).set(myBingoCard);
+        } else {
+          myBingoCard = { items: existingCard.items || [], marks: existingCard.marks || {} };
+        }
+        renderBingoBoard(myBingoCard);
+
+        const top3 = Object.values(data.bingoStats || {})
+          .sort((a, b) => {
+            if ((b.lines || 0) !== (a.lines || 0)) return (b.lines || 0) - (a.lines || 0);
+            if ((b.filled || 0) !== (a.filled || 0)) return (b.filled || 0) - (a.filled || 0);
+            return (a.updatedAt || 0) - (b.updatedAt || 0);
+          })
+          .slice(0, 3);
+        const top3El = document.getElementById('bingo-player-top3');
+        top3El.innerHTML = '';
+        if (!top3.length) {
+          top3El.innerHTML = '<span class="hint-text">尚未有人填入代碼</span>';
+        } else {
+          const medals = ['🥇 第 1 名', '🥈 第 2 名', '🥉 第 3 名'];
+          top3.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'rank-item';
+            if (idx === 0) row.classList.add('rank-best');
+            const left = document.createElement('div');
+            left.textContent = `${medals[idx]} ${p.nickname}`;
+            const right = document.createElement('strong');
+            right.textContent = `${p.lines || 0} 條線 / ${p.filled || 0} 格`;
+            row.appendChild(left);
+            row.appendChild(right);
+            top3El.appendChild(row);
+          });
+        }
+      }
+
+      // 結束畫面：最終組別排名
+      if (state.phase === 'ended') {
+        const podiumEl = document.getElementById('ended-player-podium');
+        const activeIds = ['t1', 't2', 't3', 't4'].filter((id) =>
+          players.length === 0 || players.some((p) => p.teamId === id)
+        );
+        const sortedTeams = activeIds
+          .map((id) => ({
+            name: (data.teams?.[id]?.name) || TEAM_NAMES[id],
+            score: data.teams?.[id]?.score || 0,
+          }))
+          .sort((a, b) => b.score - a.score);
+        const medals = ['🥇 冠軍', '🥈 亞軍', '🥉 季軍', '第 4 名'];
+        podiumEl.innerHTML = '';
+        sortedTeams.forEach((t, idx) => {
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          if (idx === 0) row.classList.add('rank-best');
+          const left = document.createElement('div');
+          left.textContent = `${medals[idx] || `第 ${idx + 1} 名`}：${t.name}`;
+          const right = document.createElement('strong');
+          right.textContent = `${t.score} 分`;
+          row.appendChild(left);
+          row.appendChild(right);
+          podiumEl.appendChild(row);
+        });
       }
     });
   </script>

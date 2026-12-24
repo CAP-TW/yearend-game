@@ -13,10 +13,10 @@
 
     <!-- 步驟 1：輸入暱稱與組別 -->
     <div id="join-section">
-      <p class="subtitle">輸入你的暱稱並選擇組別加入遊戲</p>
+      <p class="subtitle" style="margin-bottom: 18px;">選擇部門並輸入暱稱加入遊戲</p>
       <form id="join-form">
         <div class="join-name-row">
-          <select id="dept-select" required>
+          <select id="dept-select" required style="flex: 0 0 104px; margin-bottom: 14px;">
             <option value="" disabled selected>部門</option>
             <option value="RT">RT</option>
             <option value="設計">設計</option>
@@ -26,21 +26,15 @@
           <input
             type="text"
             id="nickname-input"
-            placeholder="例如：小明、阿華..."
+            placeholder="輸入暱稱"
             maxlength="20"
             autocomplete="off"
             required
+            style="margin-bottom: 14px;"
           />
         </div>
-        <select id="team-select" required>
-          <option value="" disabled selected>組別</option>
-          <option value="t1">第 1 組</option>
-          <option value="t2">第 2 組</option>
-          <option value="t3">第 3 組</option>
-          <option value="t4">第 4 組</option>
-        </select>
         <div id="join-error" class="error"></div>
-        <button type="submit" class="btn gold" style="width: 100%;">加入遊戲</button>
+        <button type="submit" class="btn gold" style="width: 100%;">加入遊戲（隨機分組）</button>
       </form>
       <div class="center">
         <a class="back-link" href="./index.html">← 返回首頁</a>
@@ -223,6 +217,17 @@
 
     <div class="center" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
       <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">更換暱稱</button>
+    </div>
+  </div>
+
+  <!-- 隨機分組動畫彈窗 -->
+  <div id="team-draw-modal" class="bingo-modal hidden">
+    <div class="bingo-modal-card" style="border: 3px solid #F41B79; max-width: 340px;">
+      <div class="badge" style="background: rgba(244, 27, 121, 0.12); color: #F41B79; border-color: rgba(244, 27, 121, 0.35);">🎲 隨機分組</div>
+      <div id="team-draw-name" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 24px 14px; font-size: 1.8rem; font-weight: 900; letter-spacing: 0.06em; margin: 14px 0 8px;">
+        抽籤中…
+      </div>
+      <div id="team-draw-sub" class="hint-text" style="margin-bottom: 0; font-size: 0.9rem;">正在為你分配隊伍…</div>
     </div>
   </div>
 
@@ -511,9 +516,24 @@
     btnMineCashout.addEventListener('click', () => {
       if (mineStatus !== 'playing') return;
       mineStatus = 'cashed_out';
-      syncMineState();
+      if (mineScore > 0 && myInfo && myInfo.teamId) {
+        roomRef.child(`teams/${myInfo.teamId}/score`).set(firebase.database.ServerValue.increment(mineScore));
+      }
+      roomRef.child(`mineResults/${playerId}`).set({
+        id: playerId,
+        nickname: myInfo.nickname,
+        dept: myInfo.dept || '',
+        teamId: myInfo.teamId,
+        teamName: myInfo.teamName,
+        score: mineScore,
+        hits: mineHits,
+        bombs: mineBombs,
+        status: mineStatus,
+        addedToTeam: true,
+        updatedAt: Date.now(),
+      });
       minePlayArea.classList.add('hidden');
-      mineEndedBox.textContent = `💰 見好就收！鎖定 ${mineScore} 分（共敲了 ${mineHits} 次）`;
+      mineEndedBox.textContent = `💰 見好就收！已將 ${mineScore} 分加進 ${myInfo.teamName}（共挑戰 ${mineHits} 次）`;
       mineEndedBox.classList.remove('hidden');
       mineLiveBoard.classList.remove('hidden');
     });
@@ -627,13 +647,75 @@
         return;
       }
       const dept = deptSelect.value;
-      const teamId = teamSelect.value;
-      const teamName = TEAM_NAMES[teamId] || '第 1 組';
+      if (!dept) {
+        joinError.textContent = '請選擇部門';
+        return;
+      }
 
-      const newRef = roomRef.child('players').push();
-      const info = { id: newRef.key, dept, nickname, teamId, teamName, code: generatePlayerCode(), joinedAt: Date.now() };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
-      enterGame(info);
+      const submitBtn = joinForm.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+
+      roomRef.once('value', (snap) => {
+        const data = snap.val() || {};
+        const curPlayers = Object.values(data.players || {});
+        const teamsObj = data.teams || {};
+        const MAX_PER_TEAM = 5;
+
+        const counts = { t1: 0, t2: 0, t3: 0, t4: 0 };
+        curPlayers.forEach((p) => {
+          if (counts[p.teamId] !== undefined) counts[p.teamId] += 1;
+        });
+
+        const available = ['t1', 't2', 't3', 't4'].filter((id) => counts[id] < MAX_PER_TEAM);
+        if (!available.length) {
+          joinError.textContent = '所有組別已滿（每組上限 5 人）';
+          submitBtn.disabled = false;
+          return;
+        }
+
+        const pickedId = available[Math.floor(Math.random() * available.length)];
+        const pickedName = (teamsObj[pickedId] && teamsObj[pickedId].name) || TEAM_NAMES[pickedId] || pickedId;
+
+        // 播放隨機分組滾動動畫
+        const modal = document.getElementById('team-draw-modal');
+        const nameEl = document.getElementById('team-draw-name');
+        const subEl = document.getElementById('team-draw-sub');
+        const TEAM_COLORS_LOCAL = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+        modal.classList.remove('hidden');
+        subEl.textContent = '正在為你分配隊伍…';
+
+        let tick = 0;
+        const anim = setInterval(() => {
+          tick++;
+          if (tick < 15) {
+            const tmpId = available[tick % available.length];
+            const tmpName = (teamsObj[tmpId] && teamsObj[tmpId].name) || TEAM_NAMES[tmpId] || tmpId;
+            nameEl.style.background = TEAM_COLORS_LOCAL[tmpId] || '#111111';
+            nameEl.textContent = tmpName;
+          } else {
+            clearInterval(anim);
+            nameEl.style.background = TEAM_COLORS_LOCAL[pickedId] || '#111111';
+            nameEl.textContent = `🎉 ${pickedName}`;
+            subEl.textContent = '即將進入等待大廳…';
+
+            const newRef = roomRef.child('players').push();
+            const info = {
+              id: newRef.key,
+              dept,
+              nickname,
+              teamId: pickedId,
+              teamName: pickedName,
+              code: generatePlayerCode(),
+              joinedAt: Date.now(),
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(info));
+            setTimeout(() => {
+              modal.classList.add('hidden');
+              enterGame(info);
+            }, 950);
+          }
+        }, 90);
+      });
     });
 
     btnB10Start.addEventListener('click', () => {
@@ -743,6 +825,14 @@
     roomRef.on('value', (snap) => {
       if (!hasJoined) return;
       const data = snap.val() || {};
+      // 若被主持人移除，自動清除紀錄並彈回暱稱輸入頁
+      if (playerId && !(data.players && data.players[playerId])) {
+        hasJoined = false;
+        localStorage.removeItem(STORAGE_KEY);
+        alert('你已被主持人移出房間，請重新加入');
+        location.reload();
+        return;
+      }
       const state = data.state || { phase: 'lobby', questionIndex: 0, showAnswer: false };
       const players = Object.values(data.players || {});
       const resultsObj = data.blind10Results || {};
@@ -887,6 +977,7 @@
           chip.className = 'player-chip';
           if (p.dept) {
             const d = document.createElement('span');
+            d.className = 'dept-pill';
             d.textContent = p.dept;
             chip.appendChild(d);
           }

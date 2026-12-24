@@ -71,9 +71,9 @@
     <div class="card hidden" id="panel-blind10">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <h2 style="margin-bottom: 0;">盲按 10 秒即時排名（<span id="b10-count">0</span> 人完成）</h2>
-        <div class="btn-row" style="margin-top: 0;">
-          <button class="btn gold" id="btn-score-blind10">結算組別加分</button>
-          <button class="btn secondary" id="btn-reset-blind10">重置盲按成績</button>
+        <div class="btn-row" style="margin-top: 0; width: 100%; flex-wrap: nowrap;">
+          <button class="btn gold" id="btn-score-blind10" style="flex: 1; white-space: nowrap;">結算加分</button>
+          <button class="btn secondary" id="btn-reset-blind10" style="flex: 1; white-space: nowrap;">重置成績</button>
         </div>
       </div>
       <div id="b10-team-awards" class="ranking-list"></div>
@@ -93,10 +93,12 @@
       <div id="tug-host-timer" class="tug-timer">準備中</div>
       <div id="tug-host-bars" class="tug-multi-list"></div>
       <div id="tug-host-result" class="answer-box hidden"></div>
-      <div class="btn-row">
-        <button class="btn gold" id="btn-tug-start">開始 10 秒拔河！</button>
-        <button class="btn gold" id="btn-score-tug">結算組別加分</button>
-        <button class="btn secondary" id="btn-tug-reset">重置拔河</button>
+      <div class="btn-row" style="flex-direction: column; gap: 10px;">
+        <button class="btn gold" id="btn-tug-start" style="width: 100%;">開始 10 秒拔河！</button>
+        <div style="display: flex; gap: 10px; width: 100%;">
+          <button class="btn gold" id="btn-score-tug" style="flex: 1; white-space: nowrap;">結算組別加分</button>
+          <button class="btn secondary" id="btn-tug-reset" style="flex: 1; white-space: nowrap;">重置拔河</button>
+        </div>
       </div>
       <div id="tug-team-awards" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
@@ -135,9 +137,9 @@
     <div class="card hidden" id="panel-bingo">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <h2 style="margin-bottom: 0;">破冰賓果（3×3 找人代碼）</h2>
-        <div class="btn-row" style="margin-top: 0;">
-          <button class="btn gold" id="btn-bingo-start">開始 5 分鐘倒數</button>
-          <button class="btn secondary" id="btn-bingo-reset">重置賓果</button>
+        <div class="btn-row" style="margin-top: 0; width: 100%; flex-wrap: nowrap;">
+          <button class="btn gold" id="btn-bingo-start" style="flex: 1; white-space: nowrap;">開始倒數</button>
+          <button class="btn secondary" id="btn-bingo-reset" style="flex: 1; white-space: nowrap;">重置賓果</button>
         </div>
       </div>
       <div id="bingo-host-timer" class="tug-timer">05:00</div>
@@ -467,8 +469,13 @@
       const updates = { 'state/mineScored': true };
       const awards = Object.values(sumByTeam).sort((a, b) => b.total - a.total);
       awards.forEach((a) => {
-        const curScore = currentData.teams?.[a.teamId]?.score || 0;
-        updates[`teams/${a.teamId}/score`] = curScore + a.total;
+        const unadded = results
+          .filter((r) => r.teamId === a.teamId && !r.addedToTeam)
+          .reduce((sum, r) => sum + (r.score || 0), 0);
+        if (unadded > 0) {
+          const curScore = currentData.teams?.[a.teamId]?.score || 0;
+          updates[`teams/${a.teamId}/score`] = curScore + unadded;
+        }
       });
       updates.mineTeamAwards = awards;
       roomRef.update(updates);
@@ -780,7 +787,7 @@
       document.getElementById('b10-count').textContent = ranking.length;
       const btnScoreB10 = document.getElementById('btn-score-blind10');
       btnScoreB10.disabled = !!state.blind10Scored || ranking.length === 0;
-      btnScoreB10.textContent = state.blind10Scored ? '本回合已結算' : '結算組別加分';
+      btnScoreB10.textContent = state.blind10Scored ? '本回合已結算' : '結算加分';
 
       const awardEl = document.getElementById('b10-team-awards');
       awardEl.innerHTML = '';
@@ -1204,6 +1211,35 @@
         });
       }
 
+      // 命運抽卡人數與明細
+      const fateCardsObj = currentData.fateCards || {};
+      const drawnIds = Object.keys(fateCardsObj);
+      document.getElementById('draw-done-count').textContent = drawnIds.length;
+      const drawListEl = document.getElementById('draw-host-list');
+      drawListEl.innerHTML = '';
+      if (!drawnIds.length) {
+        drawListEl.innerHTML = '<span class="hint-text">尚未有人抽取命運交換卡</span>';
+      } else {
+        drawnIds.forEach((pid) => {
+          const owner = players.find((p) => p.id === pid);
+          const card = fateCardsObj[pid];
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          const left = document.createElement('div');
+          const ownerLabel = owner ? [owner.dept, owner.nickname].filter(Boolean).join(' ') : '已離開玩家';
+          const targetLabel = [card.dept, card.nickname].filter(Boolean).join(' ');
+          left.textContent = `${ownerLabel} → ${targetLabel}`;
+          row.appendChild(left);
+          if (card.used) {
+            const right = document.createElement('strong');
+            right.style.color = 'var(--muted)';
+            right.textContent = '已使用';
+            row.appendChild(right);
+          }
+          drawListEl.appendChild(row);
+        });
+      }
+
       // 已加入玩家（含移除按鈕）
       document.getElementById('player-count').textContent = players.length;
       const list = document.getElementById('player-list');
@@ -1221,7 +1257,9 @@
           const label = document.createElement('span');
           if (p.dept) {
             const d = document.createElement('span');
-            d.textContent = `${p.dept} `;
+            d.className = 'dept-pill';
+            d.style.marginRight = '6px';
+            d.textContent = p.dept;
             label.appendChild(d);
           }
           const n = document.createElement('strong');

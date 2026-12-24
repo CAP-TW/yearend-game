@@ -423,6 +423,14 @@ select option {
   border-radius: 999px;
   padding: 6px 14px;
   font-size: 0.95rem;
+  line-height: 1.2;
+}
+
+.player-chip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1.2;
 }
 
 .player-name-bold {
@@ -618,7 +626,10 @@ select option {
   color: var(--danger);
   font-size: 0.9rem;
   margin-bottom: 10px;
-  min-height: 1.2em;
+}
+
+.error:empty {
+  display: none;
 }
 
 .center {
@@ -739,6 +750,12 @@ select option {
   vertical-align: middle;
   transform: translateY(-1.5px);
   white-space: nowrap;
+}
+
+.player-chip .dept-pill,
+.rank-left .dept-pill {
+  transform: none;
+  margin-right: 0 !important;
 }
 
 .rank-left {

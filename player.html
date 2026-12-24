@@ -145,7 +145,7 @@
             </div>
             <div style="flex: 1 1 0; min-width: 0; text-align: center;">
               <div style="font-size: 0.78rem; color: var(--muted);">跨部門</div>
-              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="bingo-my-cross">0</span>/2</div>
+              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="bingo-my-cross">0</span>/1</div>
             </div>
           </div>
         </div>
@@ -185,6 +185,10 @@
       <input type="text" id="bingo-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="對方 4 位數代碼（如：5467）" autocomplete="off" style="text-align: center; font-size: 1.25rem; letter-spacing: 3px;" />
       <label id="bingo-answer-label" class="hint-text" style="display: block; text-align: left; font-size: 0.9rem; margin: 4px 0 6px;">驗證答案：</label>
       <input type="text" id="bingo-answer-input" maxlength="30" placeholder="請輸入驗證答案" autocomplete="off" />
+      <div id="bingo-photo-wrap" class="hidden" style="margin: 6px 0 10px; text-align: left;">
+        <input type="file" id="bingo-photo-input" accept="image/*" style="width: 100%; font-size: 0.9rem;" />
+        <img id="bingo-photo-preview" class="hidden" alt="預覽照片" style="width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border);" />
+      </div>
       <div id="bingo-modal-error" class="error"></div>
       <div class="btn-row" style="justify-content: center;">
         <button type="button" id="btn-bingo-cancel" class="btn secondary">取消</button>
@@ -852,6 +856,9 @@
     const bingoCodeInput = document.getElementById('bingo-code-input');
     const bingoAnswerLabel = document.getElementById('bingo-answer-label');
     const bingoAnswerInput = document.getElementById('bingo-answer-input');
+    const bingoPhotoWrap = document.getElementById('bingo-photo-wrap');
+    const bingoPhotoInput = document.getElementById('bingo-photo-input');
+    const bingoPhotoPreview = document.getElementById('bingo-photo-preview');
     const bingoModalError = document.getElementById('bingo-modal-error');
     const btnBingoCancel = document.getElementById('btn-bingo-cancel');
     const btnBingoSubmit = document.getElementById('btn-bingo-submit');
@@ -940,11 +947,25 @@
             if (!window.bingoCanEdit) return;
             window.bingoActiveIdx = idx;
             bingoActiveIdx = idx;
+            const isPhoto = typeof item === 'object' && item.type === 'photo';
+            window.bingoActiveIsPhoto = isPhoto;
+            window.bingoPendingPhoto = null;
             bingoModalPrompt.textContent = promptText;
             bingoCodeInput.value = '';
-            bingoAnswerLabel.textContent = `${askText}：`;
             bingoAnswerInput.value = '';
-            bingoAnswerInput.placeholder = `請輸入${askText}`;
+            bingoPhotoInput.value = '';
+            bingoPhotoPreview.src = '';
+            bingoPhotoPreview.classList.add('hidden');
+            if (isPhoto) {
+              bingoAnswerLabel.textContent = `請上傳照片（${askText}）：`;
+              bingoAnswerInput.classList.add('hidden');
+              bingoPhotoWrap.classList.remove('hidden');
+            } else {
+              bingoAnswerLabel.textContent = `${askText}：`;
+              bingoAnswerInput.placeholder = `請輸入${askText}`;
+              bingoAnswerInput.classList.remove('hidden');
+              bingoPhotoWrap.classList.add('hidden');
+            }
             bingoModalError.textContent = '';
             bingoModal.classList.remove('hidden');
             setTimeout(() => bingoCodeInput.focus(), 50);
@@ -956,7 +977,7 @@
       const completed = getCompletedLines(marks);
       const filledCount = Object.keys(marks).length;
       const crossDeptCount = Object.values(marks).filter((m) => m.dept && myInfo && myInfo.dept && m.dept !== myInfo.dept).length;
-      const validLines = crossDeptCount >= 2 ? completed.length : 0;
+      const validLines = crossDeptCount >= 1 ? completed.length : 0;
       const linesEl = document.getElementById('bingo-my-lines');
       linesEl.textContent = validLines;
       linesEl.style.color = validLines >= 1 ? '#16a34a' : 'var(--accent)';
@@ -966,10 +987,37 @@
       const crossEl = document.getElementById('bingo-my-cross');
       if (crossEl) {
         crossEl.textContent = crossDeptCount;
-        crossEl.parentElement.style.color = crossDeptCount >= 2 ? '#16a34a' : 'var(--accent)';
+        crossEl.parentElement.style.color = crossDeptCount >= 1 ? '#16a34a' : 'var(--accent)';
       }
       drawHandLines(completed);
     }
+
+    bingoPhotoInput.onchange = () => {
+      const file = bingoPhotoInput.files && bingoPhotoInput.files[0];
+      if (!file) {
+        window.bingoPendingPhoto = null;
+        bingoPhotoPreview.classList.add('hidden');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 360;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          window.bingoPendingPhoto = dataUrl;
+          bingoPhotoPreview.src = dataUrl;
+          bingoPhotoPreview.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
 
     btnBingoCancel.onclick = () => {
       bingoModal.classList.add('hidden');
@@ -979,14 +1027,20 @@
       const activeIdx = window.bingoActiveIdx;
       const card = window.myBingoCard;
       if (activeIdx < 0 || !card || !myInfo) return;
-      const BINGO_TEST_ANY_CODE = false; // 正式模式：嚴格驗證代碼存在、不能填自己、同卡不重複、每代碼上限 2 次
+      const BINGO_TEST_ANY_CODE = false; // 正式模式：嚴格驗證代碼存在、不能填自己、同卡不重複、每代碼上限 7 次
       const code = bingoCodeInput.value.trim().toUpperCase();
-      const answer = bingoAnswerInput.value.trim().slice(0, 30);
+      const isPhoto = !!window.bingoActiveIsPhoto;
+      const answer = isPhoto ? '已上傳照片' : bingoAnswerInput.value.trim().slice(0, 30);
+      const photo = isPhoto ? (window.bingoPendingPhoto || null) : null;
       if (!/^\d{4}$/.test(code)) {
         bingoModalError.textContent = '請輸入 4 位數字代碼';
         return;
       }
-      if (!answer) {
+      if (isPhoto && !photo) {
+        bingoModalError.textContent = '請先選擇或拍攝一張照片';
+        return;
+      }
+      if (!isPhoto && !answer) {
         bingoModalError.textContent = '請填寫驗證答案';
         return;
       }
@@ -1015,16 +1069,18 @@
         target = { nickname: `測試(${code})` };
       }
 
-      const nextMarks = { ...marks, [activeIdx]: { code, nickname: target.nickname, dept: target.dept || '', answer } };
+      const markObj = { code, nickname: target.nickname, dept: target.dept || '', answer };
+      if (photo) markObj.photo = photo;
+      const nextMarks = { ...marks, [activeIdx]: markObj };
       card.marks = nextMarks;
       const rawLines = getCompletedLines(nextMarks).length;
       const crossDeptCount = Object.values(nextMarks).filter((m) => m.dept && myInfo && myInfo.dept && m.dept !== myInfo.dept).length;
-      const lines = crossDeptCount >= 2 ? rawLines : 0;
+      const lines = crossDeptCount >= 1 ? rawLines : 0;
       const filled = Object.keys(nextMarks).length;
       const now = Date.now();
 
       roomRef.update({
-        [`bingoCards/${playerId}/marks/${activeIdx}`]: { code, nickname: target.nickname, dept: target.dept || '', answer },
+        [`bingoCards/${playerId}/marks/${activeIdx}`]: markObj,
         [`bingoCodeUses/${code}`]: firebase.database.ServerValue.increment(1),
         [`bingoStats/${playerId}`]: {
           id: playerId,

@@ -988,6 +988,13 @@
               line.style.marginBottom = '2px';
               line.textContent = `• ${qText} — ${mark.nickname}（${askText}：${mark.answer || '未填'}）`;
               box.appendChild(line);
+              if (mark.photo) {
+                const img = document.createElement('img');
+                img.src = mark.photo;
+                img.alt = qText;
+                img.style.cssText = 'max-width:160px;max-height:160px;border-radius:8px;margin:4px 0 8px 12px;border:1px solid var(--border);display:block;';
+                box.appendChild(img);
+              }
             });
             bingoDetailsEl.appendChild(box);
           }

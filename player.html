@@ -42,6 +42,9 @@
         <div id="join-error" class="error"></div>
         <button type="submit" class="btn gold" style="width: 100%;">加入遊戲</button>
       </form>
+      <div class="center">
+        <a class="back-link" href="./index.html">← 返回首頁</a>
+      </div>
     </div>
 
     <!-- 步驟 2：遊戲主畫面 -->
@@ -201,7 +204,6 @@
     </div>
 
     <div class="center" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
-      <a class="back-link" href="./index.html">← 返回首頁</a>
       <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">更換暱稱</button>
     </div>
   </div>
@@ -669,20 +671,8 @@
     }
 
     function getMedalHtml(idx) {
-      if (idx > 2) return `<span class="rank-num">${idx + 1}</span>`;
-      const palettes = [
-        { rim: '#f59e0b', fill: '#fde047', text: '#b45309' },
-        { rim: '#94a3b8', fill: '#e2e8f0', text: '#475569' },
-        { rim: '#d97706', fill: '#fdba74', text: '#9a3412' },
-      ];
-      const p = palettes[idx];
-      return `<svg class="medal-svg" viewBox="0 0 32 36" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="8,0 14,0 17,12 12,12" fill="#dc2626"/>
-        <polygon points="18,0 24,0 20,12 15,12" fill="#2563eb"/>
-        <circle cx="16" cy="22" r="12" fill="${p.rim}"/>
-        <circle cx="16" cy="22" r="9.5" fill="${p.fill}"/>
-        <text x="16" y="26.5" text-anchor="middle" font-size="13" font-weight="900" fill="${p.text}">${idx + 1}</text>
-      </svg>`;
+      const cls = idx < 3 ? 'rank-num top3' : 'rank-num';
+      return `<span class="${cls}">${idx + 1}</span>`;
     }
 
     function getRankNameLeft(idx, item, extraText = '') {

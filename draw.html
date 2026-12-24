@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>命運抽卡 - CAP 2027尾牙</title>
+  <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
+  <link rel="stylesheet" href="./style.css" />
+  <style>
+    body {
+      background: #a34347 !important;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    body.fade-in {
+      opacity: 1;
+    }
+    .draw-wrap {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      color: #ffffff;
+    }
+    .draw-heading {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+    }
+    .draw-sub {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .draw-btn {
+      background: #111111;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .draw-btn:hover {
+      background: #222222;
+      transform: translateY(-2px);
+    }
+    .draw-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .draw-back {
+      display: inline-block;
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .draw-back:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="draw-wrap">
+    <div class="draw-heading">命運交換卡</div>
+    <div class="draw-sub">點擊卡牌，抽出屬於你的替死鬼</div>
+
+    <div class="fate-card-scene">
+      <div class="fate-card" id="fate-card">
+        <!-- 卡面：內縮白邊 + 低飽和紅輪播底紋 + 黑底白粉字 -->
+        <div class="fate-card-face fate-card-front">
+          <div class="fate-card-band">
+            <div class="fate-card-title">
+              你的命<span>運</span>，<br />
+              由誰<span>決</span>定？
+            </div>
+          </div>
+        </div>
+
+        <!-- 卡背：揭曉抽中的同事 -->
+        <div class="fate-card-face fate-card-back">
+          <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4 21,20 3,20"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="4" y="4" width="16" height="16"/></svg>
+          </div>
+          <div style="font-size: 0.85rem; letter-spacing: 0.15em; opacity: 0.9;">命運交換對象</div>
+          <div id="fate-result-dept" class="dept-pill" style="margin-top: 14px; font-size: 0.85rem;">--</div>
+          <div id="fate-result-name" class="fate-target-name">???</div>
+          <div style="font-size: 0.82rem; opacity: 0.88; margin-top: 10px; line-height: 1.5;">
+            受到懲罰時可選擇：<br />
+            ① 自己接受，保留此卡<br />
+            ② 使用此卡讓對方代替
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      <button type="button" id="btn-draw-card" class="draw-btn">抽取命運交換卡</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+  <script>
+    // 淡入效果
+    requestAnimationFrame(() => document.body.classList.add('fade-in'));
+
+    firebase.initializeApp(window.FIREBASE_CONFIG);
+    const db = firebase.database();
+    const roomRef = db.ref('yearend');
+
+    const fateCard = document.getElementById('fate-card');
+    const btnDraw = document.getElementById('btn-draw-card');
+    const resultDept = document.getElementById('fate-result-dept');
+    const resultName = document.getElementById('fate-result-name');
+
+    let myInfo = null;
+    try {
+      myInfo = JSON.parse(localStorage.getItem('cap2027_player') || 'null');
+    } catch (_) {}
+
+    let latestPlayers = [];
+    let mySavedCard = null;
+
+    function showCardResult(card) {
+      if (!card) return;
+      resultDept.textContent = card.dept || '同事';
+      resultDept.style.display = card.dept ? 'inline-flex' : 'none';
+      resultName.textContent = card.nickname || '???';
+      fateCard.classList.add('flipped');
+      btnDraw.textContent = '已抽取命運交換卡';
+      btnDraw.disabled = true;
+    }
+
+    roomRef.on('value', (snap) => {
+      const data = snap.val() || {};
+      latestPlayers = Object.values(data.players || {});
+      if (myInfo && myInfo.id && data.fateCards && data.fateCards[myInfo.id]) {
+        mySavedCard = data.fateCards[myInfo.id];
+        showCardResult(mySavedCard);
+      }
+    });
+
+    function doDraw() {
+      if (mySavedCard) return;
+      const pool = myInfo
+        ? latestPlayers.filter((p) => p.id !== myInfo.id)
+        : latestPlayers;
+
+      const picked = pool.length
+        ? pool[Math.floor(Math.random() * pool.length)]
+        : { id: 'demo', dept: '設計', nickname: '神秘同事' };
+
+      const cardObj = {
+        targetId: picked.id,
+        dept: picked.dept || '',
+        nickname: picked.nickname,
+        used: false,
+        drawnAt: Date.now(),
+      };
+      mySavedCard = cardObj;
+      showCardResult(cardObj);
+
+      if (myInfo && myInfo.id) {
+        roomRef.child(`fateCards/${myInfo.id}`).set(cardObj);
+      }
+    }
+
+    btnDraw.addEventListener('click', doDraw);
+    fateCard.addEventListener('click', () => {
+      if (!mySavedCard) doDraw();
+      else fateCard.classList.toggle('flipped');
+    });
+  </script>
+</body>
+</html>

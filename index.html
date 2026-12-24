@@ -5,317 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CAP 2027尾牙</title>
   <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans TC"', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
+  <link rel="stylesheet" href="./style.css" />
   <style>
-    :root {
-      --bg-gradient: radial-gradient(circle at 50% 20%, #fff7ed 0%, #ffedd5 40%, #fed7aa 100%);
-      --glow-1: rgba(249, 115, 22, 0.25);
-      --glow-2: rgba(251, 191, 36, 0.32);
-      --card-bg: rgba(255, 255, 255, 0.72);
-      --card-border: rgba(234, 88, 12, 0.28);
-      --card-shadow: 0 25px 60px -15px rgba(234, 88, 12, 0.18), 0 0 35px rgba(251, 191, 36, 0.2);
-      --text-sub: #7c2d12;
-      --badge-bg: linear-gradient(90deg, #ea580c, #d97706);
-      --badge-border: rgba(255, 255, 255, 0.7);
-      --badge-text: #ffffff;
-      --title-grad: linear-gradient(120deg, #9a3412 0%, #ea580c 28%, #f59e0b 52%, #c2410c 75%, #9a3412 100%);
-      --host-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 237, 213, 0.85));
-      --host-border: rgba(190, 18, 60, 0.35);
-      --host-text: #881337;
-      --host-sub: #9f1239;
-    }
-
-    html, body {
-      touch-action: manipulation;
-    }
-
-    body {
-      background: var(--bg-gradient);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .ambient-glow-1 {
-      background: radial-gradient(circle, var(--glow-1) 0%, transparent 70%);
-    }
-    .ambient-glow-2 {
-      background: radial-gradient(circle, var(--glow-2) 0%, transparent 70%);
-    }
-
-    .glass-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      box-shadow: var(--card-shadow);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-    }
-
-    .gold-shimmer-text {
-      background: var(--title-grad);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shimmerFlow 4.5s linear infinite;
-      filter: drop-shadow(0 4px 18px rgba(245, 158, 11, 0.25));
-    }
-
-    @keyframes shimmerFlow {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
-    }
-
-    .btn-shine {
-      position: relative;
+    .home-card {
+      max-width: 480px;
+      padding: 0;
       overflow: hidden;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease, border-color 0.32s ease;
+      border: 10px solid #ffffff;
+      border-radius: 22px;
+      background: #b45357;
     }
-    .btn-shine::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 65%;
-      height: 100%;
-      background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
-      transform: skewX(-22deg);
-      transition: left 0.7s ease;
-      pointer-events: none;
+    .home-top-shapes {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px 0 20px;
     }
-    .btn-shine:hover::before { left: 140%; }
-    .btn-shine:hover { transform: translateY(-6px) scale(1.015); }
-    .btn-shine:active { transform: translateY(-2px) scale(0.99); }
-
-    .btn-participant {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 55%, #c2410c 100%);
-      border: 1px solid rgba(254, 240, 138, 0.6);
-      box-shadow: 0 12px 30px -8px rgba(234, 88, 12, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    .home-band {
+      background: #111111;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
-    .btn-participant:hover {
-      box-shadow: 0 20px 38px -8px rgba(245, 158, 11, 0.65), 0 0 25px rgba(251, 191, 36, 0.35);
-      border-color: rgba(255, 251, 235, 0.9);
+    .home-title {
+      color: #ffffff;
+      font-size: 2.15rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin: 0;
     }
-
-    .btn-host {
-      background: var(--host-bg);
-      border: 1px solid var(--host-border);
-      color: var(--host-text);
-      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    .home-title span {
+      color: #F41B79;
     }
-    .btn-host:hover {
-      box-shadow: 0 20px 38px -10px rgba(190, 18, 60, 0.25), 0 0 22px rgba(251, 191, 36, 0.25);
-      border-color: rgba(251, 191, 36, 0.85);
+    .home-sub {
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 0.95rem;
+      margin-top: 8px;
     }
-
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+    .home-actions {
+      padding: 26px 22px 30px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
-    .float-slow {
-      animation: gentleFloat 6s ease-in-out infinite;
+    @media (max-width: 420px) {
+      .home-actions { grid-template-columns: 1fr; }
+    }
+    .home-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 18px 14px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 900;
+      font-size: 1.15rem;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .home-btn:active { transform: scale(0.97); }
+    .home-btn-player {
+      background: #111111;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.28);
+    }
+    .home-btn-host {
+      background: #ffffff;
+      color: #111111;
+      border: 2px solid #111111;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+    }
+    .home-btn small {
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.78;
     }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-amber-500 selection:text-white relative flex items-center justify-center p-4 sm:p-6 md:p-10">
-
-  <!-- 背景環境光暈裝飾 -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-    <div class="ambient-glow-1 absolute -top-24 left-1/2 -translate-x-1/2 w-[90vw] max-w-[900px] h-[500px] rounded-full blur-3xl opacity-80"></div>
-    <div class="ambient-glow-2 absolute -bottom-32 right-[-10%] w-[60vw] max-w-[650px] h-[500px] rounded-full blur-3xl opacity-75"></div>
-  </div>
-
-  <!-- 背景自動動態煙火與金色漂浮粒子 Canvas -->
-  <canvas id="partyCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-
-  <!-- 中央主視覺容器 -->
-  <main class="relative z-10 w-full max-w-2xl mx-auto">
-    <section class="glass-card rounded-3xl p-6 sm:p-10 md:p-12 text-center relative overflow-hidden">
-      <!-- 頂部高光線 -->
-      <div class="absolute top-0 left-1/2 -translate-x-1/2 w-2/3 h-[2px] bg-gradient-to-r from-transparent via-amber-400/80 to-transparent"></div>
-
-      <!-- 頂部標籤 -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-[0.22em] uppercase mb-5 shadow-md float-slow"
-           style="background: var(--badge-bg); border: 1px solid var(--badge-border); color: var(--badge-text);">
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"></span>
-        YEAR-END PARTY
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-200 animate-pulse"></span>
-      </div>
-
-      <!-- 主標題 -->
-      <h1 class="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mb-3 gold-shimmer-text leading-tight">
-        CAP 2027尾牙
-      </h1>
-
-      <!-- 副標題 -->
-      <p class="text-base sm:text-lg font-medium mb-8 sm:mb-10 tracking-wide" style="color: var(--text-sub);">
-        請選擇你的身分進入畫面
-      </p>
-
-      <!-- 兩張身分選擇大按鈕 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-        <a href="./player.html"
-           class="btn-shine btn-participant group rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between min-h-[156px] sm:min-h-[172px] text-white no-underline">
-          <div class="flex items-start justify-between w-full mb-4">
-            <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30 group-hover:scale-110 transition-transform duration-300">
-              <svg class="w-7 h-7 text-amber-50" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white/20 text-amber-50 tracking-wider">PLAYER</span>
-          </div>
-          <div>
-            <div class="text-xl sm:text-2xl font-black tracking-wide flex items-center gap-2">
-              我是參加者
-              <svg class="w-5 h-5 opacity-80 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <p class="text-xs sm:text-sm text-amber-50/90 mt-1.5 font-medium">
-              輸入暱稱・加入隊伍
-            </p>
-          </div>
-        </a>
-
-        <a href="./host.html"
-           class="btn-shine btn-host group rounded-2xl p-6 sm:p-7 text-left flex flex-col justify-between min-h-[156px] sm:min-h-[172px] no-underline">
-          <div class="flex items-start justify-between w-full mb-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center border border-rose-200 bg-rose-50 group-hover:scale-110 transition-transform duration-300">
-              <svg class="w-7 h-7 text-rose-700" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-              </svg>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 tracking-wider">HOST</span>
-          </div>
-          <div>
-            <div class="text-xl sm:text-2xl font-black tracking-wide flex items-center gap-2">
-              我是主持人
-              <svg class="w-5 h-5 opacity-80 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
-            </div>
-            <p class="text-xs sm:text-sm mt-1.5 font-medium" style="color: var(--host-sub);">
-              進入控場後台
-            </p>
-          </div>
-        </a>
-      </div>
-    </section>
+<body>
+  <main class="container home-card">
+    <div class="home-top-shapes">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4 21,20 3,20"/></svg>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="4" y="4" width="16" height="16"/></svg>
+    </div>
+    <div class="home-band">
+      <img src="./logo.png" alt="CAP 2027 尾牙" style="width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto;" />
+      <div class="home-sub">選擇你的身分，進入遊戲</div>
+    </div>
+    <div class="home-actions">
+      <a href="./player.html" class="home-btn home-btn-player">
+        <div>我是<span style="color:#F41B79;">參加者</span></div>
+        <small>輸入暱稱・加入隊伍</small>
+      </a>
+      <a href="./host.html" class="home-btn home-btn-host">
+        我是主持人
+        <small>進入控場後台</small>
+      </a>
+    </div>
   </main>
-
-  <script>
-    const canvas = document.getElementById('partyCanvas');
-    const ctx = canvas.getContext('2d');
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
-
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
-
-    const ambientParticles = Array.from({ length: 40 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 2.4 + 0.8,
-      speedY: Math.random() * 0.45 + 0.15,
-      speedX: (Math.random() - 0.5) * 0.3,
-      alpha: Math.random() * 0.65 + 0.25,
-      phase: Math.random() * Math.PI * 2,
-      twinkleSpeed: Math.random() * 0.03 + 0.015,
-    }));
-
-    const fireworks = [];
-    const palette = ['#ea580c', '#f59e0b', '#fbbf24', '#dc2626', '#fb7185', '#d97706'];
-
-    function spawnFirework(x, y) {
-      const originX = x !== undefined ? x : Math.random() * width * 0.7 + width * 0.15;
-      const originY = y !== undefined ? y : Math.random() * height * 0.4 + height * 0.1;
-      const count = 42;
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const speed = Math.random() * 4.5 + 1.5;
-        fireworks.push({
-          x: originX,
-          y: originY,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          alpha: 1,
-          decay: Math.random() * 0.015 + 0.01,
-          size: Math.random() * 2.6 + 1.5,
-          color: palette[Math.floor(Math.random() * palette.length)],
-        });
-      }
-    }
-
-    let autoFireworkTimer = 0;
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (const p of ambientParticles) {
-        p.y -= p.speedY;
-        p.x += p.speedX;
-        p.phase += p.twinkleSpeed;
-        if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-
-        const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(217, 119, 6, ${currentAlpha * 0.7})`;
-        ctx.fill();
-      }
-
-      autoFireworkTimer++;
-      if (autoFireworkTimer > 135) {
-        spawnFirework();
-        autoFireworkTimer = 0;
-      }
-
-      for (let i = fireworks.length - 1; i >= 0; i--) {
-        const f = fireworks[i];
-        f.x += f.vx;
-        f.y += f.vy;
-        f.vy += 0.055;
-        f.vx *= 0.98;
-        f.vy *= 0.98;
-        f.alpha -= f.decay;
-        if (f.alpha <= 0) { fireworks.splice(i, 1); continue; }
-
-        ctx.save();
-        ctx.globalAlpha = f.alpha;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
-        ctx.fillStyle = f.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = f.color;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      requestAnimationFrame(animate);
-    }
-
-    window.addEventListener('load', () => {
-      animate();
-      setTimeout(() => spawnFirework(width * 0.28, height * 0.28), 300);
-      setTimeout(() => spawnFirework(width * 0.72, height * 0.24), 650);
-    });
-  </script>
 </body>
 </html>

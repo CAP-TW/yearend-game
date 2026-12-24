@@ -9,7 +9,7 @@
 </head>
 <body>
   <div class="container">
-    <h1>CAP 2027尾牙</h1>
+    <img src="./logo-horizontal.png" alt="CAP 2027尾牙" style="width: 100%; max-width: 300px; height: auto; display: block; margin: 0 auto 10px;" />
 
     <!-- 步驟 1：輸入暱稱與組別 -->
     <div id="join-section">
@@ -76,6 +76,7 @@
 
         <h3 style="color: var(--gold); font-size: 1.05rem; margin-top: 12px;">即時排名</h3>
         <div id="b10-ranking" class="ranking-list"></div>
+        <div id="punish-player-blind10" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 階段：狂點螢幕拔河 -->
@@ -90,6 +91,7 @@
         </div>
         <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
         <div id="tug-player-ranking" class="ranking-list"></div>
+        <div id="punish-player-tug" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 階段：貪婪礦坑 -->
@@ -122,6 +124,7 @@
           <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 8px;">即時戰況（還在賭 / 已結算排行）</h3>
           <div id="mine-player-ranking" class="ranking-list"></div>
         </div>
+        <div id="punish-player-mine" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 階段：破冰賓果 3x3 -->
@@ -131,7 +134,7 @@
           <div id="bingo-player-timer" class="tug-timer">05:00</div>
           <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
           <div class="bingo-help-wrap">
-            <div class="hint-text" style="font-size: 0.9rem; margin-bottom: 0;">還可幫助 <strong id="bingo-my-code-remain" style="color: var(--accent);">7</strong> 位同事</div>
+            <div class="hint-text" style="font-size: 0.9rem; margin-bottom: 0;">還可幫助 <strong id="bingo-my-code-remain" style="color: var(--accent);">7</strong> 位玩家</div>
             <div id="bingo-help-dots" class="bingo-help-dots"></div>
           </div>
           <div style="display: flex; width: 100%; background: var(--accent-soft); border: 1px solid rgba(251, 107, 1, 0.2); border-radius: 12px; padding: 10px 0; margin-bottom: 20px;">
@@ -159,6 +162,35 @@
         <div id="bingo-player-top3" class="ranking-list"></div>
       </div>
 
+      <!-- 階段：命運抽卡 -->
+      <div id="phase-draw" class="hidden" style="text-align: center; color: #ffffff; padding: 10px 0;">
+        <div style="font-size: 1.35rem; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 4px;">命運交換卡</div>
+        <div style="font-size: 0.9rem; opacity: 0.88; margin-bottom: 12px;">點擊卡牌，抽出你的命運對象</div>
+        <div class="fate-card-scene">
+          <div class="fate-card" id="p-fate-card">
+            <div class="fate-card-face fate-card-front">
+              <div class="fate-card-band">
+                <div class="fate-card-title">你的命<span>運</span>，<br />由誰<span>決</span>定？</div>
+              </div>
+            </div>
+            <div class="fate-card-face fate-card-back">
+              <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4 21,20 3,20"/></svg>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="4" y="4" width="16" height="16"/></svg>
+              </div>
+              <div style="font-size: 0.85rem; letter-spacing: 0.15em; opacity: 0.9;">命運交換對象</div>
+              <div id="p-fate-result-dept" class="dept-pill" style="margin-top: 14px; font-size: 0.85rem;">--</div>
+              <div id="p-fate-result-name" class="fate-target-name">???</div>
+              <div id="p-fate-status-note" style="font-size: 0.82rem; opacity: 0.88; margin-top: 10px; line-height: 1.5;">
+                受到懲罰時可選擇：<br />① 自己接受，保留此卡<br />② 使用此卡讓對方代替
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btn-p-draw-card" class="btn" style="background:#111;color:#fff;border:2px solid #fff;border-radius:999px;padding:12px 26px;margin-top:8px;">抽取命運交換卡</button>
+      </div>
+
       <!-- 階段：結束畫面 -->
       <div id="phase-ended" class="card center hidden">
         <div class="badge">🎉 活動結束</div>
@@ -171,6 +203,27 @@
     <div class="center" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
       <a class="back-link" href="./index.html">← 返回首頁</a>
       <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">更換暱稱</button>
+    </div>
+  </div>
+
+  <!-- 右下角懸浮命運卡按鈕（隨機 ○ / △ / □） -->
+  <button type="button" id="fate-fab" class="fate-fab hidden" title="查看我的命運交換卡"></button>
+
+  <!-- 懸浮命運卡彈窗（直接顯示卡背） -->
+  <div id="fate-popup-modal" class="bingo-modal hidden">
+    <div style="position: relative; display: flex; flex-direction: column; align-items: center;">
+      <div class="fate-card-face fate-card-back" style="position: relative; transform: none; width: 240px; height: 340px;">
+        <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4 21,20 3,20"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="4" y="4" width="16" height="16"/></svg>
+        </div>
+        <div style="font-size: 0.85rem; letter-spacing: 0.15em; opacity: 0.9;">命運交換對象</div>
+        <div id="pop-fate-dept" class="dept-pill" style="margin-top: 14px; font-size: 0.85rem;">--</div>
+        <div id="pop-fate-name" class="fate-target-name">???</div>
+        <div id="pop-fate-status" style="font-size: 0.85rem; font-weight: 700; margin-top: 10px;">保留中（可使用）</div>
+      </div>
+      <button type="button" id="btn-close-fate-popup" class="btn secondary" style="position: relative; z-index: 2; margin-top: 28px; border-radius: 999px; padding: 8px 26px;">關閉</button>
     </div>
   </div>
 
@@ -233,11 +286,58 @@
     const scoreboardEl = document.getElementById('scoreboard');
 
     const phaseLobby = document.getElementById('phase-lobby');
+    const phaseDraw = document.getElementById('phase-draw');
     const phaseBlind10 = document.getElementById('phase-blind10');
     const phaseTug = document.getElementById('phase-tug');
     const phaseMine = document.getElementById('phase-mine');
     const phaseBingo = document.getElementById('phase-bingo');
     const phaseEnded = document.getElementById('phase-ended');
+
+    // === 命運交換卡：右下角懸浮按鈕（隨機 ○ / △ / □） ===
+    const fateFab = document.getElementById('fate-fab');
+    const fatePopupModal = document.getElementById('fate-popup-modal');
+    const FAB_SHAPES = [
+      `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><circle cx="12" cy="12" r="8"/></svg>`,
+      `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"><polygon points="12,4 21,20 3,20"/></svg>`,
+      `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6"><rect x="4" y="4" width="16" height="16"/></svg>`,
+    ];
+    fateFab.innerHTML = FAB_SHAPES[Math.floor(Math.random() * FAB_SHAPES.length)];
+    fateFab.addEventListener('click', () => {
+      if (!window.myFateCard) return;
+      const c = window.myFateCard;
+      const popDept = document.getElementById('pop-fate-dept');
+      popDept.textContent = c.dept || '';
+      popDept.style.display = c.dept ? 'inline-flex' : 'none';
+      document.getElementById('pop-fate-name').textContent = c.nickname || '???';
+      document.getElementById('pop-fate-status').textContent = c.used ? '已使用（無法再用）' : '保留中（可使用）';
+      const inner = fatePopupModal.firstElementChild;
+      if (inner) {
+        const fabRect = fateFab.getBoundingClientRect();
+        const dx = (fabRect.left + fabRect.width / 2) - (window.innerWidth / 2);
+        const dy = (fabRect.top + fabRect.height / 2) - (window.innerHeight / 2);
+        inner.style.setProperty('--pop-x', `${dx}px`);
+        inner.style.setProperty('--pop-y', `${dy}px`);
+        inner.classList.remove('fate-popup-animate', 'fate-popup-closing');
+        void inner.offsetWidth;
+        inner.classList.add('fate-popup-animate');
+      }
+      fatePopupModal.classList.remove('hidden');
+    });
+    function closeFatePopup() {
+      const inner = fatePopupModal.firstElementChild;
+      if (!inner || fatePopupModal.classList.contains('hidden')) return;
+      inner.classList.remove('fate-popup-animate');
+      void inner.offsetWidth;
+      inner.classList.add('fate-popup-closing');
+      setTimeout(() => {
+        fatePopupModal.classList.add('hidden');
+        inner.classList.remove('fate-popup-closing');
+      }, 270);
+    }
+    document.getElementById('btn-close-fate-popup').addEventListener('click', closeFatePopup);
+    fatePopupModal.addEventListener('click', (e) => {
+      if (e.target === fatePopupModal) closeFatePopup();
+    });
 
     // === 貪婪礦坑狀態 ===
     const minePlayArea = document.getElementById('mine-play-area');
@@ -469,7 +569,16 @@
       hasJoined = true;
       roomRef.child(`players/${playerId}`).set(myInfo);
       // 不再使用 onDisconnect().remove()，避免手機鎖屏或切去別的 App 時玩家被移除
-      myNicknameEl.textContent = [info.dept, info.nickname].filter(Boolean).join(' ');
+      myNicknameEl.innerHTML = '';
+      if (info.dept) {
+        const dp = document.createElement('span');
+        dp.className = 'dept-pill';
+        dp.style.marginRight = '6px';
+        dp.textContent = info.dept;
+        myNicknameEl.appendChild(dp);
+      }
+      const nameNode = document.createTextNode(info.nickname);
+      myNicknameEl.appendChild(nameNode);
       myTeamEl.textContent = info.teamName;
       document.getElementById('bingo-my-code').textContent = info.code;
       joinSection.classList.add('hidden');
@@ -636,7 +745,75 @@
       const ranking = Object.values(resultsObj).sort((a, b) => a.diffMs - b.diffMs);
 
       renderScoreboard(data.teams, players);
-      scoreboardEl.classList.toggle('hidden', state.phase === 'bingo');
+      scoreboardEl.classList.toggle('hidden', state.phase === 'bingo' || state.phase === 'draw');
+      document.body.classList.toggle('phase-draw-bg', state.phase === 'draw');
+      phaseDraw.classList.toggle('hidden', state.phase !== 'draw');
+
+      // 命運交換卡資料與抽卡互動
+      const myFateCard = (data.fateCards && playerId && data.fateCards[playerId]) || null;
+      window.myFateCard = myFateCard;
+      fateFab.classList.toggle('hidden', !myFateCard || state.phase === 'draw');
+
+      const pFateCardEl = document.getElementById('p-fate-card');
+      const btnPDraw = document.getElementById('btn-p-draw-card');
+      if (myFateCard) {
+        const rd = document.getElementById('p-fate-result-dept');
+        rd.textContent = myFateCard.dept || '';
+        rd.style.display = myFateCard.dept ? 'inline-flex' : 'none';
+        document.getElementById('p-fate-result-name').textContent = myFateCard.nickname || '???';
+        document.getElementById('p-fate-status-note').textContent = myFateCard.used
+          ? '此命運交換卡已使用'
+          : '保留中（懲罰時可選擇使用）';
+        pFateCardEl.classList.add('flipped');
+        btnPDraw.textContent = '已抽取命運交換卡';
+        btnPDraw.disabled = true;
+      } else {
+        pFateCardEl.classList.remove('flipped');
+        btnPDraw.textContent = '抽取命運交換卡';
+        btnPDraw.disabled = false;
+      }
+      const doPlayerDraw = () => {
+        if (window.myFateCard || !myInfo) return;
+        const pool = players.filter((p) => p.id !== playerId);
+        const picked = pool.length
+          ? pool[Math.floor(Math.random() * pool.length)]
+          : { id: 'demo', dept: '設計', nickname: '神秘同事' };
+        roomRef.child(`fateCards/${playerId}`).set({
+          targetId: picked.id,
+          dept: picked.dept || '',
+          nickname: picked.nickname,
+          used: false,
+          drawnAt: Date.now(),
+        });
+      };
+      btnPDraw.onclick = doPlayerDraw;
+      pFateCardEl.onclick = () => {
+        if (!window.myFateCard) doPlayerDraw();
+        else pFateCardEl.classList.toggle('flipped');
+      };
+
+      // 同步顯示各遊戲的懲罰結果
+      const punishments = data.punishments || {};
+      ['blind10', 'tug', 'mine'].forEach((gKey) => {
+        const el = document.getElementById(`punish-player-${gKey}`);
+        if (!el) return;
+        const p = punishments[gKey];
+        if (p && p.loserText && p.punishment) {
+          el.innerHTML = '';
+          const title = document.createElement('div');
+          title.style.fontWeight = '700';
+          title.style.marginBottom = '4px';
+          title.textContent = '🎲 懲罰環節';
+          const body = document.createElement('div');
+          body.style.fontWeight = '700';
+          body.textContent = `對象：${p.loserText} ｜ 懲罰：${p.punishment}`;
+          el.appendChild(title);
+          el.appendChild(body);
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
 
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
@@ -1245,6 +1422,5 @@
       }
     });
   </script>
-  <script src="./fireworks.js"></script>
 </body>
 </html>

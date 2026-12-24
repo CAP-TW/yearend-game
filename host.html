@@ -38,6 +38,7 @@
       <button type="button" id="btn-close-sidebar" class="sidebar-close-btn">✕</button>
     </div>
     <button class="btn secondary" id="btn-phase-lobby" style="width: 100%; text-align: left;">⏳ 等待大廳</button>
+    <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left;">🃏 命運抽卡</button>
     <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
@@ -57,6 +58,15 @@
       <div id="team-controls" class="ranking-list"></div>
     </div>
 
+    <!-- 命運抽卡面板 -->
+    <div class="card hidden" id="panel-draw">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin-bottom: 0;">🃏 命運抽卡（<span id="draw-done-count">0</span> 人已抽）</h2>
+        <button class="btn secondary" id="btn-reset-draw">重置抽卡</button>
+      </div>
+      <div id="draw-host-list" class="ranking-list"></div>
+    </div>
+
     <!-- 盲按 10 秒排名面板 -->
     <div class="card hidden" id="panel-blind10">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -68,6 +78,13 @@
       </div>
       <div id="b10-team-awards" class="ranking-list"></div>
       <div id="b10-ranking" class="ranking-list"></div>
+      <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#be123c;">🎲 盲按 10 秒懲罰環節</strong>
+          <button type="button" class="btn danger" id="btn-punish-blind10" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+        </div>
+        <div id="punish-info-blind10" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">完成後自動標出最後一名</div>
+      </div>
     </div>
 
     <!-- 狂點螢幕拔河面板 -->
@@ -84,6 +101,13 @@
       <div id="tug-team-awards" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
       <div id="tug-host-ranking" class="ranking-list"></div>
+      <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#be123c;">🎲 狂點拔河懲罰環節</strong>
+          <button type="button" class="btn danger" id="btn-punish-tug" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+        </div>
+        <div id="punish-info-tug" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出最後一名組別</div>
+      </div>
     </div>
 
     <!-- 貪婪礦坑面板 -->
@@ -98,6 +122,13 @@
       <div id="mine-team-awards" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時戰況 / 排行</h3>
       <div id="mine-host-ranking" class="ranking-list"></div>
+      <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#be123c;">🎲 貪婪礦坑懲罰環節</strong>
+          <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+        </div>
+        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出爆掉或最低分玩家</div>
+      </div>
     </div>
 
     <!-- 破冰賓果面板 -->
@@ -131,6 +162,23 @@
 
     <div class="center">
       <a class="back-link" href="./index.html">← 返回首頁</a>
+    </div>
+  </div>
+
+  <!-- 調整組別分數彈窗（點選玩家名稱開啟） -->
+  <div id="score-modal" class="bingo-modal hidden">
+    <div class="bingo-modal-card">
+      <div class="badge">調整組別分數</div>
+      <h2 id="score-modal-title" style="font-size: 1.15rem; margin-bottom: 14px;"></h2>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px;">
+        <button type="button" id="btn-score-minus" class="btn secondary" style="width: 48px; height: 48px; font-size: 1.5rem; padding: 0;">−</button>
+        <input type="number" id="score-modal-input" min="0" style="width: 110px; text-align: center; font-size: 1.4rem; font-weight: 700; margin-bottom: 0; padding: 10px;" />
+        <button type="button" id="btn-score-plus" class="btn gold" style="width: 48px; height: 48px; font-size: 1.5rem; padding: 0;">+</button>
+      </div>
+      <div class="btn-row" style="justify-content: center;">
+        <button type="button" id="btn-score-cancel" class="btn secondary">取消</button>
+        <button type="button" id="btn-score-save" class="btn gold">儲存分數</button>
+      </div>
     </div>
   </div>
 
@@ -189,6 +237,7 @@
 
     const phaseLabels = {
       lobby: '等待大廳',
+      draw: '命運抽卡環節',
       blind10: '盲按 10 秒挑戰中',
       tug: '狂點螢幕拔河中',
       mine: '貪婪礦坑進行中',
@@ -321,6 +370,7 @@
     }
 
     function showPanel(panel) {
+      document.getElementById('panel-draw').classList.toggle('hidden', panel !== 'draw');
       document.getElementById('panel-blind10').classList.toggle('hidden', panel !== 'blind10');
       document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
       document.getElementById('panel-mine').classList.toggle('hidden', panel !== 'mine');
@@ -328,9 +378,12 @@
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const lobbyBtn = document.getElementById('btn-phase-lobby');
+      const drawBtn = document.getElementById('btn-phase-draw');
       const endedBtn = document.getElementById('btn-phase-ended');
       lobbyBtn.classList.toggle('gold', panel === 'lobby');
       lobbyBtn.classList.toggle('secondary', panel !== 'lobby');
+      drawBtn.classList.toggle('gold', panel === 'draw');
+      drawBtn.classList.toggle('secondary', panel !== 'draw');
       endedBtn.classList.toggle('gold', panel === 'ended');
       endedBtn.classList.toggle('secondary', panel !== 'ended');
       renderSidebarGames(panel);
@@ -352,6 +405,15 @@
       showPanel('lobby');
       roomRef.child('state').update({ phase: 'lobby' });
       closeSidebar();
+    });
+    document.getElementById('btn-phase-draw').addEventListener('click', () => {
+      showPanel('draw');
+      roomRef.child('state').update({ phase: 'draw' });
+      closeSidebar();
+    });
+    document.getElementById('btn-reset-draw').addEventListener('click', () => {
+      if (!confirm('確定要清空所有人的命運交換卡並重新抽嗎？')) return;
+      roomRef.child('fateCards').remove();
     });
     document.getElementById('btn-phase-ended').addEventListener('click', () => {
       showPanel('ended');
@@ -377,6 +439,7 @@
         bingoCards: null,
         bingoStats: null,
         bingoCodeUses: null,
+        punishments: null,
       });
     });
     document.getElementById('btn-reset-mine').addEventListener('click', () => {
@@ -512,6 +575,7 @@
         bingoCards: null,
         bingoStats: null,
         bingoCodeUses: null,
+        punishments: null,
       });
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
@@ -1029,7 +1093,103 @@
         });
       }
 
-      // 結束畫面：最終組別排名
+      const GAME_PUNISHMENTS = {
+      blind10: ['喝一杯飲料', '原地深蹲 5 下', '用誇張語氣說新年快樂', '表演一個慢動作'],
+      tug: ['全組喝一杯', '全組一起比愛心拍照', '派一人講冷笑話', '全組深蹲 5 下'],
+      mine: ['喝一杯飲料', '學一種動物叫 3 聲', '講一句土味情話', '原地轉 3 圈'],
+    };
+
+    function bindPunishBtn(gameKey, getLoserText) {
+      document.getElementById(`btn-punish-${gameKey}`).onclick = () => {
+        const list = GAME_PUNISHMENTS[gameKey] || [];
+        const picked = list[Math.floor(Math.random() * list.length)] || '喝一杯';
+        const loserText = getLoserText();
+        const el = document.getElementById(`punish-info-${gameKey}`);
+        el.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.style.color = '#be123c';
+        strong.textContent = `對象：${loserText} ｜ 懲罰：${picked}`;
+        el.appendChild(strong);
+        roomRef.child(`punishments/${gameKey}`).set({
+          loserText,
+          punishment: picked,
+          at: Date.now(),
+        });
+      };
+    }
+
+    bindPunishBtn('blind10', () => {
+      const results = Object.values(currentData.blind10Results || {});
+      if (!results.length) return '尚無成績';
+      const sorted = [...results].sort((a, b) => {
+        const aOver = (a.elapsedMs || 0) > 10000;
+        const bOver = (b.elapsedMs || 0) > 10000;
+        if (aOver !== bOver) return aOver ? 1 : -1;
+        if (aOver && bOver) return (a.elapsedMs || 0) - (b.elapsedMs || 0);
+        return (a.diffMs || 0) - (b.diffMs || 0);
+      });
+      const last = sorted[sorted.length - 1];
+      return `${[last.dept, last.nickname].filter(Boolean).join(' ')}（${(last.elapsedMs / 1000).toFixed(2)} 秒）`;
+    });
+
+    bindPunishBtn('tug', () => {
+      const tugCounts = currentData.tugCounts || {};
+      const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      const players = Object.values(currentData.players || {});
+      const activeIds = Object.keys(teamsObj).sort().filter((id) =>
+        players.length === 0 || players.some((p) => p.teamId === id)
+      );
+      if (!activeIds.length) return '尚無組別';
+      const sorted = activeIds
+        .map((id) => ({ name: (teamsObj[id] || DEFAULT_TEAMS[id]).name, count: tugCounts[id] || 0 }))
+        .sort((a, b) => a.count - b.count);
+      return `${sorted[0].name}（${sorted[0].count} 下）`;
+    });
+
+    bindPunishBtn('mine', () => {
+      const results = Object.values(currentData.mineResults || {});
+      if (!results.length) return '尚無成績';
+      const busted = results.filter((r) => r.status === 'busted');
+      if (busted.length) {
+        return busted.map((p) => [p.dept, p.nickname].filter(Boolean).join(' ')).join('、') + '（爆掉）';
+      }
+      const sorted = [...results].sort((a, b) => (a.score || 0) - (b.score || 0));
+      const last = sorted[0];
+      return `${[last.dept, last.nickname].filter(Boolean).join(' ')}（${last.score || 0} 分）`;
+    });
+
+    // === 點選玩家名稱調整所屬組別分數彈窗 ===
+    const scoreModal = document.getElementById('score-modal');
+    const scoreModalTitle = document.getElementById('score-modal-title');
+    const scoreModalInput = document.getElementById('score-modal-input');
+    let scoreModalTeamId = null;
+
+    function openScoreModal(player) {
+      const team = (currentData.teams && currentData.teams[player.teamId]) || DEFAULT_TEAMS[player.teamId];
+      if (!team) return;
+      scoreModalTeamId = player.teamId;
+      scoreModalTitle.textContent = `${[player.dept, player.nickname].filter(Boolean).join(' ')}（${team.name}）`;
+      scoreModalInput.value = team.score || 0;
+      scoreModal.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-score-minus').onclick = () => {
+      scoreModalInput.value = Math.max(0, (parseInt(scoreModalInput.value, 10) || 0) - 1);
+    };
+    document.getElementById('btn-score-plus').onclick = () => {
+      scoreModalInput.value = (parseInt(scoreModalInput.value, 10) || 0) + 1;
+    };
+    document.getElementById('btn-score-cancel').onclick = () => {
+      scoreModal.classList.add('hidden');
+    };
+    document.getElementById('btn-score-save').onclick = () => {
+      if (!scoreModalTeamId) return;
+      const val = Math.max(0, parseInt(scoreModalInput.value, 10) || 0);
+      roomRef.child(`teams/${scoreModalTeamId}/score`).set(val);
+      scoreModal.classList.add('hidden');
+    };
+
+    // 結束畫面：最終組別排名
       if (state.phase === 'ended') {
         const podiumEl = document.getElementById('ended-host-podium');
         const sortedTeams = activeTeamIds
@@ -1064,6 +1224,10 @@
         players.forEach((p) => {
           const chip = document.createElement('span');
           chip.className = 'player-chip';
+          chip.style.cursor = 'pointer';
+          chip.title = '點擊調整該組分數';
+          chip.addEventListener('click', () => openScoreModal(p));
+
           const label = document.createElement('span');
           if (p.dept) {
             const d = document.createElement('span');
@@ -1086,7 +1250,8 @@
           removeBtn.type = 'button';
           removeBtn.title = `移除 ${p.nickname}`;
           removeBtn.textContent = '×';
-          removeBtn.addEventListener('click', () => {
+          removeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
             if (confirm(`確定要移除玩家「${p.nickname}」嗎？`)) {
               roomRef.child(`players/${p.id}`).remove();
             }
@@ -1097,6 +1262,5 @@
       }
     });
   </script>
-  <script src="./fireworks.js"></script>
 </body>
 </html>

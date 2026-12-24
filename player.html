@@ -132,7 +132,7 @@
         <div class="center">
           <div class="badge">🎯 破冰賓果 3×3</div>
           <div id="bingo-player-timer" class="tug-timer">05:00</div>
-          <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
+          <div class="bingo-code-box">你的編號：<span id="bingo-my-code">---</span></div>
           <div class="bingo-help-wrap">
             <div class="hint-text" style="font-size: 0.9rem; margin-bottom: 0;">還可幫助 <strong id="bingo-my-code-remain" style="color: var(--accent);">7</strong> 位玩家</div>
             <div id="bingo-help-dots" class="bingo-help-dots"></div>
@@ -233,9 +233,9 @@
   <!-- 破冰賓果：輸入對方代碼與驗證答案彈窗 -->
   <div id="bingo-modal" class="bingo-modal hidden">
     <div class="bingo-modal-card">
-      <div class="badge">輸入對方代碼與驗證答案</div>
+      <div class="badge">輸入對方編號與驗證答案</div>
       <h2 id="bingo-modal-prompt" style="font-size: 1.15rem; margin-bottom: 12px;"></h2>
-      <input type="text" id="bingo-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="對方 4 位數代碼（如：5467）" autocomplete="off" style="text-align: center; font-size: 1.25rem; letter-spacing: 3px;" />
+      <input type="text" id="bingo-code-input" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="對方 3 位數編號（如：456）" autocomplete="off" style="text-align: center; font-size: 1.25rem; letter-spacing: 3px;" />
       <label id="bingo-answer-label" class="hint-text" style="display: block; text-align: left; font-size: 0.9rem; margin: 4px 0 6px;">驗證答案：</label>
       <input type="text" id="bingo-answer-input" maxlength="30" placeholder="請輸入驗證答案" autocomplete="off" />
       <div id="bingo-photo-wrap" class="hidden" style="margin: 6px 0 10px; text-align: left;">
@@ -556,7 +556,7 @@
     const STORAGE_KEY = 'cap2027_player';
 
     function generatePlayerCode() {
-      return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+      return String(Math.floor(Math.random() * 1000)).padStart(3, '0');
     }
 
     function enterGame(info) {
@@ -954,6 +954,8 @@
             const left = Math.max(0, (tugEndAt - now) / 1000);
             if (left > 0) {
               tugCanTap = true;
+              timerEl.style.fontSize = '';
+              timerEl.style.letterSpacing = '';
               timerEl.textContent = `倒數 ${left.toFixed(1)} 秒`;
               btnTugTap.disabled = false;
               resultEl.classList.add('hidden');
@@ -979,6 +981,8 @@
           tugCanTap = false;
           tugPendingTaps = 0;
           btnTugTap.disabled = true;
+          timerEl.style.fontSize = '1.3rem';
+          timerEl.style.letterSpacing = '0.04em';
           timerEl.textContent = '等待主持人開始';
           resultEl.classList.add('hidden');
         }
@@ -1239,8 +1243,8 @@
       const isPhoto = !!window.bingoActiveIsPhoto;
       const answer = isPhoto ? '已上傳照片' : bingoAnswerInput.value.trim().slice(0, 30);
       const photo = isPhoto ? (window.bingoPendingPhoto || null) : null;
-      if (!/^\d{4}$/.test(code)) {
-        bingoModalError.textContent = '請輸入 4 位數字代碼';
+      if (!/^\d{3}$/.test(code)) {
+        bingoModalError.textContent = '請輸入 3 位數字編號';
         return;
       }
       if (isPhoto && !photo) {
@@ -1338,6 +1342,8 @@
             const ss = String(sec % 60).padStart(2, '0');
             bingoCanEdit = leftMs > 0;
             window.bingoCanEdit = bingoCanEdit;
+            bingoTimerEl.style.fontSize = '';
+            bingoTimerEl.style.letterSpacing = '';
             bingoTimerEl.textContent = leftMs > 0 ? `${mm}:${ss}` : '時間到！';
             if (leftMs <= 0) {
               clearInterval(bingoTimerInterval);
@@ -1351,7 +1357,9 @@
         } else {
           bingoCanEdit = false;
           window.bingoCanEdit = false;
-          bingoTimerEl.textContent = '等待主持人開始（05:00）';
+          bingoTimerEl.style.fontSize = '1.3rem';
+          bingoTimerEl.style.letterSpacing = '0.04em';
+          bingoTimerEl.textContent = '等待主持人開始';
         }
 
         const existingCard = data.bingoCards?.[playerId];

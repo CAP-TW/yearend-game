@@ -1025,7 +1025,7 @@
         tickBingo();
         bingoTimerInterval = setInterval(tickBingo, 250);
       } else {
-        bingoTimerEl.textContent = '05:00（尚未開始）';
+        bingoTimerEl.textContent = '05:00';
       }
 
       const bingoTop3 = Object.values(currentData.bingoStats || {})

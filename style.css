@@ -1,3 +1,10 @@
+@font-face {
+  font-family: "Open24DisplayNum";
+  src: url("./fonts/Open24DisplaySt.ttf") format("truetype");
+  unicode-range: U+0030-0039, U+003A, U+002E;
+  font-display: swap;
+}
+
 :root {
   --bg: #a34347;
   --card-bg: #f8f5f5;
@@ -478,6 +485,12 @@ select option {
   color: var(--accent);
   margin: 6px 0 12px;
   letter-spacing: 2px;
+}
+
+#bingo-my-code {
+  font-family: "Open24DisplayNum", "Noto Sans TC", sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0.18em;
 }
 
 .bingo-help-wrap {
@@ -1008,8 +1021,10 @@ select option {
 }
 
 .tug-timer {
-  font-size: 2.2rem;
+  font-family: "Open24DisplayNum", "Noto Sans TC", sans-serif;
+  font-size: 2.3rem;
   font-weight: 800;
+  letter-spacing: 0.14em;
   color: var(--accent);
   text-align: center;
   margin: 8px 0;

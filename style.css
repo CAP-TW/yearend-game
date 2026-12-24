@@ -321,6 +321,32 @@ select option {
   letter-spacing: 2px;
 }
 
+.bingo-help-wrap {
+  margin: -2px 0 12px;
+  text-align: center;
+}
+
+.bingo-help-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.bingo-help-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff9b54 0%, #fb6b01 60%, #c94e00 100%);
+  box-shadow: 0 2px 4px rgba(251, 107, 1, 0.35);
+}
+
+.bingo-help-dot.used {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dfd5eb 60%, #c2b2d6 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
 .bingo-board-wrap {
   position: relative;
   width: 100%;

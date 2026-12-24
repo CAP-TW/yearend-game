@@ -105,11 +105,11 @@
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
         <h2 style="margin-bottom: 0;">破冰賓果（3×3 找人代碼）</h2>
         <div class="btn-row" style="margin-top: 0;">
-          <button class="btn gold" id="btn-bingo-start">開始 6 分鐘倒數</button>
+          <button class="btn gold" id="btn-bingo-start">開始 5 分鐘倒數</button>
           <button class="btn secondary" id="btn-bingo-reset">重置賓果</button>
         </div>
       </div>
-      <div id="bingo-host-timer" class="tug-timer">06:00</div>
+      <div id="bingo-host-timer" class="tug-timer">05:00</div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 10px;">即時前三名（連線數 → 完成格數 → 達成時間）</h3>
       <div id="bingo-host-top3" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">前三名題目與驗證答案</h3>
@@ -362,7 +362,7 @@
       roomRef.update({
         bingo: {
           status: 'running',
-          endAt: Date.now() + 6 * 60 * 1000,
+          endAt: Date.now() + 5 * 60 * 1000,
         },
         bingoCards: null,
         bingoStats: null,
@@ -932,7 +932,7 @@
         tickBingo();
         bingoTimerInterval = setInterval(tickBingo, 250);
       } else {
-        bingoTimerEl.textContent = '06:00（尚未開始）';
+        bingoTimerEl.textContent = '05:00（尚未開始）';
       }
 
       const bingoTop3 = Object.values(currentData.bingoStats || {})

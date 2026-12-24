@@ -128,9 +128,12 @@
       <div id="phase-bingo" class="card hidden">
         <div class="center">
           <div class="badge">🎯 破冰賓果 3×3</div>
-          <div id="bingo-player-timer" class="tug-timer">06:00</div>
+          <div id="bingo-player-timer" class="tug-timer">05:00</div>
           <div class="bingo-code-box">你的代碼：<span id="bingo-my-code">----</span></div>
-          <p class="hint-text" style="font-size: 0.85rem; margin-top: -6px; margin-bottom: 10px;">你的代碼已被使用：<strong id="bingo-my-code-uses" style="color: var(--accent);">0</strong> / 2 次</p>
+          <div class="bingo-help-wrap">
+            <div class="hint-text" style="font-size: 0.9rem; margin-bottom: 0;">還可幫助 <strong id="bingo-my-code-remain" style="color: var(--accent);">7</strong> 位同事</div>
+            <div id="bingo-help-dots" class="bingo-help-dots"></div>
+          </div>
           <div style="display: flex; width: 100%; background: var(--accent-soft); border: 1px solid rgba(251, 107, 1, 0.2); border-radius: 12px; padding: 10px 0; margin-bottom: 20px;">
             <div style="flex: 1 1 0; min-width: 0; text-align: center;">
               <div style="font-size: 0.78rem; color: var(--muted);">連線</div>
@@ -1004,8 +1007,8 @@
           return;
         }
         const usedCount = (window.latestBingoCodeUses && window.latestBingoCodeUses[code]) || 0;
-        if (usedCount >= 2) {
-          bingoModalError.textContent = '這個代碼已經幫別人填滿 2 次囉！請找其他人';
+        if (usedCount >= 7) {
+          bingoModalError.textContent = '這個代碼已經幫別人填滿 7 次囉！請找其他人';
           return;
         }
       } else if (!target) {
@@ -1047,9 +1050,18 @@
       if (state.phase === 'bingo') {
         const codeUsesObj = data.bingoCodeUses || {};
         window.latestBingoCodeUses = codeUsesObj;
-        const myUsesEl = document.getElementById('bingo-my-code-uses');
-        if (myUsesEl && myInfo && myInfo.code) {
-          myUsesEl.textContent = codeUsesObj[myInfo.code] || 0;
+        const myUsed = (myInfo && myInfo.code) ? (codeUsesObj[myInfo.code] || 0) : 0;
+        const myRemain = Math.max(0, 7 - myUsed);
+        const remainEl = document.getElementById('bingo-my-code-remain');
+        if (remainEl) remainEl.textContent = myRemain;
+        const dotsEl = document.getElementById('bingo-help-dots');
+        if (dotsEl) {
+          dotsEl.innerHTML = '';
+          for (let i = 0; i < 7; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'bingo-help-dot' + (i >= myRemain ? ' used' : '');
+            dotsEl.appendChild(dot);
+          }
         }
         const bingo = data.bingo || { status: 'ready', endAt: 0 };
         const bingoTimerEl = document.getElementById('bingo-player-timer');
@@ -1076,7 +1088,7 @@
         } else {
           bingoCanEdit = false;
           window.bingoCanEdit = false;
-          bingoTimerEl.textContent = '等待主持人開始（06:00）';
+          bingoTimerEl.textContent = '等待主持人開始（05:00）';
         }
 
         const existingCard = data.bingoCards?.[playerId];

@@ -46,7 +46,7 @@
   </aside>
 
   <div class="container wide hidden" id="host-main">
-    <h1>主持人控制台</h1>
+    <img src="./logo-host.png" alt="主持人控制台" style="width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto 10px;" />
     <p class="subtitle">目前階段：<strong id="current-phase-label">等待大廳</strong></p>
 
     <!-- 組別計分板（常駐顯示） -->
@@ -807,7 +807,7 @@
       renderRanking(document.getElementById('b10-ranking'), ranking);
 
       // 狂點螢幕大戰（多組即時進度條，僅顯示有人的組別）
-      const TEAM_COLORS = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+      const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
       const tug = currentData.tug || { status: 'ready', startAt: 0, endAt: 0 };
       const tugCounts = currentData.tugCounts || {};
       const teamStats = activeTeamIds.map((id) => ({
@@ -1247,7 +1247,10 @@
       if (!players.length) {
         list.innerHTML = '<span class="hint-text">尚未有玩家加入</span>';
       } else {
-        players.forEach((p) => {
+        const TEAM_ORDER = { t1: 1, t2: 2, t3: 3, t4: 4 };
+        const TEAM_COLORS_MAP = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
+        const sortedPlayers = [...players].sort((a, b) => (TEAM_ORDER[a.teamId] || 9) - (TEAM_ORDER[b.teamId] || 9));
+        sortedPlayers.forEach((p) => {
           const chip = document.createElement('span');
           chip.className = 'player-chip';
           chip.style.cursor = 'pointer';
@@ -1255,10 +1258,16 @@
           chip.addEventListener('click', () => openScoreModal(p));
 
           const label = document.createElement('span');
+          if (p.teamName) {
+            const tp = document.createElement('span');
+            tp.className = 'team-pill';
+            tp.style.background = TEAM_COLORS_MAP[p.teamId] || '#fb6b01';
+            tp.textContent = p.teamName;
+            label.appendChild(tp);
+          }
           if (p.dept) {
             const d = document.createElement('span');
             d.className = 'dept-pill';
-            d.style.marginRight = '6px';
             d.textContent = p.dept;
             label.appendChild(d);
           }
@@ -1266,11 +1275,6 @@
           n.className = 'player-name-bold';
           n.textContent = p.nickname;
           label.appendChild(n);
-          if (p.teamName) {
-            const t = document.createElement('span');
-            t.textContent = ` ${p.teamName}`;
-            label.appendChild(t);
-          }
           chip.appendChild(label);
 
           const removeBtn = document.createElement('button');

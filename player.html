@@ -43,7 +43,7 @@
 
     <!-- 步驟 2：遊戲主畫面 -->
     <div id="game-section" class="hidden">
-      <p class="subtitle">哈囉，<strong id="my-nickname"></strong>（<span id="my-team"></span>）！</p>
+      <p class="subtitle" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; line-height: 1.2;">歡迎遊玩，<strong id="my-nickname" style="display: inline-flex; align-items: center; gap: 5px;"></strong>。</p>
 
       <!-- 各組別分數即時顯示 -->
       <div id="scoreboard" class="scoreboard"></div>
@@ -178,9 +178,7 @@
       </div>
 
       <!-- 階段：命運抽卡 -->
-      <div id="phase-draw" class="hidden" style="text-align: center; color: #ffffff; padding: 10px 0;">
-        <div style="font-size: 1.35rem; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 4px;">命運交換卡</div>
-        <div style="font-size: 0.9rem; opacity: 0.88; margin-bottom: 12px;">點擊卡牌，抽出你的命運對象</div>
+      <div id="phase-draw" class="hidden" style="text-align: center; padding: 4px 0;">
         <div class="fate-card-scene">
           <div class="fate-card" id="p-fate-card">
             <div class="fate-card-face fate-card-front">
@@ -540,7 +538,7 @@
 
     const btnTugTap = document.getElementById('btn-tug-tap');
     const tugMyTapsEl = document.getElementById('tug-my-taps');
-    const TEAM_COLORS = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+    const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
     let tugStartAt = 0;
     let tugEndAt = 0;
     let tugCanTap = false;
@@ -606,16 +604,23 @@
       roomRef.child(`players/${playerId}`).set(myInfo);
       // 不再使用 onDisconnect().remove()，避免手機鎖屏或切去別的 App 時玩家被移除
       myNicknameEl.innerHTML = '';
+      if (info.teamName) {
+        const tp = document.createElement('span');
+        tp.className = 'team-pill';
+        tp.style.background = TEAM_COLORS[info.teamId] || '#fb6b01';
+        tp.textContent = info.teamName;
+        myNicknameEl.appendChild(tp);
+      }
       if (info.dept) {
         const dp = document.createElement('span');
         dp.className = 'dept-pill';
-        dp.style.marginRight = '6px';
+        dp.style.transform = 'none';
         dp.textContent = info.dept;
         myNicknameEl.appendChild(dp);
       }
       const nameNode = document.createTextNode(info.nickname);
       myNicknameEl.appendChild(nameNode);
-      myTeamEl.textContent = info.teamName;
+      if (myTeamEl) myTeamEl.textContent = info.teamName;
       document.getElementById('bingo-my-code').textContent = info.code;
       joinSection.classList.add('hidden');
       gameSection.classList.remove('hidden');
@@ -680,7 +685,7 @@
         const modal = document.getElementById('team-draw-modal');
         const nameEl = document.getElementById('team-draw-name');
         const subEl = document.getElementById('team-draw-sub');
-        const TEAM_COLORS_LOCAL = { t1: '#fb6b01', t2: '#2563eb', t3: '#16a34a', t4: '#9333ea' };
+        const TEAM_COLORS_LOCAL = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
         modal.classList.remove('hidden');
         subEl.textContent = '正在為你分配隊伍…';
 
@@ -1049,7 +1054,7 @@
 
         tugStartAt = tug.startAt || 0;
         tugEndAt = tug.endAt || 0;
-        const TEAM_SHADOWS = { t1: '#c94e00', t2: '#1d4ed8', t3: '#15803d', t4: '#7e22ce' };
+        const TEAM_SHADOWS = { t1: '#965829', t2: '#355066', t3: '#1f594c', t4: '#593a50' };
         btnTugTap.style.background = TEAM_COLORS[myInfo.teamId] || '#fb6b01';
         btnTugTap.style.boxShadow = `0 8px 0 ${TEAM_SHADOWS[myInfo.teamId] || '#c94e00'}`;
 

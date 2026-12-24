@@ -91,9 +91,9 @@ body.phase-draw-bg #partyCanvas {
 
 .fate-card-front {
   background-color: #b45357;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='4.5' opacity='0.88' stroke-linejoin='round'%3E%3Ccircle cx='34' cy='34' r='13'/%3E%3Cpolygon points='118,22 132,46 104,46' transform='rotate(14 118 38)'/%3E%3Crect x='22' y='104' width='24' height='24' transform='rotate(-22 34 116)'/%3E%3Ccircle cx='118' cy='116' r='13'/%3E%3Cpolygon points='76,66 88,88 64,88' transform='rotate(-16 76 79)'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 160px 160px;
-  animation: fate-pattern-scroll 14s linear infinite;
+  background-image: url("./fate-bg.jpg");
+  background-size: cover;
+  background-position: center;
 }
 
 @keyframes fate-pattern-scroll {
@@ -122,7 +122,10 @@ body.phase-draw-bg #partyCanvas {
 }
 
 .fate-card-back {
-  background: #b24e52;
+  background-color: #b24e52;
+  background-image: url("./fate-back-bg.jpg");
+  background-size: cover;
+  background-position: center;
   color: #ffffff;
   transform: rotateY(180deg);
   padding: 18px;

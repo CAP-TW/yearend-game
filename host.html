@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>主持人控制台 - CAP 2027尾牙</title>
-  <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -61,7 +61,7 @@
     <!-- 命運抽卡面板 -->
     <div class="card hidden" id="panel-draw">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">🃏 命運抽卡（<span id="draw-done-count">0</span> 人已抽）</h2>
+        <h2 style="margin-bottom: 0;">🃏 命運抽卡<span style="display:block;font-size:0.88rem;color:var(--muted);font-weight:500;margin-top:2px;"><span id="draw-done-count">0</span> 人已抽</span></h2>
         <button class="btn secondary" id="btn-reset-draw">重置抽卡</button>
       </div>
       <div id="draw-host-list" class="ranking-list"></div>
@@ -70,7 +70,7 @@
     <!-- 盲按 10 秒排名面板 -->
     <div class="card hidden" id="panel-blind10">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">盲按 10 秒即時排名（<span id="b10-count">0</span> 人完成）</h2>
+        <h2 style="margin-bottom: 0;">盲按 10 秒即時排名<span style="display:block;font-size:0.88rem;color:var(--muted);font-weight:500;margin-top:2px;"><span id="b10-count">0</span> 人完成</span></h2>
         <div class="btn-row" style="margin-top: 0; width: 100%; flex-wrap: nowrap;">
           <button class="btn gold" id="btn-score-blind10" style="flex: 1; white-space: nowrap;">結算加分</button>
           <button class="btn secondary" id="btn-reset-blind10" style="flex: 1; white-space: nowrap;">重置成績</button>
@@ -89,7 +89,7 @@
 
     <!-- 狂點螢幕拔河面板 -->
     <div class="card hidden" id="panel-tug">
-      <h2>狂點拔河（10 秒全組 PK）</h2>
+      <h2>狂點拔河</h2>
       <div id="tug-host-timer" class="tug-timer">準備中</div>
       <div id="tug-host-bars" class="tug-multi-list"></div>
       <div id="tug-host-result" class="answer-box hidden"></div>
@@ -115,7 +115,7 @@
     <!-- 糖餅挑戰面板 -->
     <div class="card hidden" id="panel-mine">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">🍭 貪婪糖餅（<span id="mine-done-count">0</span> 人已結束）</h2>
+        <h2 style="margin-bottom: 0;">貪婪糖餅<span style="display:block;font-size:0.88rem;color:var(--muted);font-weight:500;margin-top:2px;"><span id="mine-done-count">0</span> 人已結束</span></h2>
         <div class="btn-row" style="margin-top: 0;">
           <button class="btn gold" id="btn-score-mine">結算組別加分</button>
           <button class="btn secondary" id="btn-reset-mine">重置糖餅</button>
@@ -126,23 +126,24 @@
       <div id="mine-host-ranking" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">🎲 貪婪糖餅懲罰環節</strong>
-          <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+          <strong style="color:#be123c;">🍪 額頭吃餅乾懲罰（從裂開 2 次的人抽 3 位）</strong>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn secondary" id="btn-show-mine-pool" style="padding:6px 12px;font-size:0.88rem;">展示抽池名單</button>
+            <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">開始抽 3 位！</button>
+          </div>
         </div>
-        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出裂開出局或最低分玩家</div>
+        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動將裂開 2 次的玩家丟入抽池</div>
       </div>
     </div>
 
     <!-- 破冰賓果面板 -->
     <div class="card hidden" id="panel-bingo">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">破冰賓果（3×3 找人代碼）</h2>
-        <div class="btn-row" style="margin-top: 0; width: 100%; flex-wrap: nowrap;">
-          <button class="btn gold" id="btn-bingo-start" style="flex: 1; white-space: nowrap;">開始倒數</button>
-          <button class="btn secondary" id="btn-bingo-reset" style="flex: 1; white-space: nowrap;">重置賓果</button>
-        </div>
-      </div>
+      <h2 style="margin-bottom: 0;">破冰賓果</h2>
       <div id="bingo-host-timer" class="tug-timer">05:00</div>
+      <div class="btn-row" style="margin-top: 8px; width: 100%; flex-wrap: nowrap;">
+        <button class="btn gold" id="btn-bingo-start" style="flex: 1; white-space: nowrap;">開始倒數</button>
+        <button class="btn secondary" id="btn-bingo-reset" style="flex: 1; white-space: nowrap;">重置賓果</button>
+      </div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 10px;">即時前三名（連線數 → 完成格數 → 達成時間）</h3>
       <div id="bingo-host-top3" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">前三名題目與驗證答案</h3>
@@ -449,6 +450,7 @@
         'state/mineScored': false,
         mineResults: null,
         mineTeamAwards: null,
+        'punishments/mine': null,
       });
     });
 
@@ -560,6 +562,10 @@
           score: 0,
         };
       });
+      const resetFateUpdates = {};
+      Object.keys(currentData.fateCards || {}).forEach((pid) => {
+        resetFateUpdates[`fateCards/${pid}/used`] = false;
+      });
       roomRef.update({
         state: {
           phase: 'lobby',
@@ -583,6 +589,7 @@
         bingoStats: null,
         bingoCodeUses: null,
         punishments: null,
+        ...resetFateUpdates,
       });
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
@@ -1143,17 +1150,72 @@
       return `${sorted[0].name}（${sorted[0].count} 下）`;
     });
 
-    bindPunishBtn('mine', () => {
+    // 貪婪糖餅 Step 1：先單純展示有哪些人進入抽池
+    document.getElementById('btn-show-mine-pool').onclick = () => {
       const results = Object.values(currentData.mineResults || {});
-      if (!results.length) return '尚無成績';
       const busted = results.filter((r) => r.status === 'busted');
-      if (busted.length) {
-        return busted.map((p) => [p.dept, p.nickname].filter(Boolean).join(' ')).join('、') + '（爆掉）';
+      const poolObjs = busted.map((p) => ({
+        id: p.id,
+        teamId: p.teamId || '',
+        teamName: p.teamName || '',
+        dept: p.dept || '',
+        nickname: p.nickname || '',
+      }));
+      const el = document.getElementById('punish-info-mine');
+      if (!poolObjs.length) {
+        el.textContent = '目前沒有裂開 2 次的玩家，無人進入抽池！';
+        return;
       }
-      const sorted = [...results].sort((a, b) => (a.score || 0) - (b.score || 0));
-      const last = sorted[0];
-      return `${[last.dept, last.nickname].filter(Boolean).join(' ')}（${last.score || 0} 分）`;
-    });
+      el.textContent = `已將 ${poolObjs.length} 位玩家展示到前台抽池，請按「開始抽 3 位！」`;
+      roomRef.child('punishments/mine').set({
+        type: 'mine_lottery_preview',
+        title: '額頭吃餅乾懲罰',
+        pool: poolObjs,
+        punishment: '額頭吃餅乾',
+        at: serverNow(),
+      });
+    };
+
+    // 貪婪糖餅 Step 2：從裂開 2 次（busted）的抽池裡隨機抽出最多 3 人接受「額頭吃餅乾懲罰」
+    document.getElementById('btn-punish-mine').onclick = () => {
+      const results = Object.values(currentData.mineResults || {});
+      const busted = results.filter((r) => r.status === 'busted');
+      const poolObjs = busted.map((p) => ({
+        id: p.id,
+        teamId: p.teamId || '',
+        teamName: p.teamName || '',
+        dept: p.dept || '',
+        nickname: p.nickname || '',
+      }));
+      const poolNames = poolObjs.map((p) => [p.teamName, p.dept, p.nickname].filter(Boolean).join(' '));
+      const el = document.getElementById('punish-info-mine');
+      if (!poolObjs.length) {
+        el.textContent = '目前沒有裂開 2 次的玩家，無人進入抽池！';
+        return;
+      }
+      const shuffled = [...poolObjs];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      const winnerObjs = shuffled.slice(0, Math.min(3, shuffled.length));
+      const winnerNames = winnerObjs.map((p) => [p.teamName, p.dept, p.nickname].filter(Boolean).join(' '));
+      el.innerHTML = '';
+      const strong = document.createElement('strong');
+      strong.style.color = '#be123c';
+      strong.textContent = `抽池（${poolObjs.length} 人）→ 抽出：${winnerNames.join('、')}`;
+      el.appendChild(strong);
+
+      roomRef.child('punishments/mine').set({
+        type: 'mine_lottery',
+        title: '額頭吃餅乾懲罰',
+        pool: poolObjs,
+        winners: winnerObjs,
+        loserText: winnerNames.join('、'),
+        punishment: '額頭吃餅乾',
+        at: serverNow(),
+      });
+    };
 
     // === 點選玩家名稱調整所屬組別分數彈窗 ===
     const scoreModal = document.getElementById('score-modal');

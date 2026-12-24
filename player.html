@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>參加者 - CAP 2027尾牙</title>
-  <link rel="icon" type="image/png" href="https://capbarbell.com/cdn/shop/files/favicon.png?crop=center&height=32&v=1768928280&width=32" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -73,7 +73,6 @@
 
         <h3 style="color: var(--gold); font-size: 1.05rem; margin-top: 12px;">即時排名</h3>
         <div id="b10-ranking" class="ranking-list"></div>
-        <div id="punish-player-blind10" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 階段：狂點螢幕拔河 -->
@@ -88,7 +87,6 @@
         </div>
         <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
         <div id="tug-player-ranking" class="ranking-list"></div>
-        <div id="punish-player-tug" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 階段：糖餅挑戰（原貪婪礦坑） -->
@@ -131,7 +129,6 @@
           <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 8px;">即時戰況（還在賭 / 已結算排行）</h3>
           <div id="mine-player-ranking" class="ranking-list"></div>
         </div>
-        <div id="punish-player-mine" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
       <!-- 糖餅剝離結果中央動畫 -->
@@ -220,8 +217,8 @@
 
   <!-- 隨機分組動畫彈窗 -->
   <div id="team-draw-modal" class="bingo-modal hidden">
-    <div class="bingo-modal-card" style="border: 3px solid #F41B79; max-width: 340px;">
-      <div class="badge" style="background: rgba(244, 27, 121, 0.12); color: #F41B79; border-color: rgba(244, 27, 121, 0.35);">🎲 隨機分組</div>
+    <div class="bingo-modal-card" style="border: 3px solid #ed1b76; max-width: 340px;">
+      <div class="badge" style="background: rgba(237, 27, 118, 0.12); color: #ed1b76; border-color: rgba(237, 27, 118, 0.35);">🎲 隨機分組</div>
       <div id="team-draw-name" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 24px 14px; font-size: 1.8rem; font-weight: 900; letter-spacing: 0.06em; margin: 14px 0 8px;">
         抽籤中…
       </div>
@@ -231,11 +228,20 @@
 
   <!-- 抽懲罰中央彈窗（含抽籤滾動動畫） -->
   <div id="punish-modal" class="bingo-modal hidden">
-    <div class="bingo-modal-card" style="border: 3px solid #F41B79; max-width: 380px;">
-      <div class="badge" style="background: rgba(244, 27, 121, 0.12); color: #F41B79; border-color: rgba(244, 27, 121, 0.35);">🎲 懲罰抽籤</div>
+    <div class="bingo-modal-card" style="border: 3px solid #ed1b76; max-width: 380px;">
+      <div id="punish-modal-badge" class="badge" style="background: rgba(237, 27, 118, 0.12); color: #ed1b76; border-color: rgba(237, 27, 118, 0.35);">🎲 懲罰抽籤</div>
+      <div id="punish-modal-pool" class="player-list hidden" style="justify-content: center; margin: 6px 0 12px;"></div>
       <div id="punish-modal-loser" style="font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 8px 0 12px;">對象：--</div>
       <div id="punish-modal-result" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 22px 14px; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
         抽籤中…
+      </div>
+      <div id="punish-fate-choice" class="hidden" style="background: #fff5f8; border: 2px solid #ed1b76; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
+        <div style="font-size: 0.9rem; font-weight: 700; color: #ed1b76; margin-bottom: 8px;">🃏 你有未使用的命運交換卡！</div>
+        <div id="punish-fate-target" class="hint-text" style="font-size: 0.88rem; margin-bottom: 10px;"></div>
+        <div class="btn-row" style="margin-top: 0; flex-wrap: nowrap;">
+          <button type="button" id="btn-fate-use" class="btn danger" style="flex: 1; padding: 8px 10px; font-size: 0.9rem;">使用交換卡</button>
+          <button type="button" id="btn-fate-keep" class="btn secondary" style="flex: 1; padding: 8px 10px; font-size: 0.9rem;">保留卡片</button>
+        </div>
       </div>
       <button type="button" id="btn-close-punish-modal" class="btn secondary" style="width: 100%;">關閉</button>
     </div>
@@ -901,27 +907,146 @@
       if (closePunishBtn) {
         closePunishBtn.onclick = () => punishModal.classList.add('hidden');
       }
+      if (!activePunish && punishModal && !punishModal.classList.contains('hidden')) {
+        punishModal.classList.add('hidden');
+        if (window.__punishAnimTimer) clearInterval(window.__punishAnimTimer);
+      }
       if (activePunish && activePunish.at && activePunish.punishment) {
         const key = `${state.phase}_${activePunish.at}`;
         const isFresh = (serverNow() - activePunish.at) < 8000;
         if (window.__lastPunishKey !== key && isFresh) {
           window.__lastPunishKey = key;
-          punishLoserEl.textContent = `對象：${activePunish.loserText}`;
-          punishModal.classList.remove('hidden');
-          const pool = ['喝一杯飲料', '原地深蹲 5 下', '學一種動物叫', '講一句土味情話', '用誇張語氣說新年快樂', '原地轉 3 圈', activePunish.punishment];
-          let tick = 0;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
           if (window.__punishAnimTimer) clearInterval(window.__punishAnimTimer);
-          window.__punishAnimTimer = setInterval(() => {
-            tick++;
-            if (tick < 16) {
-              punishResultEl.style.color = '#ffffff';
-              punishResultEl.textContent = pool[tick % pool.length];
-            } else {
-              clearInterval(window.__punishAnimTimer);
-              punishResultEl.style.color = '#F41B79';
-              punishResultEl.textContent = activePunish.punishment;
+          punishModal.classList.remove('hidden');
+
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          if (fateChoiceEl) fateChoiceEl.classList.add('hidden');
+
+          const maybeShowFateChoice = () => {
+            if (!fateChoiceEl || !myInfo || !window.myFateCard || window.myFateCard.used) return;
+            const amDrawn = activePunish.type === 'mine_lottery'
+              ? (activePunish.winners || []).some((w) => (w.id && w.id === playerId) || w.nickname === myInfo.nickname)
+              : (activePunish.loserText || '').includes(myInfo.nickname);
+            if (!amDrawn) return;
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/${state.phase}`]: {
+                  type: 'fate_swap',
+                  loserText: `${targetLabel}（由 ${myLabel} 交換）`,
+                  punishment: activePunish.punishment || '懲罰',
+                  at: serverNow(),
+                },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              fateChoiceEl.classList.add('hidden');
+              punishModal.classList.add('hidden');
+            };
+          };
+
+          if (activePunish.type === 'fate_swap') {
+            badgeEl.textContent = '🃏 命運交換！';
+            poolEl.classList.add('hidden');
+            punishLoserEl.textContent = `對象：${activePunish.loserText}`;
+            punishResultEl.style.color = '#ed1b76';
+            punishResultEl.textContent = activePunish.punishment || '接受懲罰';
+          } else if ((activePunish.type === 'mine_lottery' || activePunish.type === 'mine_lottery_preview') && Array.isArray(activePunish.pool)) {
+            badgeEl.textContent = `🍪 ${activePunish.title || '額頭吃餅乾懲罰'}`;
+            punishLoserEl.textContent = `裂開 2 次抽池（共 ${activePunish.pool.length} 人）`;
+            poolEl.innerHTML = '';
+            const makePlayerChip = (item) => {
+              const raw = typeof item === 'string' ? { nickname: item } : item;
+              const live = players.find((p) => (raw.id && p.id === raw.id) || p.nickname === raw.nickname) || {};
+              const obj = {
+                teamId: raw.teamId || live.teamId || '',
+                teamName: raw.teamName || live.teamName || '',
+                dept: raw.dept || live.dept || '',
+                nickname: raw.nickname || live.nickname || '',
+              };
+              const chip = document.createElement('span');
+              chip.className = 'player-chip';
+              chip.style.fontSize = '0.82rem';
+              chip.style.padding = '4px 10px';
+              if (obj.teamName) {
+                const tp = document.createElement('span');
+                tp.className = 'team-pill';
+                tp.style.background = TEAM_COLORS[obj.teamId] || '#a34347';
+                tp.textContent = obj.teamName;
+                chip.appendChild(tp);
+              }
+              if (obj.dept) {
+                const dp = document.createElement('span');
+                dp.className = 'dept-pill';
+                dp.textContent = obj.dept;
+                chip.appendChild(dp);
+              }
+              const nm = document.createElement('strong');
+              nm.className = 'player-name-bold';
+              nm.textContent = obj.nickname || '';
+              chip.appendChild(nm);
+              return chip;
+            };
+            activePunish.pool.forEach((p) => poolEl.appendChild(makePlayerChip(p)));
+            poolEl.classList.remove('hidden');
+
+            const isDrawing = activePunish.type === 'mine_lottery';
+            const tubeSvg = `<svg class="${isDrawing ? 'lot-tube-shaking' : ''}" width="72" height="82" viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="40" cy="38" rx="22" ry="6" fill="#5e2024" stroke="#ffffff" stroke-width="2.5"/>
+              <rect x="27" y="14" width="6" height="32" rx="2" fill="#fde68a" transform="rotate(-12 30 38)"/>
+              <rect x="37" y="10" width="6" height="36" rx="2" fill="#fcd34d" transform="rotate(3 40 38)"/>
+              <rect x="47" y="15" width="6" height="31" rx="2" fill="#fbbf24" transform="rotate(14 50 38)"/>
+              <path d="M18,38 Q40,45 62,38 L56,82 C55,85 52,87 49,87 L31,87 C28,87 25,85 24,82 Z" fill="#a34347" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+              <rect x="23" y="54" width="34" height="14" rx="3" fill="#111111"/>
+              <text x="40" y="64.5" text-anchor="middle" font-size="10" font-weight="900" fill="#ed1b76">籤</text>
+            </svg>`;
+            punishResultEl.style.color = '#ffffff';
+            punishResultEl.innerHTML = `<div class="lot-tube-wrap">${tubeSvg}<div style="font-size:0.95rem;margin-top:6px;">${isDrawing ? '搖籤抽出懲罰名單中…' : '等待主持人開始搖籤…'}</div></div>`;
+
+            if (isDrawing) {
+              setTimeout(() => {
+                punishResultEl.innerHTML = '';
+                const list = document.createElement('div');
+                list.className = 'player-list';
+                list.style.cssText = 'justify-content:center;margin-top:0;gap:8px;';
+                (activePunish.winners || []).forEach((w) => {
+                  const c = makePlayerChip(w);
+                  c.style.borderColor = '#ed1b76';
+                  c.style.background = '#fff5f8';
+                  list.appendChild(c);
+                });
+                punishResultEl.appendChild(list);
+                maybeShowFateChoice();
+              }, 1750);
             }
-          }, 95);
+          } else {
+            badgeEl.textContent = '🎲 懲罰抽籤';
+            poolEl.classList.add('hidden');
+            punishLoserEl.textContent = `對象：${activePunish.loserText}`;
+            const pool = ['喝一杯飲料', '原地深蹲 5 下', '學一種動物叫', '講一句土味情話', '用誇張語氣說新年快樂', '原地轉 3 圈', activePunish.punishment];
+            let tick = 0;
+            window.__punishAnimTimer = setInterval(() => {
+              tick++;
+              if (tick < 16) {
+                punishResultEl.style.color = '#ffffff';
+                punishResultEl.textContent = pool[tick % pool.length];
+              } else {
+                clearInterval(window.__punishAnimTimer);
+                punishResultEl.style.color = '#ed1b76';
+                punishResultEl.textContent = activePunish.punishment;
+                maybeShowFateChoice();
+              }
+            }, 95);
+          }
         }
       }
 
@@ -945,6 +1070,14 @@
           el.classList.add('hidden');
         }
       });
+
+      // 切換遊戲階段時自動關閉懲罰彈窗與停止動畫
+      if (window.__lastPhase && window.__lastPhase !== state.phase) {
+        const pm = document.getElementById('punish-modal');
+        if (pm) pm.classList.add('hidden');
+        if (window.__punishAnimTimer) clearInterval(window.__punishAnimTimer);
+      }
+      window.__lastPhase = state.phase;
 
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');

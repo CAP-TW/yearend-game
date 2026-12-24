@@ -1,4 +1,4 @@
-@font-face {
+﻿@font-face {
   font-family: "Open24DisplayNum";
   src: url("./fonts/Open24DisplaySt.ttf") format("truetype");
   unicode-range: U+0030-0039, U+003A, U+002E;
@@ -12,7 +12,7 @@
   --accent: #a34347;
   --accent-hover: #8a3438;
   --accent-soft: rgba(163, 67, 71, 0.1);
-  --pink: #F41B79;
+  --pink: #ed1b76;
   --danger: #ed1b23;
   --danger-soft: rgba(237, 27, 35, 0.1);
   --text: #1a1a1a;
@@ -125,7 +125,7 @@ body.phase-draw-bg #partyCanvas {
 }
 
 .fate-card-title span {
-  color: #F41B79;
+  color: #ed1b76;
 }
 
 .fate-card-back {
@@ -499,6 +499,9 @@ select option {
   font-family: "Open24DisplayNum", "Noto Sans TC", sans-serif;
   font-size: 1.45rem;
   letter-spacing: 0.18em;
+  line-height: 1;
+  transform: translateY(-0.5px);
+  display: inline-block;
 }
 
 .bingo-help-wrap {
@@ -733,14 +736,14 @@ select option {
 }
 
 .rank-num.top3 {
-  color: #F41B79;
+  color: #ed1b76;
 }
 
 .dept-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #F41B79;
+  background: #ed1b76;
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -1175,6 +1178,28 @@ select option {
 @keyframes dalgona-pop {
   0% { transform: scale(0.4); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
+}
+
+/* 抽籤筒搖晃動畫 */
+@keyframes tube-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-14deg); }
+  45% { transform: rotate(14deg); }
+  70% { transform: rotate(-10deg); }
+  88% { transform: rotate(8deg); }
+}
+
+.lot-tube-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.lot-tube-shaking {
+  animation: tube-shake 0.42s ease-in-out infinite;
+  transform-origin: bottom center;
 }
 
 .mine-stone-btn {

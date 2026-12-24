@@ -97,28 +97,38 @@
         <div id="punish-player-tug" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
       </div>
 
-      <!-- 階段：貪婪礦坑 -->
+      <!-- 階段：糖餅挑戰（原貪婪礦坑） -->
       <div id="phase-mine" class="card hidden">
-        <div class="center"><div class="badge">⛏️ 貪婪礦坑</div></div>
-        <h2 class="center" style="font-size: 1.2rem;">挑一顆石頭敲開，見好就收！</h2>
-        <p class="hint-text" style="font-size: 0.92rem;">每輪三顆石頭隨機藏有 +2、+5 或 💣 炸彈。敲到 2 次炸彈會直接歸零！</p>
+        <div class="center"><div class="badge">🍭 貪婪糖餅</div></div>
+        <h2 class="center" style="font-size: 1.2rem;">挑一塊糖餅剝離，見好就收！</h2>
+        <p class="hint-text center" style="font-size: 0.92rem;">每輪四塊糖餅藏有得分或裂開，裂開 2 次就歸零出局！</p>
 
         <div id="mine-play-area">
-          <div class="mine-stats">
-            <div>目前分數：<span id="mine-my-score" style="color: var(--accent);">0</span></div>
-            <div>已敲：<span id="mine-my-hits">0</span> 次</div>
-            <div>炸彈：<span id="mine-my-bombs">0</span> / 2</div>
+          <div style="display: flex; width: 100%; background: var(--accent-soft); border: 1px solid rgba(163, 67, 71, 0.2); border-radius: 12px; padding: 10px 0; margin-bottom: 16px;">
+            <div style="flex: 1 1 0; min-width: 0; text-align: center;">
+              <div style="font-size: 0.78rem; color: var(--muted);">目前分數</div>
+              <div id="mine-my-score" style="font-size: 1.25rem; font-weight: 700; color: var(--accent);">0</div>
+            </div>
+            <div style="flex: 1 1 0; min-width: 0; text-align: center; border-left: 1px solid rgba(163, 67, 71, 0.2); border-right: 1px solid rgba(163, 67, 71, 0.2);">
+              <div style="font-size: 0.78rem; color: var(--muted);">已挑戰</div>
+              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="mine-my-hits">0</span>次</div>
+            </div>
+            <div style="flex: 1 1 0; min-width: 0; text-align: center;">
+              <div style="font-size: 0.78rem; color: var(--muted);">裂開</div>
+              <div style="font-size: 1.25rem; font-weight: 700; color: var(--accent);"><span id="mine-my-bombs">0</span>/2</div>
+            </div>
           </div>
 
           <div class="mine-stones" id="mine-stones">
-            <button class="mine-stone-btn" data-idx="0"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
-            <button class="mine-stone-btn" data-idx="1"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
-            <button class="mine-stone-btn" data-idx="2"><span class="mine-stone-icon"></span><span class="mine-stone-label">敲這顆</span></button>
+            <button class="mine-stone-btn" data-idx="0"><span class="mine-stone-icon"></span><span class="mine-stone-label">挑這塊</span></button>
+            <button class="mine-stone-btn" data-idx="1"><span class="mine-stone-icon"></span><span class="mine-stone-label">挑這塊</span></button>
+            <button class="mine-stone-btn" data-idx="2"><span class="mine-stone-icon"></span><span class="mine-stone-label">挑這塊</span></button>
+            <button class="mine-stone-btn" data-idx="3"><span class="mine-stone-icon"></span><span class="mine-stone-label">挑這塊</span></button>
           </div>
 
           <div id="mine-feedback" class="mine-feedback"></div>
 
-          <button id="btn-mine-cashout" class="btn gold" style="width: 100%; font-size: 1.1rem;">💰 見好就收（鎖定目前分數）</button>
+          <button id="btn-mine-cashout" class="btn gold" style="width: 100%; font-size: 1.1rem; line-height: 1.35;">💰 見好就收<br /><span style="font-size: 0.85rem; font-weight: 500; opacity: 0.88;">鎖定目前分數</span></button>
         </div>
 
         <div id="mine-ended-box" class="answer-box hidden"></div>
@@ -128,6 +138,14 @@
           <div id="mine-player-ranking" class="ranking-list"></div>
         </div>
         <div id="punish-player-mine" class="card hidden" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3; color: #be123c; text-align: center;"></div>
+      </div>
+
+      <!-- 糖餅剝離結果中央動畫 -->
+      <div id="dalgona-overlay" class="dalgona-overlay hidden">
+        <div class="dalgona-pop-card">
+          <div id="dalgona-pop-img" style="width:150px;height:150px;margin:0 auto 10px;background-size:400% 100%;background-repeat:no-repeat;"></div>
+          <div id="dalgona-pop-text" class="dalgona-pop-text"></div>
+        </div>
       </div>
 
       <!-- 階段：破冰賓果 3x3 -->
@@ -205,6 +223,18 @@
 
     <div class="center" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
       <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">更換暱稱</button>
+    </div>
+  </div>
+
+  <!-- 抽懲罰中央彈窗（含抽籤滾動動畫） -->
+  <div id="punish-modal" class="bingo-modal hidden">
+    <div class="bingo-modal-card" style="border: 3px solid #F41B79; max-width: 380px;">
+      <div class="badge" style="background: rgba(244, 27, 121, 0.12); color: #F41B79; border-color: rgba(244, 27, 121, 0.35);">🎲 懲罰抽籤</div>
+      <div id="punish-modal-loser" style="font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 8px 0 12px;">對象：--</div>
+      <div id="punish-modal-result" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 22px 14px; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+        抽籤中…
+      </div>
+      <button type="button" id="btn-close-punish-modal" class="btn secondary" style="width: 100%;">關閉</button>
     </div>
   </div>
 
@@ -358,26 +388,18 @@
     let mineStatus = 'playing'; // 'playing' | 'cashed_out' | 'busted'
     let mineLocked = false;
 
-    const ROCK_SVG = `<svg class="mine-rock-svg" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="14,50 4,34 12,14 34,4 54,16 60,36 48,50" fill="#8d8a85" stroke="#5c5955" stroke-width="2.5" stroke-linejoin="round"/>
-      <polygon points="12,14 34,4 40,22 22,26" fill="#a8a49e"/>
-      <polygon points="40,22 54,16 60,36 44,34" fill="#73706b"/>
-      <path d="M22,26 L30,36 L44,34" fill="none" stroke="#5c5955" stroke-width="1.8" stroke-linecap="round"/>
-    </svg>`;
-    const ROCK_CRACKED_SVG = `<svg class="mine-rock-svg" viewBox="0 0 64 54" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="14,50 4,34 12,14 34,4 54,16 60,36 48,50" fill="#8d8a85" stroke="#5c5955" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M32,6 L27,20 L36,28 L29,48" fill="none" stroke="#242424" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M27,20 L16,25 M36,28 L49,24" fill="none" stroke="#242424" stroke-width="2.2" stroke-linecap="round"/>
-    </svg>`;
+    const dalgonaOverlay = document.getElementById('dalgona-overlay');
+    const dalgonaPopImg = document.getElementById('dalgona-pop-img');
+    const dalgonaPopText = document.getElementById('dalgona-pop-text');
 
     function setStoneIconsDefault() {
-      mineStoneBtns.forEach((btn) => {
+      const positions = ['0% 50%', '33.333% 50%', '66.666% 50%', '100% 50%'];
+      mineStoneBtns.forEach((btn, idx) => {
         btn.disabled = false;
         btn.classList.remove('cracking');
-        const oldFx = btn.querySelector('.mine-pickaxe-fx');
-        if (oldFx) oldFx.remove();
-        btn.querySelector('.mine-stone-icon').innerHTML = ROCK_SVG;
-        btn.querySelector('.mine-stone-label').textContent = '敲這顆';
+        const pos = positions[idx % 4];
+        btn.querySelector('.mine-stone-icon').innerHTML = `<div style="width:92px;height:92px;background-image:url('./dalgona-whole.svg');background-size:400% 100%;background-position:${pos};background-repeat:no-repeat;margin:0 auto;"></div>`;
+        btn.querySelector('.mine-stone-label').textContent = '挑這塊';
       });
     }
     setStoneIconsDefault();
@@ -414,7 +436,7 @@
     }
 
     function shuffleStones() {
-      const arr = ['+2', '+5', 'bomb'];
+      const arr = ['+2', '+3', '+5', 'bomb'];
       for (let i = arr.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -431,66 +453,58 @@
         const picked = outcomes[idx];
 
         mineHits += 1;
-        if (picked === '+2') {
-          mineScore += 2;
-          mineFeedback.textContent = '⛏️ 敲到小礦石！+2 分';
-          mineFeedback.style.color = 'var(--accent)';
-        } else if (picked === '+5') {
-          mineScore += 5;
-          mineFeedback.textContent = '💎 敲到大礦石！+5 分';
-          mineFeedback.style.color = 'var(--accent)';
+        let popImg = './dalgona-success.svg';
+        let popMsg = '';
+        let popColor = '#16a34a';
+
+        if (picked === '+2' || picked === '+3' || picked === '+5') {
+          const pts = Number(picked.slice(1));
+          mineScore += pts;
+          popMsg = `🎉 剝離成功！+${pts} 分`;
+          mineFeedback.textContent = popMsg;
+          mineFeedback.style.color = '#16a34a';
         } else {
           mineBombs += 1;
+          popImg = './dalgona-crack.svg';
+          popColor = '#ed1b23';
           if (mineBombs >= 2) {
             mineScore = 0;
             mineStatus = 'busted';
-            mineFeedback.textContent = '💥 第 2 次炸彈！爆掉歸零！';
+            popMsg = '💥 第 2 次裂開！歸零出局！';
+            mineFeedback.textContent = popMsg;
             mineFeedback.style.color = 'var(--danger)';
           } else {
-            mineFeedback.textContent = '💣 踩到 1 次炸彈！再一次就歸零！';
+            popMsg = '💔 裂開 1 次！再一次就歸零！';
+            mineFeedback.textContent = popMsg;
             mineFeedback.style.color = 'var(--danger)';
           }
         }
 
-        // 播放礦鎬揮擊 + 石頭震動裂開動畫
-        btn.classList.add('cracking');
-        btn.querySelector('.mine-stone-icon').innerHTML = ROCK_CRACKED_SVG;
-        const fx = document.createElement('span');
-        fx.className = 'mine-pickaxe-fx';
-        fx.textContent = '⛏️';
-        btn.appendChild(fx);
-
+        const positions = ['0% 50%', '33.333% 50%', '66.666% 50%', '100% 50%'];
         mineStoneBtns.forEach((b) => { b.disabled = true; });
+        dalgonaPopImg.style.backgroundImage = `url('${popImg}')`;
+        dalgonaPopImg.style.backgroundPosition = positions[idx % 4];
+        dalgonaPopText.textContent = popMsg;
+        dalgonaPopText.style.color = popColor;
+        dalgonaOverlay.classList.remove('hidden');
+
+        mineMyScoreEl.textContent = String(mineScore);
+        mineMyHitsEl.textContent = String(mineHits);
+        mineMyBombsEl.textContent = String(mineBombs);
+        syncMineState();
 
         setTimeout(() => {
-          // 動畫結束後揭曉 3 顆石頭內容
-          mineStoneBtns.forEach((b, i) => {
-            const oldFx = b.querySelector('.mine-pickaxe-fx');
-            if (oldFx) oldFx.remove();
-            b.classList.remove('cracking');
-            const val = outcomes[i];
-            b.querySelector('.mine-stone-icon').textContent = val === 'bomb' ? '💣' : val === '+5' ? '💎' : '✨';
-            b.querySelector('.mine-stone-label').textContent = val === 'bomb' ? '炸彈' : val;
-          });
-
-          mineMyScoreEl.textContent = String(mineScore);
-          mineMyHitsEl.textContent = String(mineHits);
-          mineMyBombsEl.textContent = String(mineBombs);
-          syncMineState();
-
+          dalgonaOverlay.classList.add('hidden');
           if (mineStatus === 'busted') {
             minePlayArea.classList.add('hidden');
-            mineEndedBox.textContent = `💥 你敲到 2 次炸彈爆掉了！最終 0 分（共敲了 ${mineHits} 次）`;
+            mineEndedBox.textContent = `💔 糖餅裂開 2 次出局了！最終 0 分（共挑戰 ${mineHits} 次）`;
             mineEndedBox.classList.remove('hidden');
             mineLiveBoard.classList.remove('hidden');
           } else {
-            setTimeout(() => {
-              if (mineStatus !== 'playing') return;
-              setStoneIconsDefault();
-              mineLocked = false;
-            }, 650);
+            setStoneIconsDefault();
+            mineLocked = false;
           }
-        }, 380);
+        }, 1050);
       });
     });
 
@@ -782,8 +796,40 @@
         else pFateCardEl.classList.toggle('flipped');
       };
 
-      // 同步顯示各遊戲的懲罰結果
+      // 同步顯示各遊戲的懲罰結果（中央彈窗 + 抽籤滾動動畫）
       const punishments = data.punishments || {};
+      const activePunish = punishments[state.phase];
+      const punishModal = document.getElementById('punish-modal');
+      const punishLoserEl = document.getElementById('punish-modal-loser');
+      const punishResultEl = document.getElementById('punish-modal-result');
+      const closePunishBtn = document.getElementById('btn-close-punish-modal');
+      if (closePunishBtn) {
+        closePunishBtn.onclick = () => punishModal.classList.add('hidden');
+      }
+      if (activePunish && activePunish.at && activePunish.punishment) {
+        const key = `${state.phase}_${activePunish.at}`;
+        const isFresh = (serverNow() - activePunish.at) < 8000;
+        if (window.__lastPunishKey !== key && isFresh) {
+          window.__lastPunishKey = key;
+          punishLoserEl.textContent = `對象：${activePunish.loserText}`;
+          punishModal.classList.remove('hidden');
+          const pool = ['喝一杯飲料', '原地深蹲 5 下', '學一種動物叫', '講一句土味情話', '用誇張語氣說新年快樂', '原地轉 3 圈', activePunish.punishment];
+          let tick = 0;
+          if (window.__punishAnimTimer) clearInterval(window.__punishAnimTimer);
+          window.__punishAnimTimer = setInterval(() => {
+            tick++;
+            if (tick < 16) {
+              punishResultEl.style.color = '#ffffff';
+              punishResultEl.textContent = pool[tick % pool.length];
+            } else {
+              clearInterval(window.__punishAnimTimer);
+              punishResultEl.style.color = '#F41B79';
+              punishResultEl.textContent = activePunish.punishment;
+            }
+          }, 95);
+        }
+      }
+
       ['blind10', 'tug', 'mine'].forEach((gKey) => {
         const el = document.getElementById(`punish-player-${gKey}`);
         if (!el) return;
@@ -1007,8 +1053,29 @@
       // 貪婪礦坑：偵測主持人重置 & 顯示即時戰況
       if (state.phase === 'mine') {
         const mineObj = data.mineResults || {};
-        if (!mineObj[playerId] && mineStatus !== 'playing') {
+        const myRec = mineObj[playerId];
+        if (!myRec && mineStatus !== 'playing') {
           resetMineLocal();
+        } else if (myRec && mineHits === 0 && (myRec.hits || 0) > 0) {
+          // 重整後從 Firebase 恢復原本的糖餅分數與進度
+          mineScore = myRec.score || 0;
+          mineHits = myRec.hits || 0;
+          mineBombs = myRec.bombs || 0;
+          mineStatus = myRec.status || 'playing';
+          mineMyScoreEl.textContent = String(mineScore);
+          mineMyHitsEl.textContent = String(mineHits);
+          mineMyBombsEl.textContent = String(mineBombs);
+          if (mineStatus === 'busted') {
+            minePlayArea.classList.add('hidden');
+            mineEndedBox.textContent = `💔 糖餅裂開 2 次出局了！最終 0 分（共挑戰 ${mineHits} 次）`;
+            mineEndedBox.classList.remove('hidden');
+            mineLiveBoard.classList.remove('hidden');
+          } else if (mineStatus === 'cashed_out') {
+            minePlayArea.classList.add('hidden');
+            mineEndedBox.textContent = `💰 見好就收！鎖定 ${mineScore} 分（共挑戰 ${mineHits} 次）`;
+            mineEndedBox.classList.remove('hidden');
+            mineLiveBoard.classList.remove('hidden');
+          }
         }
         const mineSorted = Object.values(mineObj).sort((a, b) => {
           if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
@@ -1040,8 +1107,10 @@
             }
             left.appendChild(tag);
 
-            const right = document.createElement('strong');
-            right.textContent = `${p.score || 0} 分（敲了 ${p.hits || 0} 次）`;
+            const right = document.createElement('div');
+            right.style.textAlign = 'right';
+            right.style.lineHeight = '1.25';
+            right.innerHTML = `<strong>${p.score || 0} 分</strong><br/><span style="font-size:0.78rem;color:var(--muted);font-weight:500;">挑戰 ${p.hits || 0} 次</span>`;
             row.appendChild(left);
             row.appendChild(right);
             mineRankEl.appendChild(row);

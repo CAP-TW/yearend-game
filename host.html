@@ -110,13 +110,13 @@
       </div>
     </div>
 
-    <!-- 貪婪礦坑面板 -->
+    <!-- 糖餅挑戰面板 -->
     <div class="card hidden" id="panel-mine">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">⛏️ 貪婪礦坑（<span id="mine-done-count">0</span> 人已結束）</h2>
+        <h2 style="margin-bottom: 0;">🍭 貪婪糖餅（<span id="mine-done-count">0</span> 人已結束）</h2>
         <div class="btn-row" style="margin-top: 0;">
           <button class="btn gold" id="btn-score-mine">結算組別加分</button>
-          <button class="btn secondary" id="btn-reset-mine">重置礦坑</button>
+          <button class="btn secondary" id="btn-reset-mine">重置糖餅</button>
         </div>
       </div>
       <div id="mine-team-awards" class="ranking-list"></div>
@@ -124,10 +124,10 @@
       <div id="mine-host-ranking" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">🎲 貪婪礦坑懲罰環節</strong>
+          <strong style="color:#be123c;">🎲 貪婪糖餅懲罰環節</strong>
           <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
         </div>
-        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出爆掉或最低分玩家</div>
+        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出裂開出局或最低分玩家</div>
       </div>
     </div>
 
@@ -240,7 +240,7 @@
       draw: '命運抽卡環節',
       blind10: '盲按 10 秒挑戰中',
       tug: '狂點螢幕拔河中',
-      mine: '貪婪礦坑進行中',
+      mine: '貪婪糖餅進行中',
       bingo: '破冰賓果進行中',
       ended: '活動結束',
     };
@@ -256,7 +256,7 @@
     const GAME_META = {
       blind10: '⏱️ 盲按 10 秒',
       tug: '💪 狂點拔河',
-      mine: '⛏️ 貪婪礦坑',
+      mine: '🍭 貪婪糖餅',
       bingo: '🎯 破冰賓果',
     };
     const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo'];
@@ -989,8 +989,10 @@
           }
           left.appendChild(tag);
 
-          const right = document.createElement('strong');
-          right.textContent = `${p.score || 0} 分（敲了 ${p.hits || 0} 次）`;
+          const right = document.createElement('div');
+          right.style.textAlign = 'right';
+          right.style.lineHeight = '1.25';
+          right.innerHTML = `<strong>${p.score || 0} 分</strong><br/><span style="font-size:0.78rem;color:var(--muted);font-weight:500;">挑戰 ${p.hits || 0} 次</span>`;
           row.appendChild(left);
           row.appendChild(right);
           mineRankEl.appendChild(row);

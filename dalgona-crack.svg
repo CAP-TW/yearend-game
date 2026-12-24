@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 256" width="1024" height="256">
+  <defs>
+    
+    <radialGradient id="candyBase" cx="46%" cy="44%" r="54%" fx="44%" fy="42%">
+      <stop offset="0%" stop-color="#f2ac61" />
+      <stop offset="55%" stop-color="#de8f43" />
+      <stop offset="85%" stop-color="#bc6a29" />
+      <stop offset="96%" stop-color="#6e3212" />
+      <stop offset="100%" stop-color="#301207" />
+    </radialGradient>
+
+    
+    <radialGradient id="rimHighlight" cx="50%" cy="50%" r="50%">
+      <stop offset="82%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="94%" stop-color="#ffd59e" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.45" />
+    </radialGradient>
+
+    
+    <filter id="deboss" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1" flood-color="#ffdda8" flood-opacity="0.45" />
+    </filter>
+
+    
+    <filter id="sugarGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45
+                0 0 0 0 0.20
+                0 0 0 0 0.06
+                0 0 0 0.14 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+    </filter>
+
+    
+    <clipPath id="cookieClip">
+      <circle cx="128" cy="128" r="108" />
+    </clipPath>
+
+    
+    <g id="cookieBase">
+      <g clip-path="url(#cookieClip)">
+        <circle cx="128" cy="128" r="108" fill="url(#candyBase)" filter="url(#sugarGrain)" />
+        <circle cx="128" cy="128" r="108" fill="url(#rimHighlight)" />
+        <g fill="#8c4418" opacity="0.38">
+          <circle cx="62" cy="96" r="1.8" />
+          <circle cx="71" cy="112" r="1.1" />
+          <circle cx="58" cy="138" r="1.4" />
+          <circle cx="78" cy="154" r="1.2" />
+          <circle cx="184" cy="92" r="1.5" />
+          <circle cx="195" cy="124" r="1.2" />
+          <circle cx="176" cy="168" r="1.7" />
+          <circle cx="96" cy="188" r="1.3" />
+          <circle cx="152" cy="192" r="1.1" />
+          <circle cx="118" cy="52" r="1.4" />
+          <circle cx="158" cy="64" r="1.2" />
+          <circle cx="48" cy="122" r="1.0" />
+          <circle cx="202" cy="148" r="1.4" />
+        </g>
+        <g fill="#ffd093" opacity="0.28">
+          <circle cx="88" cy="84" r="1.5" />
+          <circle cx="164" cy="82" r="1.3" />
+          <circle cx="102" cy="164" r="1.4" />
+          <circle cx="168" cy="156" r="1.2" />
+          <circle cx="136" cy="118" r="1.6" />
+          <circle cx="112" cy="108" r="1.1" />
+        </g>
+      </g>
+    </g>
+
+    
+    <g id="full-circle">
+      <use href="#cookieBase" />
+      <g filter="url(#deboss)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="128" cy="128" r="56" stroke="#6c3111" stroke-width="11" transform="translate(0, -1.2)" />
+        <circle cx="128" cy="128" r="56" stroke="#8c4418" stroke-width="9.5" />
+      </g>
+    </g>
+
+    <g id="full-square">
+      <use href="#cookieBase" />
+      <g filter="url(#deboss)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="76" y="76" width="104" height="104" rx="2" stroke="#6c3111" stroke-width="11" transform="translate(0, -1.2)" />
+        <rect x="76" y="76" width="104" height="104" rx="2" stroke="#8c4418" stroke-width="9.5" />
+      </g>
+    </g>
+
+    <g id="full-triangle">
+      <use href="#cookieBase" />
+      <g filter="url(#deboss)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="128,70 184,168 72,168" stroke="#6c3111" stroke-width="11" transform="translate(0, -1.2)" />
+        <polygon points="128,70 184,168 72,168" stroke="#8c4418" stroke-width="9.5" />
+      </g>
+    </g>
+
+    <g id="full-umbrella">
+      <use href="#cookieBase" />
+      <g filter="url(#deboss)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#6c3111" stroke-width="11" transform="translate(0, -1.2)">
+          <path d="M 128 63 L 128 73" />
+          <path d="M 60 132 A 68 58 0 0 1 196 132 Q 178 121 162 132 Q 145 121 128 132 Q 111 121 94 132 Q 78 121 60 132 Z" />
+          <path d="M 128 132 L 128 179 C 128 197 104 197 104 179" />
+        </g>
+        <g stroke="#8c4418" stroke-width="9.5">
+          <path d="M 128 63 L 128 73" />
+          <path d="M 60 132 A 68 58 0 0 1 196 132 Q 178 121 162 132 Q 145 121 128 132 Q 111 121 94 132 Q 78 121 60 132 Z" />
+          <path d="M 128 132 L 128 179 C 128 197 104 197 104 179" />
+        </g>
+      </g>
+    </g>
+
+    
+    <clipPath id="crack-circle-L">
+      <polygon points="0,0 132,0 120,56 134,88 116,126 132,162 119,198 127,256 0,256" />
+    </clipPath>
+    <clipPath id="crack-circle-R">
+      <polygon points="256,0 132,0 120,56 134,88 116,126 132,162 119,198 127,256 256,256" />
+    </clipPath>
+
+    
+    <clipPath id="crack-square-L">
+      <polygon points="0,0 156,0 144,54 132,84 140,122 116,158 122,194 98,256 0,256" />
+    </clipPath>
+    <clipPath id="crack-square-R">
+      <polygon points="256,0 156,0 144,54 132,84 140,122 116,158 122,194 98,256 256,256" />
+    </clipPath>
+
+    
+    <clipPath id="crack-tri-L">
+      <polygon points="0,0 112,0 124,62 110,96 130,134 114,172 136,204 142,256 0,256" />
+    </clipPath>
+    <clipPath id="crack-tri-R">
+      <polygon points="256,0 112,0 124,62 110,96 130,134 114,172 136,204 142,256 256,256" />
+    </clipPath>
+
+    
+    <clipPath id="crack-umb-T">
+      <polygon points="0,0 256,0 256,116 196,128 162,110 128,126 94,108 62,124 0,112" />
+    </clipPath>
+    <clipPath id="crack-umb-B">
+      <polygon points="0,256 256,256 256,116 196,128 162,110 128,126 94,108 62,124 0,112" />
+    </clipPath>
+  </defs>
+
+  
+  <g id="dalgona-circle-broken" transform="translate(0, 0)">
+    <g transform="translate(-8, 1) rotate(-3 128 128)">
+      <g clip-path="url(#crack-circle-L)">
+        <use href="#full-circle" />
+        <polyline points="132,0 120,56 134,88 116,126 132,162 119,198 127,256" fill="none" stroke="#5a260c" stroke-width="3" />
+      </g>
+    </g>
+    <g transform="translate(8, -1) rotate(3.5 128 128)">
+      <g clip-path="url(#crack-circle-R)">
+        <use href="#full-circle" />
+        <polyline points="132,0 120,56 134,88 116,126 132,162 119,198 127,256" fill="none" stroke="#ffd8a6" stroke-width="2" opacity="0.7" />
+      </g>
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="124,78 130,76 128,83" />
+      <polygon points="126,144 131,148 124,150" />
+      <circle cx="129" cy="186" r="2.2" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-square-broken" transform="translate(256, 0)">
+    <g transform="translate(-8, -2) rotate(-4 128 128)">
+      <g clip-path="url(#crack-square-L)">
+        <use href="#full-square" />
+        <polyline points="156,0 144,54 132,84 140,122 116,158 122,194 98,256" fill="none" stroke="#5a260c" stroke-width="3" />
+      </g>
+    </g>
+    <g transform="translate(8, 2) rotate(3.5 128 128)">
+      <g clip-path="url(#crack-square-R)">
+        <use href="#full-square" />
+        <polyline points="156,0 144,54 132,84 140,122 116,158 122,194 98,256" fill="none" stroke="#ffd8a6" stroke-width="2" opacity="0.7" />
+      </g>
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="136,68 141,72 135,75" />
+      <polygon points="124,136 130,134 127,142" />
+      <circle cx="114" cy="188" r="2" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-triangle-broken" transform="translate(512, 0)">
+    <g transform="translate(-9, 2) rotate(-4 128 128)">
+      <g clip-path="url(#crack-tri-L)">
+        <use href="#full-triangle" />
+        <polyline points="112,0 124,62 110,96 130,134 114,172 136,204 142,256" fill="none" stroke="#5a260c" stroke-width="3" />
+      </g>
+    </g>
+    <g transform="translate(9, -1) rotate(3.5 128 128)">
+      <g clip-path="url(#crack-tri-R)">
+        <use href="#full-triangle" />
+        <polyline points="112,0 124,62 110,96 130,134 114,172 136,204 142,256" fill="none" stroke="#ffd8a6" stroke-width="2" opacity="0.7" />
+      </g>
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="118,86 124,84 122,90" />
+      <polygon points="122,158 128,162 120,164" />
+      <circle cx="136" cy="212" r="2.1" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-umbrella-broken" transform="translate(768, 0)">
+    <g transform="translate(-2, -9) rotate(-3.5 128 128)">
+      <g clip-path="url(#crack-umb-T)">
+        <use href="#full-umbrella" />
+        <polyline points="0,112 62,124 94,108 128,126 162,110 196,128 256,116" fill="none" stroke="#5a260c" stroke-width="3" />
+      </g>
+    </g>
+    <g transform="translate(2, 9) rotate(3 128 128)">
+      <g clip-path="url(#crack-umb-B)">
+        <use href="#full-umbrella" />
+        <polyline points="0,112 62,124 94,108 128,126 162,110 196,128 256,116" fill="none" stroke="#ffd8a6" stroke-width="2" opacity="0.7" />
+      </g>
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="78,116 84,114 82,120" />
+      <polygon points="148,118 154,116 151,123" />
+      <circle cx="182" cy="126" r="2.2" fill="#b46022" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 256" width="1024" height="256">
+  <defs>
+    
+    <radialGradient id="candyBase" cx="46%" cy="44%" r="54%" fx="44%" fy="42%">
+      <stop offset="0%" stop-color="#f2ac61" />
+      <stop offset="55%" stop-color="#de8f43" />
+      <stop offset="85%" stop-color="#bc6a29" />
+      <stop offset="96%" stop-color="#6e3212" />
+      <stop offset="100%" stop-color="#301207" />
+    </radialGradient>
+
+    
+    <radialGradient id="innerCandy" cx="44%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#f8be76" />
+      <stop offset="65%" stop-color="#e39547" />
+      <stop offset="100%" stop-color="#ba6928" />
+    </radialGradient>
+
+    
+    <radialGradient id="rimHighlight" cx="50%" cy="50%" r="50%">
+      <stop offset="82%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="94%" stop-color="#ffd59e" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.45" />
+    </radialGradient>
+
+    
+    <filter id="popShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#2a1004" flood-opacity="0.55" />
+    </filter>
+
+    
+    <filter id="sugarGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45
+                0 0 0 0 0.20
+                0 0 0 0 0.06
+                0 0 0 0.14 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+    </filter>
+
+    
+    <clipPath id="cookieClip">
+      <circle cx="128" cy="128" r="90" />
+    </clipPath>
+
+    <g id="cookieBase">
+      <g clip-path="url(#cookieClip)">
+        <circle cx="128" cy="128" r="90" fill="url(#candyBase)" filter="url(#sugarGrain)" />
+        <circle cx="128" cy="128" r="90" fill="url(#rimHighlight)" />
+        <g fill="#8c4418" opacity="0.38">
+          <circle cx="68" cy="96" r="1.6" />
+          <circle cx="77" cy="112" r="1.1" />
+          <circle cx="64" cy="138" r="1.3" />
+          <circle cx="82" cy="154" r="1.2" />
+          <circle cx="176" cy="94" r="1.5" />
+          <circle cx="186" cy="124" r="1.2" />
+          <circle cx="170" cy="162" r="1.6" />
+          <circle cx="102" cy="182" r="1.3" />
+          <circle cx="148" cy="186" r="1.1" />
+          <circle cx="120" cy="60" r="1.4" />
+          <circle cx="154" cy="68" r="1.2" />
+        </g>
+        <g fill="#ffd093" opacity="0.28">
+          <circle cx="92" cy="88" r="1.4" />
+          <circle cx="160" cy="84" r="1.3" />
+          <circle cx="104" cy="160" r="1.3" />
+          <circle cx="162" cy="152" r="1.2" />
+          <circle cx="134" cy="118" r="1.5" />
+        </g>
+      </g>
+    </g>
+
+    
+    <circle id="shape-circle" cx="128" cy="128" r="46" />
+    <rect id="shape-square" x="85" y="85" width="86" height="86" rx="2" />
+    <polygon id="shape-triangle" points="128,76 176,160 80,160" />
+    <path id="shape-umbrella" d="M 128 74 L 128 84 M 72 132 A 56 48 0 0 1 184 132 Q 169 123 156 132 Q 142 123 128 132 Q 114 123 100 132 Q 87 123 72 132 Z M 128 132 L 128 172 C 128 186 108 186 108 172" />
+
+    
+    <mask id="mask-circle">
+      <rect width="256" height="256" fill="#fff" />
+      <use href="#shape-circle" fill="#000" stroke="#000" stroke-width="6" />
+    </mask>
+    <mask id="mask-square">
+      <rect width="256" height="256" fill="#fff" />
+      <use href="#shape-square" fill="#000" stroke="#000" stroke-width="6" />
+    </mask>
+    <mask id="mask-triangle">
+      <rect width="256" height="256" fill="#fff" />
+      <use href="#shape-triangle" fill="#000" stroke="#000" stroke-width="6" stroke-linejoin="round" />
+    </mask>
+    <mask id="mask-umbrella">
+      <rect width="256" height="256" fill="#fff" />
+      <path d="M 72 132 A 56 48 0 0 1 184 132 Q 169 123 156 132 Q 142 123 128 132 Q 114 123 100 132 Q 87 123 72 132 Z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round" />
+      <path d="M 128 74 L 128 84 M 128 132 L 128 172 C 128 186 108 186 108 172" fill="none" stroke="#000" stroke-width="14" stroke-linecap="round" />
+    </mask>
+
+    
+    <clipPath id="shell-left">
+      <polygon points="0,0 132,0 120,62 134,128 118,194 126,256 0,256" />
+    </clipPath>
+    <clipPath id="shell-right">
+      <polygon points="256,0 132,0 120,62 134,128 118,194 126,256 256,256" />
+    </clipPath>
+    <clipPath id="shell-top">
+      <polygon points="0,0 256,0 256,120 192,130 128,116 64,132 0,118" />
+    </clipPath>
+    <clipPath id="shell-bottom">
+      <polygon points="0,256 256,256 256,120 192,130 128,116 64,132 0,118" />
+    </clipPath>
+  </defs>
+
+  
+  <g id="dalgona-circle-success" transform="translate(0, 0)">
+    
+    <g transform="translate(-20, -6) rotate(-7 128 128)" clip-path="url(#shell-left)">
+      <use href="#cookieBase" mask="url(#mask-circle)" />
+    </g>
+    <g transform="translate(20, 6) rotate(7 128 128)" clip-path="url(#shell-right)">
+      <use href="#cookieBase" mask="url(#mask-circle)" />
+    </g>
+    
+    <g filter="url(#popShadow)">
+      <use href="#shape-circle" fill="url(#innerCandy)" stroke="#7c3a14" stroke-width="4" />
+      <circle cx="128" cy="128" r="41.5" fill="none" stroke="#ffdfa9" stroke-width="1.5" opacity="0.55" />
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="108,34 114,32 112,38" />
+      <polygon points="148,220 153,216 154,223" />
+      <circle cx="212" cy="84" r="2" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-square-success" transform="translate(256, 0)">
+    
+    <g transform="translate(-20, 5) rotate(-6 128 128)" clip-path="url(#shell-left)">
+      <use href="#cookieBase" mask="url(#mask-square)" />
+    </g>
+    <g transform="translate(20, -5) rotate(6 128 128)" clip-path="url(#shell-right)">
+      <use href="#cookieBase" mask="url(#mask-square)" />
+    </g>
+    
+    <g filter="url(#popShadow)">
+      <use href="#shape-square" fill="url(#innerCandy)" stroke="#7c3a14" stroke-width="4" />
+      <rect x="89" y="89" width="78" height="78" rx="1" fill="none" stroke="#ffdfa9" stroke-width="1.5" opacity="0.55" />
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="122,30 128,34 121,37" />
+      <polygon points="134,222 140,219 138,226" />
+      <circle cx="48" cy="186" r="2" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-triangle-success" transform="translate(512, 0)">
+    
+    <g transform="translate(-19, -4) rotate(-6 128 128)" clip-path="url(#shell-left)">
+      <use href="#cookieBase" mask="url(#mask-triangle)" />
+    </g>
+    <g transform="translate(19, 6) rotate(7 128 128)" clip-path="url(#shell-right)">
+      <use href="#cookieBase" mask="url(#mask-triangle)" />
+    </g>
+    
+    <g filter="url(#popShadow)">
+      <use href="#shape-triangle" fill="url(#innerCandy)" stroke="#7c3a14" stroke-width="4" stroke-linejoin="round" />
+      <polygon points="128,83 170,156 86,156" fill="none" stroke="#ffdfa9" stroke-width="1.5" opacity="0.55" />
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="118,32 124,30 122,36" />
+      <polygon points="140,218 146,222 138,224" />
+      <circle cx="206" cy="74" r="2.2" fill="#b46022" />
+    </g>
+  </g>
+
+  
+  <g id="dalgona-umbrella-success" transform="translate(768, 0)">
+    
+    <g transform="translate(-4, -18) rotate(-5 128 128)" clip-path="url(#shell-top)">
+      <use href="#cookieBase" mask="url(#mask-umbrella)" />
+    </g>
+    <g transform="translate(6, 18) rotate(5 128 128)" clip-path="url(#shell-bottom)">
+      <use href="#cookieBase" mask="url(#mask-umbrella)" />
+    </g>
+    
+    <g filter="url(#popShadow)">
+      
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M 128 74 L 128 84 M 128 132 L 128 172 C 128 186 108 186 108 172" stroke="#7c3a14" stroke-width="12" />
+        <path d="M 128 74 L 128 84 M 128 132 L 128 172 C 128 186 108 186 108 172" stroke="url(#innerCandy)" stroke-width="7.5" />
+      </g>
+      
+      <path d="M 72 132 A 56 48 0 0 1 184 132 Q 169 123 156 132 Q 142 123 128 132 Q 114 123 100 132 Q 87 123 72 132 Z" fill="url(#innerCandy)" stroke="#7c3a14" stroke-width="4" stroke-linejoin="round" />
+      <path d="M 80 127 A 48 40 0 0 1 176 127" fill="none" stroke="#ffdfa9" stroke-width="1.5" opacity="0.55" />
+    </g>
+    
+    <g fill="#d9873b">
+      <polygon points="36,120 42,118 40,125" />
+      <polygon points="214,132 220,128 218,136" />
+      <circle cx="192" cy="198" r="2" fill="#b46022" />
+    </g>
+  </g>
+</svg>

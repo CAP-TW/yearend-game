@@ -81,10 +81,10 @@
       <div id="b10-ranking" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">🎲 盲按 10 秒懲罰環節</strong>
-          <button type="button" class="btn danger" id="btn-punish-blind10" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+          <strong style="color:#be123c;">⚡ Overdrive 挑戰（最後兩名）</strong>
+          <button type="button" class="btn danger" id="btn-punish-blind10" style="padding:6px 12px;font-size:0.88rem;">公布最後兩名</button>
         </div>
-        <div id="punish-info-blind10" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">完成後自動標出最後一名</div>
+        <div id="punish-info-blind10" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">完成後自動標出誤差最大的最後兩名，點擊公布至前台</div>
       </div>
     </div>
 
@@ -418,6 +418,7 @@
     document.getElementById('btn-reset-draw').addEventListener('click', () => {
       if (!confirm('確定要清空所有人的命運交換卡並重新抽嗎？')) return;
       roomRef.child('fateCards').remove();
+      roomRef.child('fateDeck').remove();
     });
     document.getElementById('btn-phase-ended').addEventListener('click', () => {
       showPanel('ended');
@@ -609,6 +610,7 @@
         'state/blind10Scored': false,
         blind10Results: null,
         blind10TeamAwards: null,
+        'punishments/blind10': null,
       });
     });
     function scoreBlind10Teams() {
@@ -1186,6 +1188,36 @@
     };
 
     // 貪婪糖餅 Step 2：從裂開 2 次（busted）的抽池裡隨機抽出最多 3 人接受「額頭吃餅乾懲罰」
+    document.getElementById('btn-punish-blind10').onclick = () => {
+      const results = Object.entries(currentData.blind10Results || {}).map(([id, r]) => ({ id, ...r }));
+      if (results.length < 1) {
+        alert('目前尚未有玩家完成盲按 10 秒！');
+        return;
+      }
+      // 依誤差由大到小排序，取最後兩名
+      const sortedWorst = results.sort((a, b) => (b.diff || 0) - (a.diff || 0)).slice(0, 2);
+      const playersMap = currentData.players || {};
+      const winners = sortedWorst.map((r) => {
+        const p = playersMap[r.id] || {};
+        return {
+          id: r.id,
+          nickname: r.nickname || p.nickname || '???',
+          dept: p.dept || r.dept || '',
+          teamId: p.teamId || r.teamId || '',
+          teamName: p.teamName || r.teamName || '',
+          diff: typeof r.diff === 'number' ? r.diff : null,
+        };
+      });
+      const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');
+      roomRef.child('punishments/blind10').set({
+        type: 'blind10_overdrive',
+        loserText,
+        winners,
+        punishment: 'Overdrive 挑戰',
+        at: serverNow(),
+      });
+    };
+
     document.getElementById('btn-punish-mine').onclick = () => {
       const results = Object.values(currentData.mineResults || {});
       const busted = results.filter((r) => r.status === 'busted');

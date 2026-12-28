@@ -1018,8 +1018,9 @@
           ? '<span class="fate-status-row"><span class="fate-status-dot used"></span>已使用</span>'
           : '<span class="fate-status-row"><span class="fate-status-dot active"></span>保留中</span>';
         if (!pFateCardEl.classList.contains('flipped')) {
-          pFateCardEl.dataset.angle = pFateCardEl.dataset.angle || '180';
-          pFateCardEl.style.transform = `rotateY(${pFateCardEl.dataset.angle}deg)`;
+          const ang = Number(pFateCardEl.dataset.angle) || 180;
+          pFateCardEl.dataset.angle = String(ang);
+          pFateCardEl.style.transform = `rotateY(${ang}deg)`;
           pFateCardEl.classList.add('flipped');
         }
         btnPDraw.textContent = '已抽取命運交換卡';
@@ -1031,18 +1032,52 @@
         btnPDraw.textContent = '抽取命運交換卡';
         btnPDraw.disabled = false;
       }
+      const buildDerangement = (list) => {
+        if (list.length < 2) return null;
+        // 隨機洗牌後做循環位移（Sattolo / single-cycle derangement）：保證每人只被抽一次且不抽到自己
+        const shuffled = [...list];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const deck = {};
+        for (let i = 0; i < shuffled.length; i++) {
+          const owner = shuffled[i];
+          const target = shuffled[(i + 1) % shuffled.length];
+          deck[owner.id] = {
+            targetId: target.id,
+            dept: target.dept || '',
+            nickname: target.nickname,
+          };
+        }
+        return deck;
+      };
       const doPlayerDraw = () => {
         if (window.myFateCard || !myInfo) return;
-        const pool = players.filter((p) => p.id !== playerId);
-        const picked = pool.length
-          ? pool[Math.floor(Math.random() * pool.length)]
-          : { id: 'demo', dept: '設計', nickname: '神秘同事' };
-        roomRef.child(`fateCards/${playerId}`).set({
-          targetId: picked.id,
-          dept: picked.dept || '',
-          nickname: picked.nickname,
-          used: false,
-          drawnAt: Date.now(),
+        const deckRef = roomRef.child('fateDeck');
+        deckRef.transaction((current) => {
+          if (current && current[playerId]) return current;
+          const deck = buildDerangement(players);
+          if (deck && deck[playerId]) return deck;
+          return current;
+        }, (err, committed, snap) => {
+          if (err) return;
+          const deck = snap ? snap.val() : null;
+          let picked = deck && deck[playerId] ? deck[playerId] : null;
+          if (!picked) {
+            const pool = players.filter((p) => p.id !== playerId);
+            const fallback = pool.length
+              ? pool[Math.floor(Math.random() * pool.length)]
+              : { id: 'demo', dept: '設計', nickname: '神秘同事' };
+            picked = { targetId: fallback.id, dept: fallback.dept || '', nickname: fallback.nickname };
+          }
+          roomRef.child(`fateCards/${playerId}`).set({
+            targetId: picked.targetId,
+            dept: picked.dept || '',
+            nickname: picked.nickname,
+            used: false,
+            drawnAt: Date.now(),
+          });
         });
       };
       window.doPlayerDraw = doPlayerDraw;
@@ -1100,7 +1135,7 @@
 
           const maybeShowFateChoice = () => {
             if (!fateChoiceEl || !myInfo || !window.myFateCard || window.myFateCard.used) return;
-            const amDrawn = activePunish.type === 'mine_lottery'
+            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive'
               ? (activePunish.winners || []).some((w) => (w.id && w.id === playerId) || w.nickname === myInfo.nickname)
               : (activePunish.loserText || '').includes(myInfo.nickname);
             if (!amDrawn) return;
@@ -1126,7 +1161,40 @@
             };
           };
 
-          if (activePunish.type === 'fate_swap') {
+          if (activePunish.type === 'blind10_overdrive') {
+            badgeEl.textContent = '⚡ Overdrive 挑戰';
+            const challengers = activePunish.winners || [];
+            if (poolEl) {
+              poolEl.innerHTML = '';
+              poolEl.classList.add('hidden');
+            }
+            const chipsHtml = challengers.map((p) => {
+              const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+              const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+              const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+              const diffHtml = typeof p.diff === 'number'
+                ? `<span style="font-size:0.75rem;color:#ed1b76;font-weight:700;margin-left:4px;">誤差 ${(p.diff / 1000).toFixed(2)}s</span>`
+                : '';
+              return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span>${diffHtml}</span>`;
+            }).join('');
+            punishLoserEl.textContent = '盲按 10 秒最後兩名對決！';
+            punishResultEl.innerHTML = `
+              <div style="text-align:center;line-height:1.5;padding:6px 4px;">
+                <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">⚡ Overdrive 示範畫面</div>
+                <div style="width:100%;max-width:220px;height:260px;margin:0 auto 10px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,0.28);background:#000;">
+                  <video id="overdrive-demo-video" src="./overdrive-demo.mp4" autoplay loop muted playsinline style="width:200%;height:100%;max-width:none;object-fit:cover;object-position:left center;display:block;transform:translateX(0);"></video>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;">${chipsHtml}</div>
+                <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者上台進行 Overdrive 挑戰！</div>
+              </div>`;
+            const odVid = document.getElementById('overdrive-demo-video');
+            if (odVid) {
+              odVid.addEventListener('timeupdate', () => {
+                if (odVid.currentTime >= 6.5) odVid.currentTime = 0;
+              });
+            }
+            maybeShowFateChoice();
+          } else if (activePunish.type === 'fate_swap') {
             badgeEl.textContent = '🃏 命運交換！';
             poolEl.classList.add('hidden');
             punishLoserEl.textContent = `對象：${activePunish.loserText}`;

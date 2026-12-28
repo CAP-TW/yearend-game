@@ -130,7 +130,7 @@
           <strong style="color:#be123c;">🍪 額頭吃餅乾懲罰（從裂開 2 次的人抽 3 位）</strong>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn secondary" id="btn-show-mine-pool" style="padding:6px 12px;font-size:0.88rem;">展示抽池名單</button>
-            <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">開始抽 3 位！</button>
+            <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">開始抽 2 位！</button>
           </div>
         </div>
         <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動將裂開 2 次的玩家丟入抽池</div>
@@ -1175,7 +1175,7 @@
         el.textContent = '目前沒有裂開 2 次的玩家，無人進入抽池！';
         return;
       }
-      el.textContent = `已將 ${poolObjs.length} 位玩家展示到前台抽池，請按「開始抽 3 位！」`;
+      el.textContent = `已將 ${poolObjs.length} 位玩家展示到前台抽池，請按「開始抽 2 位！」`;
       roomRef.child('punishments/mine').set({
         type: 'mine_lottery_preview',
         title: '額頭吃餅乾懲罰',
@@ -1267,25 +1267,42 @@
     document.getElementById('btn-punish-mine').onclick = () => {
       const results = Object.values(currentData.mineResults || {});
       const busted = results.filter((r) => r.status === 'busted');
-      const poolObjs = busted.map((p) => ({
-        id: p.id,
-        teamId: p.teamId || '',
-        teamName: p.teamName || '',
-        dept: p.dept || '',
-        nickname: p.nickname || '',
-      }));
+      const playersMap = currentData.players || {};
+      const toObj = (p) => {
+        const pl = playersMap[p.id] || {};
+        return {
+          id: p.id,
+          teamId: p.teamId || pl.teamId || '',
+          teamName: p.teamName || pl.teamName || '',
+          dept: p.dept || pl.dept || '',
+          nickname: p.nickname || pl.nickname || '',
+        };
+      };
+      const poolObjs = busted.map(toObj);
       const poolNames = poolObjs.map((p) => [p.teamName, p.dept, p.nickname].filter(Boolean).join(' '));
       const el = document.getElementById('punish-info-mine');
-      if (!poolObjs.length) {
-        el.textContent = '目前沒有裂開 2 次的玩家，無人進入抽池！';
-        return;
-      }
       const shuffled = [...poolObjs];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
       }
-      const winnerObjs = shuffled.slice(0, Math.min(3, shuffled.length));
+      const winnerObjs = shuffled.slice(0, Math.min(2, shuffled.length));
+      // 不足 2 人時，依分數最低（同分則次數多者優先）由未爆掉的玩家替補
+      if (winnerObjs.length < 2) {
+        const usedIds = new Set(winnerObjs.map((w) => w.id));
+        const backups = results
+          .filter((r) => r.status !== 'busted' && !usedIds.has(r.id))
+          .sort((a, b) => ((a.score || 0) - (b.score || 0)) || ((b.hits || 0) - (a.hits || 0)))
+          .map(toObj);
+        for (const bk of backups) {
+          if (winnerObjs.length >= 2) break;
+          winnerObjs.push(bk);
+        }
+      }
+      if (!winnerObjs.length) {
+        el.textContent = '目前尚無玩家資料可抽出！';
+        return;
+      }
       const winnerNames = winnerObjs.map((p) => [p.teamName, p.dept, p.nickname].filter(Boolean).join(' '));
       el.innerHTML = '';
       const strong = document.createElement('strong');

@@ -81,10 +81,10 @@
       <div id="b10-ranking" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">⚡ Overdrive 挑戰（最後兩名）</strong>
+          <strong style="color:#be123c;">⚡ Overdrive 挑戰</strong>
           <button type="button" class="btn danger" id="btn-punish-blind10" style="padding:6px 12px;font-size:0.88rem;">公布最後兩名</button>
         </div>
-        <div id="punish-info-blind10" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">完成後自動標出誤差最大的最後兩名，點擊公布至前台</div>
+        <div id="punish-info-blind10" class="hint-text hidden" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;"></div>
       </div>
     </div>
 
@@ -106,10 +106,10 @@
       <div id="tug-host-ranking" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">🎲 狂點拔河懲罰環節</strong>
-          <button type="button" class="btn danger" id="btn-punish-tug" style="padding:6px 12px;font-size:0.88rem;">抽懲罰</button>
+          <strong style="color:#be123c;">🦶 步步驚心</strong>
+          <button type="button" class="btn danger" id="btn-punish-tug" style="padding:6px 12px;font-size:0.88rem;">抽出 2 位成員</button>
         </div>
-        <div id="punish-info-tug" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動標出最後一名組別</div>
+        <div id="punish-info-tug" class="hint-text hidden" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;"></div>
       </div>
     </div>
 
@@ -710,7 +710,8 @@
         }
 
         const right = document.createElement('div');
-        right.textContent = `${(item.elapsedMs / 1000).toFixed(2)} 秒（誤差 ${(item.diffMs / 1000).toFixed(2)} 秒）`;
+        right.style.cssText = 'text-align:right;line-height:1.25;';
+        right.innerHTML = `${(item.elapsedMs / 1000).toFixed(2)} 秒<span style="display:block;font-size:0.75rem;opacity:0.78;font-weight:500;">誤差 ${(item.diffMs / 1000).toFixed(2)} 秒</span>`;
         row.appendChild(left);
         row.appendChild(right);
         containerEl.appendChild(row);
@@ -838,29 +839,26 @@
       const hostBarsEl = document.getElementById('tug-host-bars');
       hostBarsEl.innerHTML = '';
 
-      // 上方圖例：各組顏色與點擊數
-      const legend = document.createElement('div');
-      legend.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-weight:700;font-size:0.95rem;';
+      // 四條平行賽跑條（組別膠囊 + 點擊數融合設計）
+      const maxCount = Math.max(0, ...teamStats.map((s) => s.count));
+      const listWrap = document.createElement('div');
+      listWrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:100%;font-variant-numeric:tabular-nums;';
       teamStats.forEach((s) => {
-        const item = document.createElement('span');
-        item.style.color = s.color;
-        item.textContent = `● ${s.name}：${s.count} 下`;
-        legend.appendChild(item);
+        const isLead = maxCount > 0 && s.count === maxCount;
+        const pct = maxCount > 0 ? Math.max(3, (s.count / maxCount) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'tug-multi-row';
+        row.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+            <span class="team-pill" style="background:${s.color};color:#fff;font-size:0.84rem;height:24px;padding:0 10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;">${s.name}</span>
+            <span style="color:${s.color};font-weight:800;font-size:1.02rem;line-height:1;white-space:nowrap;">${isLead ? '👑 ' : ''}${s.count} 下</span>
+          </div>
+          <div class="tug-multi-track" style="height:22px;background:rgba(0,0,0,0.06);">
+            <div class="tug-multi-fill" style="width:${pct}%;background:${s.color};"></div>
+          </div>`;
+        listWrap.appendChild(row);
       });
-      hostBarsEl.appendChild(legend);
-
-      // 單一條多色比例能量條
-      const track = document.createElement('div');
-      track.className = 'tug-bar-wrap';
-      track.style.height = '40px';
-      teamStats.forEach((s) => {
-        const pct = totalTaps === 0 ? (100 / teamStats.length) : ((s.count / totalTaps) * 100);
-        const seg = document.createElement('div');
-        seg.style.cssText = `width:${pct}%;background:${s.color};color:#fff;font-weight:700;font-size:0.85rem;display:flex;align-items:center;justify-content:center;transition:width 0.12s ease-out;overflow:hidden;white-space:nowrap;`;
-        seg.textContent = pct >= 14 ? `${Math.round(pct)}%` : '';
-        track.appendChild(seg);
-      });
-      hostBarsEl.appendChild(track);
+      hostBarsEl.appendChild(listWrap);
 
       const tugTimerEl = document.getElementById('tug-host-timer');
       const tugResultEl = document.getElementById('tug-host-result');
@@ -1188,6 +1186,54 @@
     };
 
     // 貪婪糖餅 Step 2：從裂開 2 次（busted）的抽池裡隨機抽出最多 3 人接受「額頭吃餅乾懲罰」
+    document.getElementById('btn-punish-tug').onclick = () => {
+      const playersMap = currentData.players || {};
+      const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      const tugCounts = currentData.tugCounts || {};
+      const teamTotals = {};
+      Object.keys(teamsObj).forEach((tid) => { teamTotals[tid] = 0; });
+      Object.entries(playersMap).forEach(([pid, p]) => {
+        if (!p.teamId) return;
+        teamTotals[p.teamId] = (teamTotals[p.teamId] || 0) + (tugCounts[pid] || 0);
+      });
+      // 找出有成員且總點擊數最低的組別
+      const teamsWithPlayers = Object.keys(teamTotals).filter((tid) =>
+        Object.values(playersMap).some((p) => p.teamId === tid)
+      );
+      if (!teamsWithPlayers.length) {
+        alert('目前尚無玩家資料！');
+        return;
+      }
+      teamsWithPlayers.sort((a, b) => (teamTotals[a] || 0) - (teamTotals[b] || 0));
+      const worstTeamId = teamsWithPlayers[0];
+      const worstTeamName = (teamsObj[worstTeamId] && teamsObj[worstTeamId].name) || worstTeamId;
+      const members = Object.entries(playersMap)
+        .filter(([, p]) => p.teamId === worstTeamId)
+        .map(([id, p]) => ({ id, ...p }));
+      // 隨機洗牌後抽 2 位
+      for (let i = members.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [members[i], members[j]] = [members[j], members[i]];
+      }
+      const picked = members.slice(0, 2);
+      const winners = picked.map((p) => ({
+        id: p.id,
+        nickname: p.nickname || '???',
+        dept: p.dept || '',
+        teamId: p.teamId || '',
+        teamName: p.teamName || worstTeamName,
+      }));
+      const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');
+      roomRef.child('punishments/tug').set({
+        type: 'tug_acupressure',
+        teamName: worstTeamName,
+        loserText,
+        winners,
+        punishment: '步步驚心（指壓板開合跳 5 下）',
+        at: serverNow(),
+      });
+    };
+
     document.getElementById('btn-punish-blind10').onclick = () => {
       const results = Object.entries(currentData.blind10Results || {}).map(([id, r]) => ({ id, ...r }));
       if (results.length < 1) {
@@ -1195,7 +1241,7 @@
         return;
       }
       // 依誤差由大到小排序，取最後兩名
-      const sortedWorst = results.sort((a, b) => (b.diff || 0) - (a.diff || 0)).slice(0, 2);
+      const sortedWorst = results.sort((a, b) => (b.diffMs || 0) - (a.diffMs || 0)).slice(0, 2);
       const playersMap = currentData.players || {};
       const winners = sortedWorst.map((r) => {
         const p = playersMap[r.id] || {};
@@ -1205,7 +1251,7 @@
           dept: p.dept || r.dept || '',
           teamId: p.teamId || r.teamId || '',
           teamName: p.teamName || r.teamName || '',
-          diff: typeof r.diff === 'number' ? r.diff : null,
+          diff: typeof r.diffMs === 'number' ? r.diffMs : null,
         };
       });
       const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');

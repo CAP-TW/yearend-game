@@ -13,7 +13,8 @@
 
     <!-- 步驟 1：輸入暱稱與組別 -->
     <div id="join-section">
-      <p class="subtitle" style="margin-bottom: 18px;">選擇部門並輸入暱稱加入遊戲</p>
+      <p class="subtitle" style="margin-bottom: 4px;">選擇部門並輸入暱稱加入遊戲</p>
+      <p style="text-align: center; font-size: 0.78rem; color: var(--muted); margin-bottom: 16px;">中文最多 6 字，英文數字最多 10 字</p>
       <form id="join-form">
         <div class="join-name-row">
           <select id="dept-select" required style="flex: 0 0 104px; margin-bottom: 14px;">
@@ -27,7 +28,7 @@
             type="text"
             id="nickname-input"
             placeholder="輸入暱稱"
-            maxlength="20"
+            maxlength="10"
             autocomplete="off"
             required
             style="margin-bottom: 14px;"
@@ -72,6 +73,8 @@
 
         <h3 style="color: var(--gold); font-size: 1.05rem; margin-top: 12px;">即時排名</h3>
         <div id="b10-ranking" class="ranking-list"></div>
+        <button type="button" id="btn-reopen-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
+        <div id="b10-swaps-list" class="ranking-list hidden" style="margin-top: 12px;"></div>
       </div>
 
       <!-- 階段：狂點螢幕拔河 -->
@@ -86,6 +89,8 @@
         </div>
         <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
         <div id="tug-player-ranking" class="ranking-list"></div>
+        <button type="button" id="btn-reopen-tug-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
+        <div id="tug-swaps-list" class="ranking-list hidden" style="margin-top: 12px;"></div>
       </div>
 
       <!-- 階段：糖餅挑戰（原貪婪礦坑） -->
@@ -128,6 +133,8 @@
           <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 8px;">即時戰況（還在賭 / 已結算排行）</h3>
           <div id="mine-player-ranking" class="ranking-list"></div>
         </div>
+        <button type="button" id="btn-reopen-mine-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
+        <div id="mine-swaps-list" class="ranking-list hidden" style="margin-top: 12px;"></div>
       </div>
 
       <!-- 糖餅剝離結果中央動畫 -->
@@ -243,8 +250,8 @@
     <div class="bingo-modal-card" style="border: 3px solid #ed1b76; max-width: 380px;">
       <div id="punish-modal-badge" class="badge" style="background: rgba(237, 27, 118, 0.12); color: #ed1b76; border-color: rgba(237, 27, 118, 0.35);">🎲 懲罰抽籤</div>
       <div id="punish-modal-pool" class="player-list hidden" style="justify-content: center; margin: 6px 0 12px;"></div>
-      <div id="punish-modal-loser" style="font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 8px 0 12px;">對象：--</div>
-      <div id="punish-modal-result" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 22px 14px; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.04em; min-height: 76px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px;">
+      <div id="punish-modal-loser" style="font-size: 1.05rem; font-weight: 700; color: var(--text); margin: 4px 0 10px;">對象：--</div>
+      <div id="punish-modal-result" style="width: 100%; background: #111111; color: #ffffff; border-radius: 14px; padding: 14px 14px; font-size: 1.35rem; font-weight: 900; letter-spacing: 0.02em; min-height: 76px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
         抽籤中…
       </div>
       <div id="punish-swaps-list" class="ranking-list hidden" style="margin: 0 0 12px;"></div>
@@ -350,6 +357,35 @@
     const joinForm = document.getElementById('join-form');
     const deptSelect = document.getElementById('dept-select');
     const nicknameInput = document.getElementById('nickname-input');
+    const NICK_MAX_WEIGHT = 30; // 中文 5（最多 6 字）、英數 3（最多 10 字）
+    const getNickWeight = (str) => {
+      let w = 0;
+      for (const ch of str) w += /[\u0020-\u007e]/.test(ch) ? 3 : 5;
+      return w;
+    };
+    const trimNickToMax = (str) => {
+      let w = 0;
+      let out = '';
+      for (const ch of str) {
+        const cw = /[\u0020-\u007e]/.test(ch) ? 3 : 5;
+        if (w + cw > NICK_MAX_WEIGHT) break;
+        w += cw;
+        out += ch;
+      }
+      return out;
+    };
+    let nickComposing = false;
+    nicknameInput.addEventListener('compositionstart', () => { nickComposing = true; });
+    nicknameInput.addEventListener('compositionend', () => {
+      nickComposing = false;
+      const trimmed = trimNickToMax(nicknameInput.value);
+      if (trimmed !== nicknameInput.value) nicknameInput.value = trimmed;
+    });
+    nicknameInput.addEventListener('input', () => {
+      if (nickComposing) return;
+      const trimmed = trimNickToMax(nicknameInput.value);
+      if (trimmed !== nicknameInput.value) nicknameInput.value = trimmed;
+    });
     const teamSelect = document.getElementById('team-select');
     const joinError = document.getElementById('join-error');
     const myNicknameEl = document.getElementById('my-nickname');
@@ -365,6 +401,26 @@
     const phaseEnded = document.getElementById('phase-ended');
 
     // === 命運交換卡：右下角懸浮按鈕（隨機 ○ / △ / □） ===
+    window.switchOverdriveDemo = (idx, btn) => {
+      const box = btn && btn.closest('div')?.parentElement;
+      if (!box) return;
+      const img = box.querySelector('.od-demo-img');
+      if (!img) return;
+      if (idx === 1) {
+        img.src = 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHE4cmRtNW9kNmFhZmFnZDdnNmhleHVrbHNrNnZ0bWppeWJpOHducSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zU771okgGsXQIIvVzx/giphy.gif';
+        img.style.objectPosition = '72% 38%';
+        img.style.transform = 'scale(1.45)';
+        img.style.transformOrigin = '72% 40%';
+      } else {
+        img.src = 'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHQ5bG94bDYwNHNsaXl0MHpuNzJncnBnbTh2dmU2eDM0aW5vZjNkcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RDMxJ1ymYmtmXPqfY6/giphy.gif';
+        img.style.objectPosition = 'center center';
+        img.style.transform = 'scale(1.35)';
+        img.style.transformOrigin = 'center center';
+      }
+      box.querySelectorAll('button').forEach((b, i) => {
+        b.style.background = (i + 1 === idx) ? '#ed1b76' : 'transparent';
+      });
+    };
     const fateFab = document.getElementById('fate-fab');
     const fatePopupModal = document.getElementById('fate-popup-modal');
     const FAB_SHAPES = [
@@ -779,9 +835,13 @@
     joinForm.addEventListener('submit', (e) => {
       e.preventDefault();
       joinError.textContent = '';
-      const nickname = nicknameInput.value.trim().slice(0, 20);
+      const nickname = trimNickToMax(nicknameInput.value.trim());
       if (!nickname) {
         joinError.textContent = '請輸入暱稱';
+        return;
+      }
+      if (getNickWeight(nicknameInput.value.trim()) > NICK_MAX_WEIGHT) {
+        joinError.textContent = '暱稱中文最多 6 字，英文數字最多 10 字';
         return;
       }
       const dept = deptSelect.value;
@@ -1096,23 +1156,280 @@
       }
       // 同步顯示所有已發生的命運交換紀錄（互不覆蓋、不影響其他尚未選擇的玩家）
       const swapsListEl = document.getElementById('punish-swaps-list');
-      if (swapsListEl) {
-        const swaps = activePunish && activePunish.swaps ? Object.values(activePunish.swaps) : [];
-        swapsListEl.innerHTML = '';
-        if (swaps.length > 0) {
-          swaps
-            .sort((a, b) => (a.at || 0) - (b.at || 0))
-            .forEach((sw) => {
-              const row = document.createElement('div');
-              row.className = 'rank-item';
-              row.style.cssText = 'background:#fff5f8;border-color:#ed1b76;font-size:0.86rem;padding:8px 10px;justify-content:center;';
-              row.textContent = `🃏 ${sw.from} 使用交換卡 → 改由 ${sw.to} 代替`;
-              swapsListEl.appendChild(row);
-            });
-          swapsListEl.classList.remove('hidden');
+      const b10SwapsEl = document.getElementById('b10-swaps-list');
+            const renderSwapsInto = (el, swapsArr, keepsArr = []) => {
+        if (!el) return;
+        el.innerHTML = '';
+        const merged = [
+          ...swapsArr.map((sw) => ({
+            kind: 'swap',
+            at: sw.at || 0,
+            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;"><span style="flex:0 0 auto;">🃏</span><div style="line-height:1.45;"><div>${sw.from} 使用交換卡</div><div>→ 改由 ${sw.to} 代替</div></div></div>`,
+          })),
+          ...keepsArr.map((kp) => ({
+            kind: 'keep',
+            at: kp.at || 0,
+            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;"><span style="flex:0 0 auto;">💚</span><div style="line-height:1.45;">${kp.who} 選擇保留交換卡</div></div>`,
+          })),
+        ].sort((a, b) => a.at - b.at);
+        if (merged.length > 0) {
+          merged.forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'rank-item';
+            row.style.cssText = item.kind === 'swap'
+              ? 'background:#fff5f8;border-color:#ed1b76;font-size:0.86rem;padding:8px 12px;justify-content:flex-start;'
+              : 'background:#f0fdf4;border-color:#22c55e;font-size:0.86rem;padding:8px 12px;justify-content:flex-start;';
+            row.innerHTML = item.html;
+            el.appendChild(row);
+          });
+          el.classList.remove('hidden');
         } else {
-          swapsListEl.classList.add('hidden');
+          el.classList.add('hidden');
         }
+      };
+      const currentSwaps = activePunish && activePunish.swaps ? Object.values(activePunish.swaps) : [];
+      const currentKeeps = activePunish && activePunish.keeps ? Object.values(activePunish.keeps) : [];
+      renderSwapsInto(swapsListEl, currentSwaps, currentKeeps);
+      const b10Swaps = punishments.blind10 && punishments.blind10.swaps ? Object.values(punishments.blind10.swaps) : [];
+      const b10Keeps = punishments.blind10 && punishments.blind10.keeps ? Object.values(punishments.blind10.keeps) : [];
+      renderSwapsInto(b10SwapsEl, b10Swaps, b10Keeps);
+      const tugSwapsEl = document.getElementById('tug-swaps-list');
+      const tugSwaps = punishments.tug && punishments.tug.swaps ? Object.values(punishments.tug.swaps) : [];
+      const tugKeeps = punishments.tug && punishments.tug.keeps ? Object.values(punishments.tug.keeps) : [];
+      renderSwapsInto(tugSwapsEl, tugSwaps, tugKeeps);
+      const mineSwapsEl = document.getElementById('mine-swaps-list');
+      const mineSwaps = punishments.mine && punishments.mine.swaps ? Object.values(punishments.mine.swaps) : [];
+      const mineKeeps = punishments.mine && punishments.mine.keeps ? Object.values(punishments.mine.keeps) : [];
+      renderSwapsInto(mineSwapsEl, mineSwaps, mineKeeps);
+      const reopenMineBtn = document.getElementById('btn-reopen-mine-punish');
+      if (reopenMineBtn) {
+        const hasMinePunish = !!(punishments.mine && punishments.mine.at && punishments.mine.punishment);
+        reopenMineBtn.classList.toggle('hidden', !hasMinePunish);
+        reopenMineBtn.onclick = () => {
+          const ap = punishments.mine;
+          if (!ap) return;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
+          badgeEl.textContent = '🍪 額頭吃餅乾懲罰';
+          const pool = ap.pool || [];
+          const winners = ap.winners || [];
+          const getDeptFor = (p) => {
+            if (p.dept) return p.dept;
+            const found = (players || []).find((pl) => (p.id && pl.id === p.id) || pl.nickname === p.nickname);
+            return (found && found.dept) || '';
+          };
+          if (poolEl) {
+            poolEl.innerHTML = '';
+            pool.forEach((p) => {
+              const dept = getDeptFor(p);
+              const chip = document.createElement('span');
+              chip.className = 'player-chip';
+              chip.style.cssText = 'font-size:0.82rem;padding:3px 8px;display:inline-flex;align-items:center;gap:4px;line-height:1;';
+              if (p.teamName) {
+                const tp = document.createElement('span');
+                tp.className = 'team-pill';
+                tp.style.cssText = `background:${(typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b'};line-height:1;display:inline-flex;align-items:center;justify-content:center;`;
+                tp.textContent = p.teamName;
+                chip.appendChild(tp);
+              }
+              if (dept) {
+                const dp = document.createElement('span');
+                dp.className = 'dept-pill';
+                dp.style.cssText = 'line-height:1;display:inline-flex;align-items:center;justify-content:center;';
+                dp.textContent = dept;
+                chip.appendChild(dp);
+              }
+              const nm = document.createElement('span');
+              nm.textContent = p.nickname || '???';
+              chip.appendChild(nm);
+              poolEl.appendChild(chip);
+            });
+            poolEl.classList.toggle('hidden', pool.length === 0);
+          }
+          punishLoserEl.textContent = '';
+          const chipsHtml = winners.map((p) => {
+            const dept = getDeptFor(p);
+            const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+            const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};line-height:1;display:inline-flex;align-items:center;justify-content:center;">${p.teamName}</span>` : '';
+            const deptHtml = dept ? `<span class="dept-pill" style="line-height:1;display:inline-flex;align-items:center;justify-content:center;">${dept}</span>` : '';
+            return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;display:inline-flex;align-items:center;gap:4px;line-height:1;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+          }).join('');
+          punishResultEl.innerHTML = `
+            <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;display:flex;flex-direction:column;align-items:center;">
+              <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;text-align:center;">中籤名單（額頭吃餅乾）</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%;">${chipsHtml || '<span>尚無中籤者</span>'}</div>
+            </div>`;
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          const alreadyKept = !!(ap.keeps && ap.keeps[playerId]);
+          const alreadySwapped = !!(ap.swaps && ap.swaps[playerId]);
+          const amDrawn = winners.some((w) => (w.id && w.id === playerId) || (myInfo && w.nickname === myInfo.nickname));
+          if (fateChoiceEl && myInfo && window.myFateCard && !window.myFateCard.used && amDrawn && !alreadyKept && !alreadySwapped) {
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/mine/swaps/${playerId}`]: {
+                  from: myLabel,
+                  to: targetLabel,
+                  at: serverNow(),
+                },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/mine/keeps/${playerId}`).set({
+                who: myLabel,
+                at: serverNow(),
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+          } else if (fateChoiceEl) {
+            fateChoiceEl.classList.add('hidden');
+          }
+          punishModal.classList.remove('hidden');
+        };
+      }
+      const reopenTugBtn = document.getElementById('btn-reopen-tug-punish');
+      if (reopenTugBtn) {
+        const hasTugPunish = !!(punishments.tug && punishments.tug.at && punishments.tug.punishment);
+        reopenTugBtn.classList.toggle('hidden', !hasTugPunish);
+        reopenTugBtn.onclick = () => {
+          const ap = punishments.tug;
+          if (!ap) return;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
+          badgeEl.textContent = '🦶 步步驚心';
+          if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+          const challengers = ap.winners || [];
+          const chipsHtml = challengers.map((p) => {
+            const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+            const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+            const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+            return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+          }).join('');
+          punishLoserEl.textContent = '';
+          punishResultEl.innerHTML = `
+            <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;">
+              <div style="font-size:1.15rem;font-weight:900;margin-bottom:10px;">指壓板開合跳 5 下</div>
+              <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:10px;">最後一名隊伍：${ap.teamName || '--'}</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;">${chipsHtml}</div>
+              <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者站上指壓板完成 5 下開合跳！</div>
+            </div>`;
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          const alreadyKept = !!(ap.keeps && ap.keeps[playerId]);
+          const alreadySwapped = !!(ap.swaps && ap.swaps[playerId]);
+          const amDrawn = challengers.some((w) => (w.id && w.id === playerId) || (myInfo && w.nickname === myInfo.nickname));
+          if (fateChoiceEl && myInfo && window.myFateCard && !window.myFateCard.used && amDrawn && !alreadyKept && !alreadySwapped) {
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/tug/swaps/${playerId}`]: {
+                  from: myLabel,
+                  to: targetLabel,
+                  at: serverNow(),
+                },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/tug/keeps/${playerId}`).set({
+                who: myLabel,
+                at: serverNow(),
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+          } else if (fateChoiceEl) {
+            fateChoiceEl.classList.add('hidden');
+          }
+          punishModal.classList.remove('hidden');
+        };
+      }
+      const reopenPunishBtn = document.getElementById('btn-reopen-punish');
+      if (reopenPunishBtn) {
+        const hasBlind10Punish = !!(punishments.blind10 && punishments.blind10.at && punishments.blind10.punishment);
+        reopenPunishBtn.classList.toggle('hidden', !hasBlind10Punish);
+        reopenPunishBtn.onclick = () => {
+          const ap = punishments.blind10;
+          if (!ap) return;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
+          badgeEl.textContent = '⚡ Overdrive 挑戰';
+          if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+          const challengers = ap.winners || [];
+          const chipsHtml = challengers.map((p) => {
+            const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+            const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+            const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+            const diffHtml = typeof p.diff === 'number'
+              ? `<span style="font-size:0.75rem;color:#ed1b76;font-weight:700;margin-left:4px;">誤差 ${(p.diff / 1000).toFixed(2)}s</span>`
+              : '';
+            return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span>${diffHtml}</span>`;
+          }).join('');
+          punishLoserEl.textContent = '';
+          punishResultEl.innerHTML = `
+            <div style="text-align:center;line-height:1.4;padding:0;width:100%;">
+              <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">示範畫面</div>
+              <div style="width:100%;max-width:220px;height:260px;margin:0 auto 10px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,0.28);background:#000;position:relative;">
+                <img class="od-demo-img" src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHE4cmRtNW9kNmFhZmFnZDdnNmhleHVrbHNrNnZ0bWppeWJpOHducSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zU771okgGsXQIIvVzx/giphy.gif" alt="示範畫面" style="width:100%;height:100%;object-fit:cover;object-position:72% 38%;display:block;transform:scale(1.45);transform-origin:72% 40%;" />
+                <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:rgba(0,0,0,0.62);padding:3px;border-radius:999px;border:1px solid rgba(255,255,255,0.28);">
+                  <button type="button" onclick="window.switchOverdriveDemo(1,this)" style="border:0;border-radius:999px;padding:4px 11px 2px;font-size:0.74rem;font-weight:700;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:#ed1b76;color:#fff;white-space:nowrap;">範例1</button>
+                  <button type="button" onclick="window.switchOverdriveDemo(2,this)" style="border:0;border-radius:999px;padding:4px 11px 2px;font-size:0.74rem;font-weight:700;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:transparent;color:#fff;white-space:nowrap;">範例2</button>
+                </div>
+              </div>
+              <div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:8px;">盲按 10 秒最後兩名懲罰</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px;">${chipsHtml}</div>
+              <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者進行懲罰挑戰！</div>
+            </div>`;
+          const odVid = document.getElementById('overdrive-demo-video');
+          if (odVid) {
+            odVid.addEventListener('loadedmetadata', () => {});
+          }
+          // 若是其中一位被懲罰的玩家且尚未選擇使用／保留，重新顯示選擇按鈕
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          const alreadyKept = !!(ap.keeps && ap.keeps[playerId]);
+          const alreadySwapped = !!(ap.swaps && ap.swaps[playerId]);
+          const amDrawn = challengers.some((w) => (w.id && w.id === playerId) || (myInfo && w.nickname === myInfo.nickname));
+          if (fateChoiceEl && myInfo && window.myFateCard && !window.myFateCard.used && amDrawn && !alreadyKept && !alreadySwapped) {
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/blind10/swaps/${playerId}`]: {
+                  from: myLabel,
+                  to: targetLabel,
+                  at: serverNow(),
+                },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/blind10/keeps/${playerId}`).set({
+                who: myLabel,
+                at: serverNow(),
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+          } else if (fateChoiceEl) {
+            fateChoiceEl.classList.add('hidden');
+          }
+          punishModal.classList.remove('hidden');
+        };
       }
 
       if (!activePunish && punishModal && !punishModal.classList.contains('hidden')) {
@@ -1135,7 +1452,7 @@
 
           const maybeShowFateChoice = () => {
             if (!fateChoiceEl || !myInfo || !window.myFateCard || window.myFateCard.used) return;
-            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive'
+            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive' || activePunish.type === 'tug_acupressure'
               ? (activePunish.winners || []).some((w) => (w.id && w.id === playerId) || w.nickname === myInfo.nickname)
               : (activePunish.loserText || '').includes(myInfo.nickname);
             if (!amDrawn) return;
@@ -1156,12 +1473,35 @@
               fateChoiceEl.classList.add('hidden');
             };
             document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/${state.phase}/keeps/${playerId}`).set({
+                who: myLabel,
+                at: serverNow(),
+              });
               fateChoiceEl.classList.add('hidden');
-              punishModal.classList.add('hidden');
             };
           };
 
-          if (activePunish.type === 'blind10_overdrive') {
+          if (activePunish.type === 'tug_acupressure') {
+            badgeEl.textContent = '🦶 步步驚心';
+            const challengers = activePunish.winners || [];
+            if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+            const chipsHtml = challengers.map((p) => {
+              const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+              const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+              const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+              return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+            }).join('');
+            punishLoserEl.textContent = '';
+            punishResultEl.innerHTML = `
+              <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;">
+                <div style="font-size:1.15rem;font-weight:900;margin-bottom:10px;">指壓板開合跳 5 下</div>
+                <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:10px;">最後一名隊伍：${activePunish.teamName || '--'}</div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;">${chipsHtml}</div>
+                <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者站上指壓板完成 5 下開合跳！</div>
+              </div>`;
+            maybeShowFateChoice();
+          } else if (activePunish.type === 'blind10_overdrive') {
             badgeEl.textContent = '⚡ Overdrive 挑戰';
             const challengers = activePunish.winners || [];
             if (poolEl) {
@@ -1173,26 +1513,21 @@
               const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
               const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
               const diffHtml = typeof p.diff === 'number'
-                ? `<span style="font-size:0.75rem;color:#ed1b76;font-weight:700;margin-left:4px;">誤差 ${(p.diff / 1000).toFixed(2)}s</span>`
+                ? `<span style="font-size:0.75rem;color:#ed1b76;font-weight:700;margin-left:4px;white-space:nowrap;">誤差 ${(p.diff / 1000).toFixed(2)}s</span>`
                 : '';
               return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span>${diffHtml}</span>`;
             }).join('');
-            punishLoserEl.textContent = '盲按 10 秒最後兩名對決！';
+            punishLoserEl.textContent = '';
             punishResultEl.innerHTML = `
-              <div style="text-align:center;line-height:1.5;padding:6px 4px;">
-                <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">⚡ Overdrive 示範畫面</div>
+              <div style="text-align:center;line-height:1.4;padding:0;width:100%;">
+                <div style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">示範畫面</div>
                 <div style="width:100%;max-width:220px;height:260px;margin:0 auto 10px;border-radius:12px;overflow:hidden;border:2px solid rgba(255,255,255,0.28);background:#000;">
-                  <video id="overdrive-demo-video" src="./overdrive-demo.mp4" autoplay loop muted playsinline style="width:200%;height:100%;max-width:none;object-fit:cover;object-position:left center;display:block;transform:translateX(0);"></video>
+                  <img src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHE4cmRtNW9kNmFhZmFnZDdnNmhleHVrbHNrNnZ0bWppeWJpOHducSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zU771okgGsXQIIvVzx/giphy.gif" alt="示範畫面" style="width:100%;height:100%;object-fit:cover;object-position:72% 38%;display:block;transform:scale(1.45);transform-origin:72% 40%;" />
                 </div>
-                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px;">${chipsHtml}</div>
-                <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者上台進行 Overdrive 挑戰！</div>
+                <div style="font-size:0.95rem;font-weight:700;color:#fff;margin-bottom:8px;">盲按 10 秒最後兩名懲罰</div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px;">${chipsHtml}</div>
+                <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者進行懲罰挑戰！</div>
               </div>`;
-            const odVid = document.getElementById('overdrive-demo-video');
-            if (odVid) {
-              odVid.addEventListener('timeupdate', () => {
-                if (odVid.currentTime >= 6.5) odVid.currentTime = 0;
-              });
-            }
             maybeShowFateChoice();
           } else if (activePunish.type === 'fate_swap') {
             badgeEl.textContent = '🃏 命運交換！';
@@ -1401,29 +1736,26 @@
         const playerBarsEl = document.getElementById('tug-player-bars');
         playerBarsEl.innerHTML = '';
 
-        // 上方圖例：各組顏色與點擊數
-        const legend = document.createElement('div');
-        legend.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-weight:700;font-size:0.95rem;';
+        // 四條平行賽跑條（組別膠囊 + 點擊數融合設計）
+        const maxCount = Math.max(0, ...teamStats.map((s) => s.count));
+        const listWrap = document.createElement('div');
+        listWrap.style.cssText = 'display:flex;flex-direction:column;gap:10px;width:100%;font-variant-numeric:tabular-nums;';
         teamStats.forEach((s) => {
-          const item = document.createElement('span');
-          item.style.color = s.color;
-          item.textContent = `● ${s.name}：${s.count} 下`;
-          legend.appendChild(item);
+          const isLead = maxCount > 0 && s.count === maxCount;
+          const pct = maxCount > 0 ? Math.max(3, (s.count / maxCount) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'tug-multi-row';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+              <span class="team-pill" style="background:${s.color};color:#fff;font-size:0.84rem;height:24px;padding:0 10px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;">${s.name}</span>
+              <span style="color:${s.color};font-weight:800;font-size:1.02rem;line-height:1;white-space:nowrap;">${isLead ? '👑 ' : ''}${s.count} 下</span>
+            </div>
+            <div class="tug-multi-track" style="height:22px;background:rgba(0,0,0,0.06);">
+              <div class="tug-multi-fill" style="width:${pct}%;background:${s.color};"></div>
+            </div>`;
+          listWrap.appendChild(row);
         });
-        playerBarsEl.appendChild(legend);
-
-        // 單一條多色比例能量條
-        const track = document.createElement('div');
-        track.className = 'tug-bar-wrap';
-        track.style.height = '40px';
-        teamStats.forEach((s) => {
-          const pct = totalTaps === 0 ? (100 / teamStats.length) : ((s.count / totalTaps) * 100);
-          const seg = document.createElement('div');
-          seg.style.cssText = `width:${pct}%;background:${s.color};color:#fff;font-weight:700;font-size:0.85rem;display:flex;align-items:center;justify-content:center;transition:width 0.12s ease-out;overflow:hidden;white-space:nowrap;`;
-          seg.textContent = pct >= 14 ? `${Math.round(pct)}%` : '';
-          track.appendChild(seg);
-        });
-        playerBarsEl.appendChild(track);
+        playerBarsEl.appendChild(listWrap);
 
         tugStartAt = tug.startAt || 0;
         tugEndAt = tug.endAt || 0;

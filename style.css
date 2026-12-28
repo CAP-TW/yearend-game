@@ -23,11 +23,19 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
 body {
   touch-action: manipulation;
+}
+
+img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 body {
@@ -62,10 +70,20 @@ body.phase-draw-bg #partyCanvas {
 
 /* 命運交換卡（魷魚遊戲風：內縮白邊 + 低飽和紅 + 黑底白粉字 + 輪播底紋） */
 .fate-card-scene {
+  position: relative;
+  z-index: 10;
   perspective: 900px;
   width: 240px;
   height: 340px;
   margin: 16px auto;
+  touch-action: none;
+  cursor: grab;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.fate-card-scene.tilting {
+  transition: none;
 }
 
 .fate-card {
@@ -94,6 +112,15 @@ body.phase-draw-bg #partyCanvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fate-card-face img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 
 .fate-card-front {
@@ -158,48 +185,142 @@ body.phase-draw-bg #partyCanvas {
   justify-content: center;
   border-radius: 50%;
   border: 3px solid #ffffff;
-  background: #a34347;
-  color: #ffffff;
+  background: #111111;
+  color: #ed1b76;
   cursor: pointer;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
   touch-action: manipulation;
-  transition: transform 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  transition: transform 0.22s ease, opacity 0.22s ease;
 }
 
-.fate-fab:active {
-  transform: scale(0.92);
+.fate-fab.fab-hidden-morph {
+  opacity: 0;
+  transform: scale(0.5);
+  pointer-events: none;
+}
+
+.fate-tilt-card {
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+  touch-action: none;
+  cursor: grab;
+}
+
+.fate-tilt-card.tilting {
+  transition: none;
+}
+
+.fate-tilt-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+  background: linear-gradient(125deg, transparent calc(var(--gx, 50%) - 28%), rgba(255, 255, 255, 0.34) var(--gx, 50%), transparent calc(var(--gx, 50%) + 28%));
+}
+
+.fate-tilt-card.tilting .fate-tilt-glare,
+.fate-card-scene.tilting .fate-tilt-glare {
+  opacity: 1;
 }
 
 @keyframes fate-pop-from-br {
   0% {
     opacity: 0;
-    transform: translate(var(--pop-x, 120px), var(--pop-y, 260px)) scale(0.08);
+    transform: translate3d(var(--pop-x, 120px), var(--pop-y, 260px), 0) scale(0.18);
   }
   100% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 .fate-popup-animate {
+  will-change: transform, opacity;
   transform-origin: center center;
-  animation: fate-pop-from-br 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fate-pop-from-br 0.44s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 @keyframes fate-shrink-to-br {
   0% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate3d(0, 0, 0) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--pop-x, 120px), var(--pop-y, 260px)) scale(0.08);
+    transform: translate3d(var(--pop-x, 120px), var(--pop-y, 260px), 0) scale(0.18);
   }
 }
 
 .fate-popup-closing {
+  will-change: transform, opacity;
   transform-origin: center center;
-  animation: fate-shrink-to-br 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+  animation: fate-shrink-to-br 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+#fate-popup-card #my-nickname,
+.fate-card-owner {
+  display: flex;
+  align-items: center;
+  line-height: 1;
+  height: 24px;
+}
+
+#fate-popup-card #my-nickname .team-pill,
+.fate-card-owner .team-pill {
+  background: transparent !important;
+  padding: 0 !important;
+  margin-right: auto;
+  font-size: 0.95rem !important;
+  font-weight: 800;
+  line-height: 1;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff;
+}
+
+#fate-popup-card #my-nickname .dept-pill,
+.fate-card-owner .dept-pill {
+  font-size: 0.78rem !important;
+  padding: 0 9px !important;
+  line-height: 1;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fate-status-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.fate-status-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: 0 0 11px;
+  display: inline-block;
+}
+
+.fate-status-dot.active {
+  background: radial-gradient(circle at 35% 35%, #86efac, #22c55e 48%, #15803d 100%);
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.55);
+}
+
+.fate-status-dot.used {
+  background: radial-gradient(circle at 35% 35%, #e5e7eb, #9ca3af 55%, #4b5563 100%);
+  box-shadow: none;
 }
 
 .container {

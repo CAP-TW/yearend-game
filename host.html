@@ -43,6 +43,7 @@
     <div id="host-game-list" class="sidebar-game-list"></div>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
     <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
+    <button class="btn secondary" id="btn-disconnect-all" style="width: 100%; margin-top: 6px; font-size: 0.88rem;">🔌 斷開所有玩家連線</button>
   </aside>
 
   <div class="container wide hidden" id="host-main">
@@ -550,6 +551,14 @@
       showPanel('ended');
       roomRef.child('state').update({ phase: 'ended' });
     });
+    document.getElementById('btn-disconnect-all').addEventListener('click', () => {
+      if (!confirm('確定要讓所有玩家一鍵斷開 Firebase 連線嗎？（活動結束時使用）')) return;
+      roomRef.child('forceDisconnectAt').set(serverNow()).then(() => {
+        closeSidebar();
+        alert('已送出斷線指令給所有玩家！');
+      });
+    });
+
     document.getElementById('btn-reset').addEventListener('click', () => {
       if (!confirm('確定要重置全部遊戲紀錄與組別分數嗎？（已加入的玩家會保留）')) return;
       showPanel('lobby');

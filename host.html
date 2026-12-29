@@ -78,7 +78,15 @@
         </div>
       </div>
       <div id="b10-team-awards" class="ranking-list"></div>
-      <div id="b10-ranking" class="ranking-list"></div>
+      <button type="button" class="btn secondary" id="btn-open-b10-rank-modal" style="width: 100%; margin-top: 10px; padding: 10px 16px;">📊 查看盲按 10 秒即時排名</button>
+      <div id="b10-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
+      <div class="card hidden" id="b10-rank-modal" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">盲按 10 秒即時排名</h3>
+          <button type="button" id="btn-close-b10-rank-modal" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="b10-ranking" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
+      </div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <strong style="color:#be123c;">⚡ Overdrive 挑戰</strong>
@@ -103,7 +111,15 @@
       </div>
       <div id="tug-team-awards" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 16px;">個人點擊次數排名</h3>
-      <div id="tug-host-ranking" class="ranking-list"></div>
+      <button type="button" class="btn secondary" id="btn-open-tug-rank-modal" style="width: 100%; margin-top: 10px; padding: 10px 16px;">📊 查看個人點擊次數排名</button>
+      <div id="tug-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
+      <div class="card hidden" id="tug-rank-modal" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">個人點擊次數排名</h3>
+          <button type="button" id="btn-close-tug-rank-modal" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="tug-host-ranking" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
+      </div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <strong style="color:#be123c;">🦶 步步驚心</strong>
@@ -123,17 +139,25 @@
         </div>
       </div>
       <div id="mine-team-awards" class="ranking-list"></div>
-      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時戰況 / 排行</h3>
-      <div id="mine-host-ranking" class="ranking-list"></div>
+      <button type="button" class="btn secondary" id="btn-open-mine-rank-modal" style="width: 100%; margin-top: 14px; padding: 10px 16px;">📊 查看即時戰況 / 排行</button>
+      <div id="mine-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
+      <div class="card hidden" id="mine-rank-modal" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時戰況 / 排行</h3>
+          <button type="button" id="btn-close-mine-rank-modal" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="mine-host-ranking" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
+      </div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-          <strong style="color:#be123c;">🍪 額頭吃餅乾懲罰（從裂開 2 次的人抽 3 位）</strong>
+          <strong style="color:#be123c;">🍪 額頭吃餅乾懲罰</strong>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn secondary" id="btn-show-mine-pool" style="padding:6px 12px;font-size:0.88rem;">展示抽池名單</button>
             <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">開始抽 2 位！</button>
+            <button type="button" class="btn danger" id="btn-punish-mine-last2" style="padding:6px 12px;font-size:0.88rem;">最後兩名直接懲罰</button>
           </div>
         </div>
-        <div id="punish-info-mine" class="hint-text" style="margin-top:6px;margin-bottom:0;font-size:0.9rem;">結束後自動將裂開 2 次的玩家丟入抽池</div>
+        <div id="punish-info-mine" class="hidden"></div>
       </div>
     </div>
 
@@ -158,10 +182,22 @@
       <div id="ended-host-podium" class="ranking-list"></div>
     </div>
 
-    <!-- 已加入玩家列表（常駐顯示） -->
+    <!-- 非大廳時顯示的彈窗按鈕 -->
+    <div id="players-modal-trigger-wrap" class="center hidden" style="margin: 12px 0;">
+      <button type="button" class="btn secondary" id="btn-open-players-modal" style="width: 100%; padding: 10px 16px;">
+        👥 查看已加入玩家（<span id="player-count-btn">0</span> 人）
+      </button>
+    </div>
+
+    <div id="players-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;"></div>
+
+    <!-- 已加入玩家列表（大廳常駐，其他階段彈窗顯示） -->
     <div class="card" id="panel-lobby">
-      <h2>已加入玩家（<span id="player-count">0</span> 人）</h2>
-      <div id="player-list" class="player-list"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+        <h2 style="margin:0;">已加入玩家（<span id="player-count">0</span> 人）</h2>
+        <button type="button" id="btn-close-players-modal" class="hidden" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+      </div>
+      <div id="player-list" class="player-list" style="margin-top:12px;max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:flex-start;gap:8px;padding-right:4px;"></div>
     </div>
 
     <div class="center">
@@ -236,7 +272,6 @@
       t1: { id: 't1', name: '第 1 組', score: 0 },
       t2: { id: 't2', name: '第 2 組', score: 0 },
       t3: { id: 't3', name: '第 3 組', score: 0 },
-      t4: { id: 't4', name: '第 4 組', score: 0 },
     };
 
     const phaseLabels = {
@@ -565,7 +600,7 @@
       showPanel('lobby');
       const resetTeams = {};
       const curTeams = currentData.teams || DEFAULT_TEAMS;
-      ['t1', 't2', 't3', 't4'].forEach((id) => {
+      ['t1', 't2', 't3'].forEach((id) => {
         resetTeams[id] = {
           id,
           name: curTeams[id]?.name || DEFAULT_TEAMS[id].name,
@@ -669,16 +704,40 @@
     function getRankNameLeft(idx, item, extraText = '') {
       const left = document.createElement('div');
       left.className = 'rank-left';
+      left.style.flexWrap = 'nowrap';
+      left.style.alignItems = 'center';
       left.insertAdjacentHTML('beforeend', getMedalHtml(idx));
+      const info = document.createElement('div');
+      info.className = 'rank-info';
+      info.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 6px;min-width:0;text-align:left;';
       if (item.dept) {
         const dp = document.createElement('span');
         dp.className = 'dept-pill';
         dp.textContent = item.dept;
-        left.appendChild(dp);
+        info.appendChild(dp);
       }
       const name = document.createElement('strong');
       name.textContent = `${item.nickname || ''}${extraText}`;
-      left.appendChild(name);
+      info.appendChild(name);
+      if (item.teamName || item.teamId) {
+        const HOST_TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+        const tp = document.createElement('span');
+        tp.className = 'team-pill';
+        tp.style.background = HOST_TEAM_COLORS[item.teamId] || '#64748b';
+        tp.style.color = '#fff';
+        tp.style.padding = '3px 8px';
+        tp.style.borderRadius = '999px';
+        tp.style.fontSize = '0.74rem';
+        tp.style.fontWeight = '700';
+        tp.style.whiteSpace = 'nowrap';
+        tp.style.display = 'inline-flex';
+        tp.style.alignItems = 'center';
+        tp.style.justifyContent = 'center';
+        tp.style.lineHeight = '1';
+        tp.textContent = item.teamName || (item.teamId ? `第 ${String(item.teamId).replace(/\D/g, '')} 組` : '');
+        info.appendChild(tp);
+      }
+      left.appendChild(info);
       return left;
     }
 
@@ -697,21 +756,25 @@
         if (isWorst) row.classList.add('rank-worst');
 
         const left = getRankNameLeft(idx, item);
+        const infoTarget = left.querySelector('.rank-info') || left;
         if (isBest) {
           const b = document.createElement('span');
           b.className = 'rank-badge';
           b.textContent = '👑 最贏';
-          left.appendChild(b);
+          infoTarget.appendChild(b);
         } else if (isWorst) {
           const b = document.createElement('span');
           b.className = 'rank-badge';
           b.textContent = '💀 最輸';
-          left.appendChild(b);
+          infoTarget.appendChild(b);
         }
 
         const right = document.createElement('div');
         right.style.cssText = 'text-align:right;line-height:1.25;';
-        right.innerHTML = `${(item.elapsedMs / 1000).toFixed(2)} 秒<span style="display:block;font-size:0.75rem;opacity:0.78;font-weight:500;">誤差 ${(item.diffMs / 1000).toFixed(2)} 秒</span>`;
+        const diffLabel = item.elapsedMs > 10000
+          ? `<span style="display:block;font-size:0.75rem;color:var(--danger);font-weight:600;">超時 ${(item.diffMs / 1000).toFixed(2)} 秒</span>`
+          : `<span style="display:block;font-size:0.75rem;opacity:0.78;font-weight:500;">誤差 ${(item.diffMs / 1000).toFixed(2)} 秒</span>`;
+        right.innerHTML = `${(item.elapsedMs / 1000).toFixed(2)} 秒${diffLabel}`;
         row.appendChild(left);
         row.appendChild(right);
         containerEl.appendChild(row);
@@ -727,7 +790,12 @@
       const state = currentData.state || { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false };
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
       const players = Object.values(currentData.players || {});
-      const ranking = Object.values(currentData.blind10Results || {}).sort((a, b) => a.diffMs - b.diffMs);
+      const ranking = Object.values(currentData.blind10Results || {}).sort((a, b) => {
+        const aOver = a.elapsedMs > 10000 ? 1 : 0;
+        const bOver = b.elapsedMs > 10000 ? 1 : 0;
+        if (aOver !== bOver) return aOver - bOver;
+        return a.diffMs - b.diffMs;
+      });
 
       // 若全部已加入玩家都完成挑戰，自動結算組別加分
       if (state.phase === 'blind10' && players.length > 0 && ranking.length >= players.length && !state.blind10Scored) {
@@ -826,7 +894,7 @@
       renderRanking(document.getElementById('b10-ranking'), ranking);
 
       // 狂點螢幕大戰（多組即時進度條，僅顯示有人的組別）
-      const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
+      const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
       const tug = currentData.tug || { status: 'ready', startAt: 0, endAt: 0 };
       const tugCounts = currentData.tugCounts || {};
       const teamStats = activeTeamIds.map((id) => ({
@@ -933,12 +1001,12 @@
           const row = document.createElement('div');
           row.className = 'rank-item';
           if (idx === 0) row.classList.add('rank-best');
-          const left = getRankNameLeft(idx, p, p.teamName ? ` (${p.teamName})` : '');
+          const left = getRankNameLeft(idx, p);
           if (idx === 0) {
             const b = document.createElement('span');
             b.className = 'rank-badge';
             b.textContent = '👑 手速王';
-            left.appendChild(b);
+            (left.querySelector('.rank-info') || left).appendChild(b);
           }
           const right = document.createElement('strong');
           right.textContent = `${p.count || 0} 下`;
@@ -965,6 +1033,16 @@
 
       const btnScoreMine = document.getElementById('btn-score-mine');
       btnScoreMine.disabled = !!state.mineScored || mineResults.length === 0;
+      const bustedCount = mineResults.filter((r) => r.status === 'busted').length;
+      const btnShowMinePool = document.getElementById('btn-show-mine-pool');
+      const btnPunishMine = document.getElementById('btn-punish-mine');
+      const btnPunishMineLast2 = document.getElementById('btn-punish-mine-last2');
+      if (btnShowMinePool && btnPunishMine && btnPunishMineLast2) {
+        const hasBusted = bustedCount > 0;
+        btnShowMinePool.style.opacity = hasBusted ? '1' : '0.42';
+        btnPunishMine.style.opacity = hasBusted ? '1' : '0.42';
+        btnPunishMineLast2.style.opacity = hasBusted ? '0.42' : '1';
+      }
       btnScoreMine.textContent = state.mineScored ? '本回合已結算' : '結算組別加分';
 
       const mineAwardEl = document.getElementById('mine-team-awards');
@@ -997,7 +1075,7 @@
           if (p.status === 'busted') row.classList.add('rank-worst');
           else if (idx === 0 && (p.score || 0) > 0) row.classList.add('rank-best');
 
-          const left = getRankNameLeft(idx, p, p.teamName ? ` (${p.teamName})` : '');
+          const left = getRankNameLeft(idx, p);
           const tag = document.createElement('span');
           tag.className = 'mine-status-tag';
           if (p.status === 'playing') {
@@ -1010,7 +1088,7 @@
             tag.classList.add('mine-status-busted');
             tag.textContent = '💥 爆掉歸零';
           }
-          left.appendChild(tag);
+          (left.querySelector('.rank-info') || left).appendChild(tag);
 
           const right = document.createElement('div');
           right.style.textAlign = 'right';
@@ -1062,7 +1140,7 @@
           const row = document.createElement('div');
           row.className = 'rank-item';
           if (idx === 0) row.classList.add('rank-best');
-          const left = getRankNameLeft(idx, p, p.teamName ? ` (${p.teamName})` : '');
+          const left = getRankNameLeft(idx, p);
           const right = document.createElement('strong');
           right.textContent = `${p.lines || 0} 條線 / ${p.filled || 0} 格`;
           row.appendChild(left);
@@ -1163,7 +1241,11 @@
     document.getElementById('btn-show-mine-pool').onclick = () => {
       const results = Object.values(currentData.mineResults || {});
       const busted = results.filter((r) => r.status === 'busted');
-      const poolObjs = busted.map((p) => ({
+      // 若無人爆掉，自動取分數最低的最後兩名
+      const targetList = busted.length > 0
+        ? busted
+        : [...results].sort((a, b) => (a.score || 0) - (b.score || 0) || (b.hits || 0) - (a.hits || 0)).slice(0, 2);
+      const poolObjs = targetList.map((p) => ({
         id: p.id,
         teamId: p.teamId || '',
         teamName: p.teamName || '',
@@ -1172,14 +1254,47 @@
       }));
       const el = document.getElementById('punish-info-mine');
       if (!poolObjs.length) {
-        el.textContent = '目前沒有裂開 2 次的玩家，無人進入抽池！';
+        alert('目前尚無任何糖餅挑戰紀錄！');
         return;
       }
-      el.textContent = `已將 ${poolObjs.length} 位玩家展示到前台抽池，請按「開始抽 2 位！」`;
+      el.textContent = busted.length > 0
+        ? `已將 ${poolObjs.length} 位玩家展示到前台抽池，請按「開始抽 2 位！」`
+        : `無人爆掉！已將最後 ${poolObjs.length} 名展示到前台抽池`;
       roomRef.child('punishments/mine').set({
         type: 'mine_lottery_preview',
         title: '額頭吃餅乾懲罰',
         pool: poolObjs,
+        punishment: '額頭吃餅乾',
+        at: serverNow(),
+      });
+    };
+
+    document.getElementById('btn-punish-mine-last2').onclick = () => {
+      const results = Object.values(currentData.mineResults || {});
+      if (!results.length) {
+        alert('目前尚無任何糖餅挑戰紀錄！');
+        return;
+      }
+      const last2 = [...results]
+        .sort((a, b) => (a.score || 0) - (b.score || 0) || (b.hits || 0) - (a.hits || 0))
+        .slice(0, 2);
+      const playersMap = currentData.players || {};
+      const winners = last2.map((p) => {
+        const pl = playersMap[p.id] || {};
+        return {
+          id: p.id,
+          teamId: p.teamId || pl.teamId || '',
+          teamName: p.teamName || pl.teamName || '',
+          dept: p.dept || pl.dept || '',
+          nickname: p.nickname || pl.nickname || '???',
+        };
+      });
+      const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');
+      roomRef.child('punishments/mine').set({
+        type: 'mine_last2',
+        title: '額頭吃餅乾懲罰',
+        winners,
+        loserText,
         punishment: '額頭吃餅乾',
         at: serverNow(),
       });
@@ -1240,8 +1355,13 @@
         alert('目前尚未有玩家完成盲按 10 秒！');
         return;
       }
-      // 依誤差由大到小排序，取最後兩名
-      const sortedWorst = results.sort((a, b) => (b.diffMs || 0) - (a.diffMs || 0)).slice(0, 2);
+      // 依排行反向（超時 > 10 秒優先算最後，再依誤差由大到小），取最後兩名
+      const sortedWorst = results.sort((a, b) => {
+        const aOver = a.elapsedMs > 10000 ? 1 : 0;
+        const bOver = b.elapsedMs > 10000 ? 1 : 0;
+        if (aOver !== bOver) return bOver - aOver;
+        return (b.diffMs || 0) - (a.diffMs || 0);
+      }).slice(0, 2);
       const playersMap = currentData.players || {};
       const winners = sortedWorst.map((r) => {
         const p = playersMap[r.id] || {};
@@ -1267,6 +1387,10 @@
     document.getElementById('btn-punish-mine').onclick = () => {
       const results = Object.values(currentData.mineResults || {});
       const busted = results.filter((r) => r.status === 'busted');
+      // 若無人爆掉，自動取分數最低的最後兩名直接懲罰
+      const targetList = busted.length > 0
+        ? busted
+        : [...results].sort((a, b) => (a.score || 0) - (b.score || 0) || (b.hits || 0) - (a.hits || 0)).slice(0, 2);
       const playersMap = currentData.players || {};
       const toObj = (p) => {
         const pl = playersMap[p.id] || {};
@@ -1278,7 +1402,7 @@
           nickname: p.nickname || pl.nickname || '',
         };
       };
-      const poolObjs = busted.map(toObj);
+      const poolObjs = targetList.map(toObj);
       const poolNames = poolObjs.map((p) => [p.teamName, p.dept, p.nickname].filter(Boolean).join(' '));
       const el = document.getElementById('punish-info-mine');
       const shuffled = [...poolObjs];
@@ -1408,13 +1532,38 @@
 
       // 已加入玩家（含移除按鈕）
       document.getElementById('player-count').textContent = players.length;
+      const countBtnEl = document.getElementById('player-count-btn');
+      if (countBtnEl) countBtnEl.textContent = players.length;
+      const isLobby = !state.phase || state.phase === 'lobby';
+      const panelLobby = document.getElementById('panel-lobby');
+      const triggerWrap = document.getElementById('players-modal-trigger-wrap');
+      const backdropEl = document.getElementById('players-modal-backdrop');
+      const closeBtnEl = document.getElementById('btn-close-players-modal');
+      if (panelLobby && triggerWrap) {
+        if (isLobby) {
+          triggerWrap.classList.add('hidden');
+          if (backdropEl) backdropEl.classList.add('hidden');
+          if (closeBtnEl) closeBtnEl.classList.add('hidden');
+          panelLobby.classList.remove('hidden');
+          panelLobby.style.cssText = '';
+          window._playersModalOpen = false;
+        } else {
+          triggerWrap.classList.remove('hidden');
+          if (!window._playersModalOpen) {
+            panelLobby.classList.add('hidden');
+            if (backdropEl) backdropEl.classList.add('hidden');
+            if (closeBtnEl) closeBtnEl.classList.add('hidden');
+            panelLobby.style.cssText = '';
+          }
+        }
+      }
       const list = document.getElementById('player-list');
       list.innerHTML = '';
       if (!players.length) {
         list.innerHTML = '<span class="hint-text">尚未有玩家加入</span>';
       } else {
-        const TEAM_ORDER = { t1: 1, t2: 2, t3: 3, t4: 4 };
-        const TEAM_COLORS_MAP = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b', t4: '#7d5370' };
+        const TEAM_ORDER = { t1: 1, t2: 2, t3: 3 };
+        const TEAM_COLORS_MAP = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
         const sortedPlayers = [...players].sort((a, b) => (TEAM_ORDER[a.teamId] || 9) - (TEAM_ORDER[b.teamId] || 9));
         sortedPlayers.forEach((p) => {
           const chip = document.createElement('span');
@@ -1459,6 +1608,195 @@
         });
       }
     });
+
+    (function () {
+      const openBtn = document.getElementById('btn-open-players-modal');
+      const closeBtn = document.getElementById('btn-close-players-modal');
+      const backdrop = document.getElementById('players-modal-backdrop');
+      const panel = document.getElementById('panel-lobby');
+      if (!openBtn || !closeBtn || !backdrop || !panel) return;
+      backdrop.style.transition = 'opacity 0.24s ease';
+      const getFromButtonTransform = () => {
+        const rect = openBtn.getBoundingClientRect();
+        const bx = rect.left + rect.width / 2;
+        const by = rect.top + rect.height / 2;
+        const dx = bx - window.innerWidth / 2;
+        const dy = by - window.innerHeight / 2;
+        return `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.18)`;
+      };
+      const openModal = () => {
+        window._playersModalOpen = true;
+        backdrop.style.opacity = '0';
+        backdrop.classList.remove('hidden');
+        closeBtn.classList.remove('hidden');
+        panel.classList.remove('hidden');
+        const startTf = getFromButtonTransform();
+        panel.style.cssText = `position:fixed;left:50%;top:50%;transform-origin:center center;transform:${startTf};opacity:0;z-index:995;width:min(94vw,580px);max-height:76vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.36);margin:0;transition:none;`;
+        void panel.offsetWidth;
+        panel.style.transition = 'opacity 0.28s ease, transform 0.36s cubic-bezier(0.22,1,0.36,1)';
+        backdrop.style.opacity = '1';
+        panel.style.opacity = '1';
+        panel.style.transform = 'translate(-50%,-50%) scale(1)';
+      };
+      const closeModal = () => {
+        if (!window._playersModalOpen) return;
+        window._playersModalOpen = false;
+        backdrop.style.opacity = '0';
+        panel.style.opacity = '0';
+        panel.style.transform = getFromButtonTransform();
+        setTimeout(() => {
+          if (!window._playersModalOpen) {
+            backdrop.classList.add('hidden');
+            closeBtn.classList.add('hidden');
+            panel.classList.add('hidden');
+            panel.style.cssText = '';
+          }
+        }, 320);
+      };
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', closeModal);
+    })();
+
+    (function () {
+      const bindRankModal = (openId, closeId, backdropId, panelId) => {
+        const openBtn = document.getElementById(openId);
+        const closeBtn = document.getElementById(closeId);
+        const backdrop = document.getElementById(backdropId);
+        const panel = document.getElementById(panelId);
+        if (!openBtn || !closeBtn || !backdrop || !panel) return;
+        let isOpen = false;
+        const getFromBtn = () => {
+          const r = openBtn.getBoundingClientRect();
+          const dx = (r.left + r.width / 2) - window.innerWidth / 2;
+          const dy = (r.top + r.height / 2) - window.innerHeight / 2;
+          return `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.18)`;
+        };
+        const openModal = () => {
+          isOpen = true;
+          backdrop.style.opacity = '0';
+          backdrop.classList.remove('hidden');
+          panel.classList.remove('hidden');
+          panel.style.cssText = `position:fixed;left:50%;top:50%;transform-origin:center center;transform:${getFromBtn()};opacity:0;z-index:995;width:min(94vw,560px);max-height:76vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.36);margin:0;transition:none;`;
+          void panel.offsetWidth;
+          panel.style.transition = 'opacity 0.28s ease, transform 0.36s cubic-bezier(0.22,1,0.36,1)';
+          backdrop.style.opacity = '1';
+          panel.style.opacity = '1';
+          panel.style.transform = 'translate(-50%,-50%) scale(1)';
+        };
+        const closeModal = () => {
+          if (!isOpen) return;
+          isOpen = false;
+          backdrop.style.opacity = '0';
+          panel.style.opacity = '0';
+          panel.style.transform = getFromBtn();
+          setTimeout(() => {
+            if (!isOpen) {
+              backdrop.classList.add('hidden');
+              panel.classList.add('hidden');
+              panel.style.cssText = 'margin:0;';
+            }
+          }, 320);
+        };
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+      };
+      bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
+      bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
+    })();
+
+    (function () {
+      const openBtn = document.getElementById('btn-open-mine-rank-modal');
+      const closeBtn = document.getElementById('btn-close-mine-rank-modal');
+      const backdrop = document.getElementById('mine-rank-modal-backdrop');
+      const panel = document.getElementById('mine-rank-modal');
+      if (!openBtn || !closeBtn || !backdrop || !panel) return;
+      let isOpen = false;
+      const getFromBtn = () => {
+        const r = openBtn.getBoundingClientRect();
+        const dx = (r.left + r.width / 2) - window.innerWidth / 2;
+        const dy = (r.top + r.height / 2) - window.innerHeight / 2;
+        return `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.18)`;
+      };
+      const openModal = () => {
+        isOpen = true;
+        backdrop.style.opacity = '0';
+        backdrop.classList.remove('hidden');
+        panel.classList.remove('hidden');
+        panel.style.cssText = `position:fixed;left:50%;top:50%;transform-origin:center center;transform:${getFromBtn()};opacity:0;z-index:995;width:min(94vw,560px);max-height:76vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.36);margin:0;transition:none;`;
+        void panel.offsetWidth;
+        panel.style.transition = 'opacity 0.28s ease, transform 0.36s cubic-bezier(0.22,1,0.36,1)';
+        backdrop.style.opacity = '1';
+        panel.style.opacity = '1';
+        panel.style.transform = 'translate(-50%,-50%) scale(1)';
+      };
+      const closeModal = () => {
+        if (!isOpen) return;
+        isOpen = false;
+        backdrop.style.opacity = '0';
+        panel.style.opacity = '0';
+        panel.style.transform = getFromBtn();
+        setTimeout(() => {
+          if (!isOpen) {
+            backdrop.classList.add('hidden');
+            panel.classList.add('hidden');
+            panel.style.cssText = 'margin:0;';
+          }
+        }, 320);
+      };
+      openBtn.addEventListener('click', openModal);
+      closeBtn.addEventListener('click', closeModal);
+      backdrop.addEventListener('click', closeModal);
+    })();
+
+    (function () {
+      const bindRankModal = (openId, closeId, backdropId, panelId) => {
+        const openBtn = document.getElementById(openId);
+        const closeBtn = document.getElementById(closeId);
+        const backdrop = document.getElementById(backdropId);
+        const panel = document.getElementById(panelId);
+        if (!openBtn || !closeBtn || !backdrop || !panel) return;
+        let isOpen = false;
+        const getFromBtn = () => {
+          const r = openBtn.getBoundingClientRect();
+          const dx = (r.left + r.width / 2) - window.innerWidth / 2;
+          const dy = (r.top + r.height / 2) - window.innerHeight / 2;
+          return `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.18)`;
+        };
+        const openModal = () => {
+          isOpen = true;
+          backdrop.style.opacity = '0';
+          backdrop.classList.remove('hidden');
+          panel.classList.remove('hidden');
+          panel.style.cssText = `position:fixed;left:50%;top:50%;transform-origin:center center;transform:${getFromBtn()};opacity:0;z-index:995;width:min(94vw,560px);max-height:76vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.36);margin:0;transition:none;`;
+          void panel.offsetWidth;
+          panel.style.transition = 'opacity 0.28s ease, transform 0.36s cubic-bezier(0.22,1,0.36,1)';
+          backdrop.style.opacity = '1';
+          panel.style.opacity = '1';
+          panel.style.transform = 'translate(-50%,-50%) scale(1)';
+        };
+        const closeModal = () => {
+          if (!isOpen) return;
+          isOpen = false;
+          backdrop.style.opacity = '0';
+          panel.style.opacity = '0';
+          panel.style.transform = getFromBtn();
+          setTimeout(() => {
+            if (!isOpen) {
+              backdrop.classList.add('hidden');
+              panel.classList.add('hidden');
+              panel.style.cssText = 'margin:0;';
+            }
+          }, 320);
+        };
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        backdrop.addEventListener('click', closeModal);
+      };
+      bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
+      bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
+    })();
   </script>
 </body>
 </html>

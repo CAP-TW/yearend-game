@@ -32,27 +32,76 @@
       font-size: 0.92rem;
       margin-bottom: 18px;
     }
-    .draw-btn {
-      background: #111111;
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      border-radius: 999px;
-      padding: 12px 28px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      cursor: pointer;
-      touch-action: manipulation;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
-      transition: transform 0.15s ease, background 0.15s ease;
+    .fate-card-scene {
+      position: relative;
     }
-    .draw-btn:hover {
-      background: #222222;
-      transform: translateY(-2px);
+    .tap-hint-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .draw-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      transform: none;
+    .tap-hint-wrap.is-hidden {
+      opacity: 0;
+      transform: translateY(6px);
+      visibility: hidden;
+    }
+    .tap-ripple {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tap-ripple-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.78);
+      box-shadow: 0 0 12px rgba(237, 27, 118, 0.25);
+      opacity: 0;
+      animation: tapRippleExpand 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .tap-ripple-ring:nth-child(2) {
+      animation-delay: 0.65s;
+    }
+    .tap-ripple-ring:nth-child(3) {
+      animation-delay: 1.3s;
+    }
+    .tap-ripple-core {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22), 0 0 14px rgba(237, 27, 118, 0.45);
+      animation: tapCorePulse 2.4s ease-in-out infinite;
+    }
+    @keyframes tapRippleExpand {
+      0% {
+        transform: scale(0.28);
+        opacity: 0.9;
+      }
+      70% {
+        opacity: 0.25;
+      }
+      100% {
+        transform: scale(1.18);
+        opacity: 0;
+      }
+    }
+    @keyframes tapCorePulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.9; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .tap-hint-text {
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: rgba(255, 255, 255, 0.86);
     }
     .draw-back {
       display: inline-block;
@@ -101,8 +150,14 @@
       </div>
     </div>
 
-    <div style="margin-top: 16px;">
-      <button type="button" id="btn-draw-card" class="draw-btn">抽取命運交換卡</button>
+    <div class="tap-hint-wrap" id="tap-hint">
+      <div class="tap-ripple" aria-hidden="true">
+        <span class="tap-ripple-ring"></span>
+        <span class="tap-ripple-ring"></span>
+        <span class="tap-ripple-ring"></span>
+        <span class="tap-ripple-core"></span>
+      </div>
+      <div class="tap-hint-text">輕觸卡牌抽取</div>
     </div>
   </div>
 
@@ -118,7 +173,7 @@
     const roomRef = db.ref('yearend');
 
     const fateCard = document.getElementById('fate-card');
-    const btnDraw = document.getElementById('btn-draw-card');
+    const tapHint = document.getElementById('tap-hint');
     const resultDept = document.getElementById('fate-result-dept');
     const resultName = document.getElementById('fate-result-name');
 
@@ -136,8 +191,7 @@
       resultDept.style.display = card.dept ? 'inline-flex' : 'none';
       resultName.textContent = card.nickname || '???';
       fateCard.classList.add('flipped');
-      btnDraw.textContent = '已抽取命運交換卡';
-      btnDraw.disabled = true;
+      if (tapHint) tapHint.classList.add('is-hidden');
     }
 
     roomRef.on('value', (snap) => {
@@ -174,7 +228,6 @@
       }
     }
 
-    btnDraw.addEventListener('click', doDraw);
     fateCard.addEventListener('click', () => {
       if (!mySavedCard) doDraw();
       else fateCard.classList.toggle('flipped');

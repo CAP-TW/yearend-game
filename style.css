@@ -29,6 +29,18 @@
 html,
 body {
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+body:has(#punish-modal:not(.hidden)),
+body:has(#fate-popup-modal:not(.hidden)) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+#punish-modal,
+#fate-popup-modal {
+  overscroll-behavior: contain;
 }
 
 img {
@@ -60,7 +72,7 @@ body {
 }
 
 body.phase-draw-bg {
-  background: #a34347 !important;
+  background-color: #a34347 !important;
 }
 
 body.phase-draw-bg #partyCanvas {
@@ -73,8 +85,8 @@ body.phase-draw-bg #partyCanvas {
   position: relative;
   z-index: 10;
   perspective: 900px;
-  width: 240px;
-  height: 340px;
+  width: 280px;
+  height: 396px;
   margin: 16px auto;
   touch-action: none;
   cursor: grab;
@@ -289,12 +301,13 @@ body.phase-draw-bg #partyCanvas {
 #fate-popup-card #my-nickname .dept-pill,
 .fate-card-owner .dept-pill {
   font-size: 0.78rem !important;
-  padding: 0 9px !important;
+  padding: 0 9px 2px !important;
   line-height: 1;
   height: 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transform: translateY(1.5px) !important;
 }
 
 .fate-status-row {
@@ -311,6 +324,7 @@ body.phase-draw-bg #partyCanvas {
   border-radius: 50%;
   flex: 0 0 11px;
   display: inline-block;
+  transform: translateY(0.5px);
 }
 
 .fate-status-dot.active {
@@ -474,12 +488,22 @@ select option {
   min-width: 0;
 }
 
+.join-name-row input[type="text"]::placeholder,
+.join-name-row select:invalid {
+  color: #888888;
+  opacity: 1;
+}
+
 .card {
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 16px;
+}
+
+#game-section > .card {
+  margin-bottom: 0;
 }
 
 .badge {
@@ -848,7 +872,11 @@ select option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 24px;
+  width: 28px;
+  min-width: 28px;
+  text-align: center;
+  line-height: 1;
+  transform: translateY(-2px);
   font-family: "Open24DisplayNum", "Noto Sans TC", sans-serif;
   font-size: 1.35rem;
   font-weight: 700;
@@ -868,9 +896,10 @@ select option {
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  height: 22px;
+  padding: 0 8px;
   border-radius: 999px;
-  line-height: 1.1;
+  line-height: 1;
   vertical-align: middle;
   transform: translateY(-1.5px);
   white-space: nowrap;
@@ -889,9 +918,10 @@ select option {
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  height: 22px;
+  padding: 0 8px;
   border-radius: 999px;
-  line-height: 1.1;
+  line-height: 1;
   vertical-align: middle;
   white-space: nowrap;
 }
@@ -916,8 +946,9 @@ select option {
   }
   .rank-badge,
   .mine-status-tag {
-    display: table;
-    margin-left: 32px !important;
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0 !important;
     margin-top: 0 !important;
   }
 }
@@ -925,8 +956,8 @@ select option {
 /* 組別計分板 */
 .scoreboard {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 16px;
 }
 
@@ -1190,9 +1221,10 @@ select option {
   font-size: 2.3rem;
   font-weight: 800;
   letter-spacing: 0.14em;
+  line-height: 1.05;
   color: var(--accent);
   text-align: center;
-  margin: 8px 0;
+  margin: 2px 0 6px;
 }
 
 .tug-multi-list {
@@ -1377,10 +1409,12 @@ select option {
   70% { transform: translateX(-4px) rotate(-2deg); }
 }
 
-.mine-stone-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .mine-stone-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-2px);
+  }
 }
 
 .mine-stone-btn:active:not(:disabled) {

@@ -50,7 +50,7 @@
 
       <!-- 階段：等待大廳 -->
       <div id="phase-lobby" class="card center">
-        <div class="badge">⏳ 等待大廳</div>
+        <div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./lobby-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />等待大廳</div>
         <h2>等待主持人開始遊戲…</h2>
         <p class="hint-text">目前已有 <span id="lobby-count">0</span> 人加入</p>
         <div id="lobby-players" class="lobby-team-groups"></div>
@@ -58,7 +58,7 @@
 
       <!-- 階段：盲按 10 秒 -->
       <div id="phase-blind10" class="card hidden">
-        <div class="center"><div class="badge">⏱️ 盲按 10 秒</div></div>
+        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./blind10-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />盲按 10 秒</div></div>
         <h2 class="center">挑戰最接近 10.00 秒！</h2>
         <p class="hint-text">按下「開始計時」後畫面會全黑並在背景計時，覺得 10 秒到了就點一下螢幕！</p>
 
@@ -80,7 +80,7 @@
 
       <!-- 階段：狂點螢幕拔河 -->
       <div id="phase-tug" class="card hidden">
-        <div class="center"><div class="badge">💪 狂點拔河</div></div>
+        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./tug-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />狂點拔河</div></div>
         <div id="tug-player-timer" class="tug-timer">等待主持人開始</div>
         <div id="tug-player-bars" class="tug-multi-list"></div>
         <div id="tug-player-result" class="answer-box hidden"></div>
@@ -96,7 +96,7 @@
 
       <!-- 階段：糖餅挑戰（原貪婪礦坑） -->
       <div id="phase-mine" class="card hidden">
-        <div class="center"><div class="badge">🍭 貪婪糖餅</div></div>
+        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><span style="width:24px;height:24px;display:inline-block;background:url('./dalgona-whole.svg') 0% 0%/400% 100% no-repeat;flex:0 0 auto;"></span>貪婪糖餅</div></div>
         <h2 class="center" style="font-size: 1.2rem;">挑一塊糖餅剝離，見好就收！</h2>
         <p class="hint-text center" style="font-size: 0.92rem;">每輪四塊糖餅藏有得分或裂開，裂開 2 次就歸零出局！</p>
 
@@ -125,7 +125,7 @@
 
           <div id="mine-feedback" class="mine-feedback"></div>
 
-          <button id="btn-mine-cashout" class="btn gold" style="width: 100%; font-size: 1.1rem; line-height: 1.35;">💰 見好就收<br /><span style="font-size: 0.85rem; font-weight: 500; opacity: 0.88;">鎖定目前分數</span></button>
+          <button id="btn-mine-cashout" class="btn gold" style="width: 100%; font-size: 1.1rem; line-height: 1.35;"><span style="display:inline-flex;align-items:center;justify-content:center;gap:6px;"><img src="./cashout-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />見好就收</span><br /><span style="font-size: 0.85rem; font-weight: 500; opacity: 0.88;">鎖定目前分數</span></button>
         </div>
 
         <div id="mine-ended-box" class="answer-box hidden"></div>
@@ -149,7 +149,7 @@
       <!-- 階段：破冰賓果 3x3 -->
       <div id="phase-bingo" class="card hidden">
         <div class="center">
-          <div class="badge">🎯 破冰賓果 3×3</div>
+          <div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />破冰賓果 3×3</div>
           <div id="bingo-player-timer" class="tug-timer">05:00</div>
           <div class="bingo-code-box">你的編號：<span id="bingo-my-code">---</span></div>
           <div class="bingo-help-wrap">
@@ -279,22 +279,48 @@
             50% { transform: scale(1.14); opacity: 1; }
           }
           #phase-draw .tap-hint-caption {
-            margin-top: 12px;
+            margin-top: 8px;
             font-size: 0.84rem;
             font-weight: 600;
             letter-spacing: 0.18em;
             color: rgba(85, 85, 85, 0.78);
+            height: 22px;
+            line-height: 22px;
             transition: opacity 0.3s ease;
           }
           #phase-draw .tap-hint-caption.is-hidden {
             opacity: 0;
             visibility: hidden;
-            height: 0;
-            margin-top: 0;
-            overflow: hidden;
+          }
+          body.phase-draw-bg .container {
+            padding-bottom: 18px !important;
+          }
+          #phase-draw .fate-card-scene {
+            margin-bottom: 8px !important;
           }
         </style>
-        <div class="tap-hint-caption" id="p-tap-caption">輕觸卡牌抽取</div>
+        <div class="tap-hint-caption" id="p-tap-caption" style="margin-top: 8px; margin-bottom: 0; line-height: 22px; transform: translateY(10px); transition: opacity 0.25s ease;">輕觸卡牌抽取</div>
+      </div>
+
+      <!-- 階段：123 木頭人 -->
+      <div id="phase-rlgl" class="card hidden">
+        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;">🚦 123 木頭人</div></div>
+        <div id="rlgl-light-banner" style="background:#111111;color:#ffffff;border-radius:14px;padding:16px 12px;margin:12px 0;text-align:center;transition:background 0.2s;">
+          <div id="rlgl-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:132px;margin:0 auto 6px;"><img id="rlgl-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));" /></div>
+          <div id="rlgl-status-text" style="font-size:1.35rem;font-weight:900;letter-spacing:0.05em;">等待主持人開始…</div>
+          <div id="rlgl-timer" style="font-family:'Open24DisplayNum',monospace;font-size:1.85rem;margin-top:2px;">60</div>
+        </div>
+        <div style="text-align:left;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;margin-bottom:4px;">
+            <span>我的距離</span>
+            <span id="rlgl-dist-text">0.0m</span>
+          </div>
+          <div id="rlgl-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
+        </div>
+        <button id="btn-rlgl-run" class="tug-tap-btn" style="background:#0e9f88;box-shadow:0 8px 0 #097062;margin-top:4px;" disabled>往前衝！</button>
+        <p id="rlgl-hint" class="hint-text center" style="margin-top:10px;margin-bottom:0;">綠燈時狂點前進，紅燈時立刻停手！</p>
+        <h3 style="color:var(--accent);font-size:1.05rem;margin-top:16px;">即時前 5 名</h3>
+        <div id="rlgl-top5" class="ranking-list"></div>
       </div>
 
       <!-- 階段：結束畫面 -->
@@ -306,7 +332,7 @@
       </div>
     </div>
 
-    <div id="player-logout-wrap" class="center hidden" style="display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;">
+    <div id="player-logout-wrap" class="center hidden" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
       <button type="button" id="btn-logout-player" class="back-link hidden" style="background:none;border:none;cursor:pointer;">修改部門 / 暱稱</button>
       <a id="btn-back-home" class="back-link hidden" href="./index.html">← 返回首頁</a>
     </div>
@@ -358,7 +384,7 @@
       </div>
       <div id="punish-swaps-list" class="ranking-list hidden" style="margin: 0 0 12px;"></div>
       <div id="punish-fate-choice" class="hidden" style="background: #fff5f8; border: 2px solid #ed1b76; border-radius: 12px; padding: 12px; margin-bottom: 12px;">
-        <div style="font-size: 0.9rem; font-weight: 700; color: #ed1b76; margin-bottom: 8px;">🃏 你有未使用的命運交換卡！</div>
+        <div style="font-size: 0.9rem; font-weight: 700; color: #ed1b76; margin-bottom: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px;"><img src="./draw-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" />你有未使用的命運交換卡！</div>
         <div id="punish-fate-target" class="hint-text" style="font-size: 0.88rem; margin-bottom: 10px;"></div>
         <div class="btn-row" style="margin-top: 0; flex-wrap: nowrap;">
           <button type="button" id="btn-fate-use" class="btn danger" style="flex: 1; padding: 8px 10px; font-size: 0.9rem;">使用交換卡</button>
@@ -448,9 +474,9 @@
     const serverNow = () => Date.now() + serverTimeOffset;
 
     const TEAM_NAMES = {
-      t1: '第 1 組',
-      t2: '第 2 組',
-      t3: '第 3 組',
+      t1: '圓形隊',
+      t2: '三角隊',
+      t3: '方形隊',
     };
 
     const joinSection = document.getElementById('join-section');
@@ -500,6 +526,7 @@
     const phaseMine = document.getElementById('phase-mine');
     const phaseBingo = document.getElementById('phase-bingo');
     const phaseEnded = document.getElementById('phase-ended');
+    const phaseRlgl = document.getElementById('phase-rlgl');
 
     // === 命運交換卡：右下角懸浮按鈕（隨機 ○ / △ / □） ===
     const OVERDRIVE_DEMOS = {
@@ -854,7 +881,7 @@
       });
       minePlayArea.classList.add('hidden');
       mineEndedBox.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.35;">
-        <div style="font-size:1.1rem;font-weight:800;">💰 見好就收！</div>
+        <div style="font-size:1.1rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><img src="./cashout-icon.svg" alt="" style="width:22px;height:22px;display:inline-block;" />見好就收！</div>
         <div style="font-size:1rem;font-weight:700;">已將 ${mineScore} 分加進 ${myInfo.teamName}</div>
         <div style="font-size:0.86rem;opacity:0.75;">共挑戰 ${mineHits} 次</div>
       </div>`;
@@ -864,7 +891,7 @@
 
     const btnTugTap = document.getElementById('btn-tug-tap');
     const tugMyTapsEl = document.getElementById('tug-my-taps');
-    const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+    const TEAM_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
     let tugStartAt = 0;
     let tugEndAt = 0;
     let tugCanTap = false;
@@ -1089,7 +1116,7 @@
         const modal = document.getElementById('team-draw-modal');
         const nameEl = document.getElementById('team-draw-name');
         const subEl = document.getElementById('team-draw-sub');
-        const TEAM_COLORS_LOCAL = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+        const TEAM_COLORS_LOCAL = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
         modal.classList.remove('hidden');
         subEl.textContent = '正在為你分配隊伍…';
 
@@ -1169,8 +1196,8 @@
         const t = (teamsObj && teamsObj[id]) || { name: TEAM_NAMES[id], score: 0 };
         const card = document.createElement('div');
         card.className = 'score-card';
-        card.innerHTML = `<div class="team-name"></div><div class="team-score"></div>`;
-        card.querySelector('.team-name').textContent = t.name;
+        card.innerHTML = `<div class="team-name" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;"><span class="guard-icon ${id}" style="width:36px;height:36px;"></span><span style="white-space:nowrap;font-size:0.86rem;font-weight:700;"></span></div><div class="team-score" style="margin-top:2px;"></div>`;
+        card.querySelector('.team-name span:last-child').textContent = t.name;
         card.querySelector('.team-score').textContent = t.score || 0;
         scoreboardEl.appendChild(card);
       });
@@ -1297,7 +1324,7 @@
       const myFateCard = (data.fateCards && playerId && data.fateCards[playerId]) || null;
       window.myFateCard = myFateCard;
       fateFab.classList.toggle('hidden', !myFateCard || state.phase === 'draw');
-      const showLogout = state.phase === 'draw' || state.phase === 'lobby' || !state.phase;
+      const showLogout = state.phase === 'lobby' || !state.phase;
       btnLogoutPlayer.classList.toggle('hidden', !showLogout);
       const backHomeEl = document.getElementById('btn-back-home');
       if (backHomeEl) backHomeEl.classList.toggle('hidden', state.phase !== 'lobby' && !!state.phase);
@@ -1336,7 +1363,10 @@
         pFateCardEl.style.transform = '';
         pFateCardEl.classList.remove('flipped');
         if (pTapHintEl) pTapHintEl.classList.remove('is-hidden');
-        if (pTapCaptionEl) pTapCaptionEl.classList.remove('is-hidden');
+        if (pTapCaptionEl) {
+          pTapCaptionEl.textContent = '輕觸卡牌抽取';
+          pTapCaptionEl.classList.remove('is-hidden');
+        }
       }
       const buildDerangement = (list) => {
         if (list.length < 2) return null;
@@ -1416,12 +1446,14 @@
           ...swapsArr.map((sw) => ({
             kind: 'swap',
             at: sw.at || 0,
-            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;"><span style="flex:0 0 auto;">🃏</span><div style="line-height:1.6;"><div>${formatDeptNick(sw.from)} 使用交換卡</div><div>→ 改由 ${formatDeptNick(sw.to)} 代替</div></div></div>`,
+            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./draw-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.6;word-break:break-word;white-space:normal;"><div>${formatDeptNick(sw.from)} 使用交換卡</div><div>→ 改由 ${formatDeptNick(sw.to)} 代替</div></div></div>`,
           })),
           ...keepsArr.map((kp) => ({
             kind: 'keep',
             at: kp.at || 0,
-            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;"><span style="flex:0 0 auto;">💚</span><div style="line-height:1.6;">${formatDeptNick(kp.who)} 選擇保留交換卡</div></div>`,
+            html: el.id === 'punish-swaps-list'
+              ? `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.5;word-break:break-word;white-space:normal;">${formatDeptNick(kp.who)} 選擇保留交換卡</div></div>`
+              : `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.5;word-break:break-word;white-space:normal;"><div>${formatDeptNick(kp.who)}</div><div>選擇保留交換卡</div></div></div>`,
           })),
         ].sort((a, b) => a.at - b.at);
         if (merged.length > 0) {
@@ -1778,7 +1810,7 @@
               </div>`;
             maybeShowFateChoice();
           } else if (activePunish.type === 'fate_swap') {
-            badgeEl.textContent = '🃏 命運交換！';
+            badgeEl.innerHTML = '<img src="./draw-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;vertical-align:middle;margin-right:4px;" />命運交換！';
             poolEl.classList.add('hidden');
             punishLoserEl.textContent = `對象：${activePunish.loserText}`;
             punishResultEl.style.color = '#ed1b76';
@@ -1903,6 +1935,7 @@
       window.__lastPhase = state.phase;
 
       phaseLobby.classList.toggle('hidden', state.phase !== 'lobby');
+      phaseRlgl.classList.toggle('hidden', state.phase !== 'rlgl');
       phaseBlind10.classList.toggle('hidden', state.phase !== 'blind10');
       phaseTug.classList.toggle('hidden', state.phase !== 'tug');
       phaseMine.classList.toggle('hidden', state.phase !== 'mine');
@@ -2019,7 +2052,7 @@
 
         tugStartAt = tug.startAt || 0;
         tugEndAt = tug.endAt || 0;
-        const TEAM_SHADOWS = { t1: '#965829', t2: '#355066', t3: '#1f594c' };
+        const TEAM_SHADOWS = { t1: '#097062', t2: '#b5510e', t3: '#0c3682' };
         btnTugTap.style.background = TEAM_COLORS[myInfo.teamId] || '#fb6b01';
         btnTugTap.style.boxShadow = `0 8px 0 ${TEAM_SHADOWS[myInfo.teamId] || '#c94e00'}`;
 
@@ -2168,7 +2201,7 @@
           } else if (mineStatus === 'cashed_out') {
             minePlayArea.classList.add('hidden');
             mineEndedBox.innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;line-height:1.35;">
-              <div style="font-size:1.1rem;font-weight:800;">💰 見好就收！</div>
+              <div style="font-size:1.1rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;"><img src="./cashout-icon.svg" alt="" style="width:22px;height:22px;display:inline-block;" />見好就收！</div>
               <div style="font-size:1rem;font-weight:700;">鎖定 ${mineScore} 分</div>
               <div style="font-size:0.86rem;opacity:0.75;">共挑戰 ${mineHits} 次</div>
             </div>`;
@@ -2207,10 +2240,10 @@
             tag.className = 'mine-status-tag';
             if (p.status === 'playing') {
               tag.classList.add('mine-status-playing');
-              tag.textContent = '⛏️ 還在賭';
+              tag.innerHTML = '<img src="./gambling-icon.svg" alt="" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:3px;" />還在賭';
             } else if (p.status === 'cashed_out') {
               tag.classList.add('mine-status-cashed');
-              tag.textContent = '💰 已收手';
+              tag.innerHTML = '<img src="./cashout-icon.svg" alt="" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:3px;" />已收手';
             } else {
               tag.classList.add('mine-status-busted');
               tag.textContent = '💥 爆掉';
@@ -2612,11 +2645,184 @@
       }
     });
   </script>
+  <div id="rlgl-cd-overlay" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,0.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;pointer-events:none;">
+    <div id="rlgl-cd-num" style="font-family:'Open24DisplayNum',monospace;font-size:clamp(7rem,32vw,14rem);font-weight:900;color:#ed1b76;line-height:1;text-shadow:0 0 40px rgba(237,27,118,0.65);">3</div>
+    <div style="font-size:1.3rem;font-weight:800;margin-top:12px;letter-spacing:0.15em;">123 木頭人 準備！</div>
+  </div>
   <script>
     // 禁止手機長按跳出儲存圖片 / 複製選單（保留輸入框正常操作）
     document.addEventListener('contextmenu', (e) => {
       if (!e.target.closest('input, textarea, select')) e.preventDefault();
     });
+
+    // === 123 木頭人（內建關卡邏輯） ===
+    (() => {
+      const rlglRef = firebase.database().ref('yearend/rlgl');
+      const GOAL_M = Infinity, STEP_M = 1.5;
+      const TEAM_COLORS_RL = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      const TEAM_SHADOWS_RL = { t1: '#097062', t2: '#b5510e', t3: '#0c3682' };
+      let rState = { status: 'waiting', light: 'green', endAt: 0 };
+      let myDist = 0, myStatus = 'running', lastPush = 0;
+      const banner = document.getElementById('rlgl-light-banner');
+      const statusText = document.getElementById('rlgl-status-text');
+      const timerEl = document.getElementById('rlgl-timer');
+      const distText = document.getElementById('rlgl-dist-text');
+      const distBar = document.getElementById('rlgl-dist-bar');
+      const btnRun = document.getElementById('btn-rlgl-run');
+      const hintEl = document.getElementById('rlgl-hint');
+      const getMe = () => {
+        try { const m = JSON.parse(localStorage.getItem('cap2027_player') || 'null'); if (m && m.id) return m; } catch (_) {}
+        return null;
+      };
+      const pushProg = (force = false) => {
+        const me = getMe(); if (!me) return;
+        const now = Date.now();
+        if (!force && now - lastPush < 180) return;
+        lastPush = now;
+        const payload = { nickname: me.nickname, dept: me.dept || '', teamId: me.teamId || '', teamName: me.teamName || '', dist: myDist, status: myStatus };
+        if (myStatus === 'finished') payload.finishedAt = now;
+        rlglRef.child(`progress/${me.id}`).set(payload);
+      };
+      const setDollFrame = (targetIdx) => {
+        const img = document.getElementById('rlgl-doll-img');
+        if (!img) return;
+        const cur = Number(img.dataset.frame || 1);
+        if (cur === targetIdx) return;
+        if (window.__dollAnimTimer) clearInterval(window.__dollAnimTimer);
+        let step = cur;
+        const dir = targetIdx > cur ? 1 : -1;
+        const speed = dir > 0 ? 18 : 65; // 轉過來快、轉回去正常
+        window.__dollAnimTimer = setInterval(() => {
+          step += dir;
+          img.src = `./doll-${step}.png`;
+          img.dataset.frame = String(step);
+          if (step === targetIdx) {
+            clearInterval(window.__dollAnimTimer);
+            window.__dollAnimTimer = null;
+          }
+        }, speed);
+      };
+      const updateRlglUI = () => {
+        const me = getMe();
+        const tid = (me && me.teamId) || 't1';
+        distText.textContent = `${myDist.toFixed(1)}m`;
+        if (myStatus === 'out') {
+          setDollFrame(5);
+          banner.style.background = '#991b1b'; statusText.textContent = '💥 違規淘汰！';
+          btnRun.disabled = true; btnRun.textContent = '已淘汰'; btnRun.style.background = '#9ca3af'; btnRun.style.boxShadow = 'none';
+          hintEl.textContent = '紅燈時動了！等待下一局重置。'; return;
+        }
+        if (myStatus === 'finished') {
+          setDollFrame(1);
+          banner.style.background = '#0e9f88'; statusText.textContent = '🏁 抵達終點！';
+          btnRun.disabled = true; btnRun.textContent = '已過關！'; btnRun.style.background = '#0e9f88'; btnRun.style.boxShadow = 'none';
+          hintEl.textContent = '恭喜成功抵達 60m 終點！'; return;
+        }
+        if (rState.status === 'waiting') {
+          setDollFrame(1);
+          banner.style.background = '#111111'; statusText.textContent = '等待主持人開始…'; timerEl.textContent = '60';
+          btnRun.disabled = true; btnRun.textContent = '準備中';
+        } else if (rState.status === 'ended') {
+          setDollFrame(5);
+          banner.style.background = '#334155'; statusText.textContent = '時間到！'; timerEl.textContent = '0';
+          btnRun.disabled = true; btnRun.textContent = '遊戲結束';
+        } else if (rState.light === 'warning') {
+          setDollFrame(3);
+          banner.style.background = '#d97706'; statusText.textContent = '⚠️ 正在轉頭！準備停';
+          btnRun.disabled = false; btnRun.textContent = '快停下來！'; btnRun.style.background = '#d97706'; btnRun.style.boxShadow = '0 8px 0 #b45309';
+        } else if (rState.light === 'red') {
+          setDollFrame(5);
+          banner.style.background = '#dc2626'; statusText.textContent = '🔴 紅燈停！不許動';
+          btnRun.disabled = false; btnRun.textContent = '停住！！'; btnRun.style.background = '#dc2626'; btnRun.style.boxShadow = '0 8px 0 #991b1b';
+        } else {
+          setDollFrame(1);
+          banner.style.background = '#0e9f88'; statusText.textContent = '🟢 綠燈前進！';
+          btnRun.disabled = false; btnRun.textContent = '往前衝！';
+          btnRun.style.background = TEAM_COLORS_RL[tid] || '#0e9f88';
+          btnRun.style.boxShadow = `0 8px 0 ${TEAM_SHADOWS_RL[tid] || '#097062'}`;
+        }
+      };
+      btnRun.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (rState.status !== 'running' || myStatus !== 'running') return;
+        if (rState.light === 'red') {
+          myStatus = 'out';
+          if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+          pushProg(true); updateRlglUI(); return;
+        }
+        myDist = myDist + STEP_M;
+        pushProg(false);
+        updateRlglUI();
+      });
+      setInterval(() => {
+        const cdEl = document.getElementById('rlgl-cd-overlay');
+        const cdNum = document.getElementById('rlgl-cd-num');
+        if (rState.status === 'countdown') {
+          const left = Math.max(1, Math.ceil(((rState.goAt || 0) - Date.now()) / 1000));
+          if (cdEl) cdEl.classList.remove('hidden');
+          if (cdNum) cdNum.textContent = String(left);
+          return;
+        }
+        if (cdEl) cdEl.classList.add('hidden');
+        if (rState.status === 'running') timerEl.textContent = String(Math.max(0, Math.ceil(((rState.endAt || 0) - Date.now()) / 1000)));
+      }, 150);
+      rlglRef.on('value', (snap) => {
+        const val = snap.val() || {};
+        const nextState = val.state || { status: 'waiting', light: 'green', endAt: 0 };
+        const progress = val.progress || {};
+        const me = getMe();
+        if (me && !progress[me.id] && nextState.status === 'waiting') { myDist = 0; myStatus = 'running'; }
+        rState = nextState;
+        updateRlglUI();
+        // 渲染三組總進度
+        const teamBarsEl = document.getElementById('rlgl-team-bars');
+        if (teamBarsEl) {
+          const teamTotals = { t1: 0, t2: 0, t3: 0 };
+          const teamNamesRl = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+          Object.values(progress).forEach((p) => {
+            if (p.status === 'out') return;
+            if (p.teamId && teamTotals[p.teamId] !== undefined) teamTotals[p.teamId] += (p.dist || 0);
+          });
+          const maxT = Math.max(0, teamTotals.t1, teamTotals.t2, teamTotals.t3);
+          teamBarsEl.innerHTML = ['t1', 't2', 't3'].map((tid) => {
+            const val = teamTotals[tid];
+            const pct = maxT > 0 ? Math.max(3, (val / maxT) * 100) : 0;
+            const lead = maxT > 0 && val === maxT ? '👑 ' : '';
+            const c = TEAM_COLORS_RL[tid];
+            return `<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;"><span class="team-pill" style="background:${c};color:#fff;font-size:0.78rem;height:22px;padding:0 8px;line-height:1;display:inline-flex;align-items:center;">${teamNamesRl[tid]}</span><span style="color:${c};font-weight:800;font-size:0.9rem;">${lead}${val.toFixed(1)}m</span></div><div style="width:100%;height:14px;background:rgba(0,0,0,0.08);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${c};border-radius:999px;transition:width 0.15s;"></div></div></div>`;
+          }).join('');
+        }
+        const top5El = document.getElementById('rlgl-top5');
+        const sorted = Object.entries(progress).map(([id, p]) => ({ id, ...p })).sort((a, b) => {
+          const rk = (x) => x.status === 'finished' ? 0 : x.status === 'running' ? 1 : 2;
+          if (rk(a) !== rk(b)) return rk(a) - rk(b);
+          return a.status === 'finished' ? (a.finishedAt || 0) - (b.finishedAt || 0) : (b.dist || 0) - (a.dist || 0);
+        }).slice(0, 5);
+        top5El.innerHTML = sorted.length ? '' : '<div class="hint-text center" style="margin:0;">尚未有人開始奔跑</div>';
+        const teamNamesRlTop = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+        sorted.forEach((p, idx) => {
+          const bg = TEAM_COLORS_RL[p.teamId] || '#64748b';
+          const tName = teamNamesRlTop[p.teamId] || p.teamName || '';
+          const st = p.status === 'finished' ? '🏁 已抵達' : p.status === 'out' ? '💥 淘汰' : `${(p.dist || 0).toFixed(1)}m`;
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
+          row.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span class="rank-num ${idx < 3 ? 'top3' : ''}" style="display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto;">${idx + 1}</span>
+              <div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;">
+                <div style="display:flex;align-items:center;gap:5px;">
+                  ${tName ? `<span class="team-pill" style="background:${bg};box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${tName}</span>` : ''}
+                  ${p.dept ? `<span class="dept-pill" style="box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${p.dept}</span>` : ''}
+                </div>
+                <strong style="font-size:0.95rem;text-align:left;word-break:break-word;line-height:1.2;">${p.nickname || '???'}</strong>
+              </div>
+            </div>
+            <strong style="white-space:nowrap;font-size:0.95rem;line-height:1;flex:0 0 auto;">${st}</strong>`;
+          top5El.appendChild(row);
+        });
+      });
+    })();
   </script>
 </body>
 </html>

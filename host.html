@@ -37,8 +37,8 @@
       <h2 style="margin-bottom: 0; font-size: 1.15rem;">切換遊戲階段</h2>
       <button type="button" id="btn-close-sidebar" class="sidebar-close-btn">✕</button>
     </div>
-    <button class="btn secondary" id="btn-phase-lobby" style="width: 100%; text-align: left;">⏳ 等待大廳</button>
-    <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left;">🃏 命運抽卡</button>
+    <button class="btn secondary" id="btn-phase-lobby" style="width: 100%; text-align: left; display: inline-flex; align-items: center; gap: 6px;"><img src="./lobby-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />等待大廳</button>
+    <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left; display: inline-flex; align-items: center; gap: 6px;"><img src="./draw-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />命運抽卡</button>
     <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
@@ -62,7 +62,7 @@
     <!-- 命運抽卡面板 -->
     <div class="card hidden" id="panel-draw">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-        <h2 style="margin-bottom: 0;">🃏 命運抽卡<span style="display:block;font-size:0.88rem;color:var(--muted);font-weight:500;margin-top:2px;"><span id="draw-done-count">0</span> 人已抽</span></h2>
+        <h2 style="margin-bottom: 0;">命運抽卡<span style="display:block;font-size:0.88rem;color:var(--muted);font-weight:500;margin-top:2px;"><span id="draw-done-count">0</span> 人已抽</span></h2>
         <button class="btn secondary" id="btn-reset-draw">重置抽卡</button>
       </div>
       <div id="draw-host-list" class="ranking-list"></div>
@@ -161,6 +161,30 @@
       </div>
     </div>
 
+    <!-- 123 木頭人面板 -->
+    <div class="card hidden" id="panel-rlgl">
+      <div class="center" style="margin-bottom: 10px;">
+        <h2 style="margin-bottom: 6px;">🚦 123 木頭人</h2>
+      </div>
+      <div id="rlgl-host-light-box" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 16px 12px; margin-bottom: 12px; text-align: center; transition: background 0.2s;">
+        <div id="rlgl-host-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:96px;height:114px;margin:0 auto 6px;"><img id="rlgl-host-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.35));" /></div>
+        <div id="rlgl-host-light-label" style="font-size: 1.35rem; font-weight: 900; letter-spacing: 0.05em;">等待開始</div>
+        <div id="rlgl-host-timer-label" style="font-family: 'Open24DisplayNum', monospace; font-size: 1.85rem; margin-top: 2px;">60</div>
+      </div>
+      <div class="btn-row" style="flex-direction: row; gap: 10px;">
+        <button id="btn-rlgl-start" class="btn gold" style="flex: 1;">開始 60 秒遊戲</button>
+        <button id="btn-rlgl-reset" class="btn secondary" style="flex: 1;">重置本局</button>
+      </div>
+      <div id="rlgl-host-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時進度排行（<span id="rlgl-host-count">0</span> 人）</h3>
+      <div id="rlgl-host-ranking" class="ranking-list"></div>
+      <audio id="rlgl-bgm" src="./rlgl-bgm.mp4" loop preload="auto"></audio>
+  <div id="rlgl-cd-overlay" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,0.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;pointer-events:none;">
+    <div id="rlgl-cd-num" style="font-family:'Open24DisplayNum',monospace;font-size:clamp(7rem,32vw,14rem);font-weight:900;color:#ed1b76;line-height:1;text-shadow:0 0 40px rgba(237,27,118,0.65);">3</div>
+    <div style="font-size:1.3rem;font-weight:800;margin-top:12px;letter-spacing:0.15em;">123 木頭人 準備！</div>
+  </div>
+    </div>
+
     <!-- 破冰賓果面板 -->
     <div class="card hidden" id="panel-bingo">
       <h2 style="margin-bottom: 0;">破冰賓果</h2>
@@ -195,7 +219,10 @@
     <div class="card" id="panel-lobby">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
         <h2 style="margin:0;">已加入玩家（<span id="player-count">0</span> 人）</h2>
-        <button type="button" id="btn-close-players-modal" class="hidden" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" id="btn-add-test-players" class="btn secondary" style="padding:5px 10px;font-size:0.78rem;white-space:nowrap;">+ 測試</button>
+          <button type="button" id="btn-close-players-modal" class="hidden" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
       </div>
       <div id="player-list" class="player-list" style="margin-top:12px;max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:flex-start;gap:8px;padding-right:4px;"></div>
     </div>
@@ -269,9 +296,9 @@
     const serverNow = () => Date.now() + serverTimeOffset;
 
     const DEFAULT_TEAMS = {
-      t1: { id: 't1', name: '第 1 組', score: 0 },
-      t2: { id: 't2', name: '第 2 組', score: 0 },
-      t3: { id: 't3', name: '第 3 組', score: 0 },
+      t1: { id: 't1', name: '圓形隊', score: 0 },
+      t2: { id: 't2', name: '三角隊', score: 0 },
+      t3: { id: 't3', name: '方形隊', score: 0 },
     };
 
     const phaseLabels = {
@@ -281,6 +308,7 @@
       tug: '狂點螢幕拔河中',
       mine: '貪婪糖餅進行中',
       bingo: '破冰賓果進行中',
+      rlgl: '123 木頭人進行中',
       ended: '活動結束',
     };
 
@@ -293,12 +321,13 @@
     const hostGameListEl = document.getElementById('host-game-list');
     const GAME_ORDER_KEY = 'cap2027_host_game_order';
     const GAME_META = {
-      blind10: '⏱️ 盲按 10 秒',
-      tug: '💪 狂點拔河',
-      mine: '🍭 貪婪糖餅',
-      bingo: '🎯 破冰賓果',
+      blind10: '<img src="./blind10-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />盲按 10 秒',
+      tug: '<img src="./tug-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />狂點拔河',
+      mine: '<span style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;background:url(\'./dalgona-whole.svg\') 0% 0%/400% 100% no-repeat;"></span>貪婪糖餅',
+      bingo: '<img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />破冰賓果',
+      rlgl: '<span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;margin-right:4px;">🚦</span>123 木頭人',
     };
-    const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo'];
+    const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo', 'rlgl'];
     let gameOrder = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(GAME_ORDER_KEY) || 'null');
@@ -368,7 +397,7 @@
         btn.type = 'button';
         btn.className = `btn ${activePhase === key ? 'gold' : 'secondary'}`;
         btn.id = `btn-phase-${key}`;
-        btn.textContent = GAME_META[key];
+        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${GAME_META[key]}</span>`;
         btn.addEventListener('click', () => {
           showPanel(key);
           roomRef.child('state').update({ phase: key });
@@ -414,6 +443,7 @@
       document.getElementById('panel-tug').classList.toggle('hidden', panel !== 'tug');
       document.getElementById('panel-mine').classList.toggle('hidden', panel !== 'mine');
       document.getElementById('panel-bingo').classList.toggle('hidden', panel !== 'bingo');
+      document.getElementById('panel-rlgl').classList.toggle('hidden', panel !== 'rlgl');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const lobbyBtn = document.getElementById('btn-phase-lobby');
@@ -554,6 +584,20 @@
       if (state.tugScored) return;
       const tugCounts = currentData.tugCounts || {};
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      // 自動把舊的「第 1/2/3 組」同步更新成圓形隊 / 三角隊 / 方形隊
+      const oldMap = { t1: '第 1 組', t2: '第 2 組', t3: '第 3 組' };
+      Object.keys(oldMap).forEach((tid) => {
+        if (teamsObj[tid] && teamsObj[tid].name === oldMap[tid]) {
+          teamsObj[tid].name = DEFAULT_TEAMS[tid].name;
+          roomRef.child(`teams/${tid}/name`).set(DEFAULT_TEAMS[tid].name);
+        }
+      });
+      Object.entries(currentData.players || {}).forEach(([pid, p]) => {
+        if (p && p.teamId && oldMap[p.teamId] && p.teamName === oldMap[p.teamId]) {
+          p.teamName = DEFAULT_TEAMS[p.teamId].name;
+          roomRef.child(`players/${pid}/teamName`).set(DEFAULT_TEAMS[p.teamId].name);
+        }
+      });
       const players = Object.values(currentData.players || {});
       const activeTeamIds = Object.keys(teamsObj).sort().filter((id) =>
         players.length === 0 || players.some((p) => p.teamId === id)
@@ -603,7 +647,7 @@
       ['t1', 't2', 't3'].forEach((id) => {
         resetTeams[id] = {
           id,
-          name: curTeams[id]?.name || DEFAULT_TEAMS[id].name,
+          name: DEFAULT_TEAMS[id].name,
           score: 0,
         };
       });
@@ -639,6 +683,19 @@
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
       roomRef.child('teams').set(DEFAULT_TEAMS);
+    });
+    document.getElementById('btn-add-test-players').addEventListener('click', () => {
+      const samples = [
+        { id: 'test_1', nickname: '測試員A', dept: 'RT', teamId: 't1', teamName: '圓形隊', code: '901' },
+        { id: 'test_2', nickname: '測試員B', dept: '設計', teamId: 't1', teamName: '圓形隊', code: '902' },
+        { id: 'test_3', nickname: '測試員C', dept: '投資', teamId: 't2', teamName: '三角隊', code: '903' },
+        { id: 'test_4', nickname: '測試員D', dept: 'TTS', teamId: 't2', teamName: '三角隊', code: '904' },
+        { id: 'test_5', nickname: '測試員E', dept: 'RT', teamId: 't3', teamName: '方形隊', code: '905' },
+        { id: 'test_6', nickname: '測試員F', dept: '設計', teamId: 't3', teamName: '方形隊', code: '906' },
+      ];
+      const updates = {};
+      samples.forEach((p) => { updates[`players/${p.id}`] = p; });
+      roomRef.update(updates);
     });
     document.getElementById('btn-reset-blind10').addEventListener('click', () => {
       roomRef.update({
@@ -720,7 +777,7 @@
       name.textContent = `${item.nickname || ''}${extraText}`;
       info.appendChild(name);
       if (item.teamName || item.teamId) {
-        const HOST_TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+        const HOST_TEAM_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
         const tp = document.createElement('span');
         tp.className = 'team-pill';
         tp.style.background = HOST_TEAM_COLORS[item.teamId] || '#64748b';
@@ -789,6 +846,20 @@
       }
       const state = currentData.state || { phase: 'lobby', questionIndex: 0, showAnswer: false, blind10Scored: false };
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      // 自動把舊的「第 1/2/3 組」同步更新成圓形隊 / 三角隊 / 方形隊
+      const oldMap = { t1: '第 1 組', t2: '第 2 組', t3: '第 3 組' };
+      Object.keys(oldMap).forEach((tid) => {
+        if (teamsObj[tid] && teamsObj[tid].name === oldMap[tid]) {
+          teamsObj[tid].name = DEFAULT_TEAMS[tid].name;
+          roomRef.child(`teams/${tid}/name`).set(DEFAULT_TEAMS[tid].name);
+        }
+      });
+      Object.entries(currentData.players || {}).forEach(([pid, p]) => {
+        if (p && p.teamId && oldMap[p.teamId] && p.teamName === oldMap[p.teamId]) {
+          p.teamName = DEFAULT_TEAMS[p.teamId].name;
+          roomRef.child(`players/${pid}/teamName`).set(DEFAULT_TEAMS[p.teamId].name);
+        }
+      });
       const players = Object.values(currentData.players || {});
       const ranking = Object.values(currentData.blind10Results || {}).sort((a, b) => {
         const aOver = a.elapsedMs > 10000 ? 1 : 0;
@@ -894,7 +965,7 @@
       renderRanking(document.getElementById('b10-ranking'), ranking);
 
       // 狂點螢幕大戰（多組即時進度條，僅顯示有人的組別）
-      const TEAM_COLORS = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+      const TEAM_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
       const tug = currentData.tug || { status: 'ready', startAt: 0, endAt: 0 };
       const tugCounts = currentData.tugCounts || {};
       const teamStats = activeTeamIds.map((id) => ({
@@ -1080,10 +1151,10 @@
           tag.className = 'mine-status-tag';
           if (p.status === 'playing') {
             tag.classList.add('mine-status-playing');
-            tag.textContent = '⛏️ 還在賭';
+            tag.innerHTML = '<img src="./gambling-icon.svg" alt="" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:3px;" />還在賭';
           } else if (p.status === 'cashed_out') {
             tag.classList.add('mine-status-cashed');
-            tag.textContent = '💰 已收手';
+            tag.innerHTML = '<img src="./cashout-icon.svg" alt="" style="width:15px;height:15px;display:inline-block;vertical-align:middle;margin-right:3px;" />已收手';
           } else {
             tag.classList.add('mine-status-busted');
             tag.textContent = '💥 爆掉歸零';
@@ -1226,6 +1297,20 @@
     bindPunishBtn('tug', () => {
       const tugCounts = currentData.tugCounts || {};
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      // 自動把舊的「第 1/2/3 組」同步更新成圓形隊 / 三角隊 / 方形隊
+      const oldMap = { t1: '第 1 組', t2: '第 2 組', t3: '第 3 組' };
+      Object.keys(oldMap).forEach((tid) => {
+        if (teamsObj[tid] && teamsObj[tid].name === oldMap[tid]) {
+          teamsObj[tid].name = DEFAULT_TEAMS[tid].name;
+          roomRef.child(`teams/${tid}/name`).set(DEFAULT_TEAMS[tid].name);
+        }
+      });
+      Object.entries(currentData.players || {}).forEach(([pid, p]) => {
+        if (p && p.teamId && oldMap[p.teamId] && p.teamName === oldMap[p.teamId]) {
+          p.teamName = DEFAULT_TEAMS[p.teamId].name;
+          roomRef.child(`players/${pid}/teamName`).set(DEFAULT_TEAMS[p.teamId].name);
+        }
+      });
       const players = Object.values(currentData.players || {});
       const activeIds = Object.keys(teamsObj).sort().filter((id) =>
         players.length === 0 || players.some((p) => p.teamId === id)
@@ -1304,6 +1389,20 @@
     document.getElementById('btn-punish-tug').onclick = () => {
       const playersMap = currentData.players || {};
       const teamsObj = currentData.teams || DEFAULT_TEAMS;
+      // 自動把舊的「第 1/2/3 組」同步更新成圓形隊 / 三角隊 / 方形隊
+      const oldMap = { t1: '第 1 組', t2: '第 2 組', t3: '第 3 組' };
+      Object.keys(oldMap).forEach((tid) => {
+        if (teamsObj[tid] && teamsObj[tid].name === oldMap[tid]) {
+          teamsObj[tid].name = DEFAULT_TEAMS[tid].name;
+          roomRef.child(`teams/${tid}/name`).set(DEFAULT_TEAMS[tid].name);
+        }
+      });
+      Object.entries(currentData.players || {}).forEach(([pid, p]) => {
+        if (p && p.teamId && oldMap[p.teamId] && p.teamName === oldMap[p.teamId]) {
+          p.teamName = DEFAULT_TEAMS[p.teamId].name;
+          roomRef.child(`players/${pid}/teamName`).set(DEFAULT_TEAMS[p.teamId].name);
+        }
+      });
       const tugCounts = currentData.tugCounts || {};
       const teamTotals = {};
       Object.keys(teamsObj).forEach((tid) => { teamTotals[tid] = 0; });
@@ -1563,7 +1662,7 @@
         list.innerHTML = '<span class="hint-text">尚未有玩家加入</span>';
       } else {
         const TEAM_ORDER = { t1: 1, t2: 2, t3: 3 };
-        const TEAM_COLORS_MAP = { t1: '#c4783e', t2: '#4a6e8a', t3: '#2e7d6b' };
+        const TEAM_COLORS_MAP = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
         const sortedPlayers = [...players].sort((a, b) => (TEAM_ORDER[a.teamId] || 9) - (TEAM_ORDER[b.teamId] || 9));
         sortedPlayers.forEach((p) => {
           const chip = document.createElement('span');
@@ -1796,6 +1895,153 @@
       };
       bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
       bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
+    })();
+
+    // === 123 木頭人（內建關卡控制） ===
+    (() => {
+      const rlglRef = roomRef.child('rlgl');
+      const bgm = document.getElementById('rlgl-bgm');
+      const GOAL_M = 60, DURATION_S = 60;
+      const TEAM_COLORS_RL = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      let rState = { status: 'waiting', light: 'green', endAt: 0 };
+      let rProg = {};
+      let autoMode = true, autoTimer = null;
+      const box = document.getElementById('rlgl-host-light-box');
+      const lbl = document.getElementById('rlgl-host-light-label');
+      const tmr = document.getElementById('rlgl-host-timer-label');
+      const setLight = (color) => {
+        rlglRef.child('state/light').set(color);
+        if (color === 'green' && rState.status === 'running') { bgm.playbackRate = 1.0; bgm.play().catch(() => {}); }
+        else if (color === 'warning' && rState.status === 'running') { bgm.playbackRate = 1.25; bgm.play().catch(() => {}); }
+        else bgm.pause();
+      };
+      const sched = () => {
+        if (autoTimer) clearTimeout(autoTimer);
+        if (!autoMode || rState.status !== 'running') return;
+        if (rState.light === 'green') {
+          autoTimer = setTimeout(() => {
+            if (!autoMode || rState.status !== 'running') return;
+            setLight('warning');
+            sched();
+          }, 2600 + Math.random() * 2000);
+        } else if (rState.light === 'warning') {
+          const isFast = Math.random() < 0.45;
+          bgm.playbackRate = isFast ? 1.4 : 1.25;
+          autoTimer = setTimeout(() => {
+            if (!autoMode || rState.status !== 'running') return;
+            setLight('red');
+            sched();
+          }, isFast ? 220 : 480);
+        } else {
+          autoTimer = setTimeout(() => {
+            if (!autoMode || rState.status !== 'running') return;
+            setLight('green');
+            sched();
+          }, 1800 + Math.random() * 1400);
+        }
+      };
+      const setHostDollFrame = (targetIdx) => {
+        const img = document.getElementById('rlgl-host-doll-img');
+        if (!img) return;
+        const cur = Number(img.dataset.frame || 1);
+        if (cur === targetIdx) return;
+        if (window.__hostDollTimer) clearInterval(window.__hostDollTimer);
+        let step = cur;
+        const dir = targetIdx > cur ? 1 : -1;
+        const speed = dir > 0 ? 18 : 65; // 轉過來快、轉回去正常
+        window.__hostDollTimer = setInterval(() => {
+          step += dir;
+          img.src = `./doll-${step}.png`;
+          img.dataset.frame = String(step);
+          if (step === targetIdx) { clearInterval(window.__hostDollTimer); window.__hostDollTimer = null; }
+        }, speed);
+      };
+      const renderRlglHost = () => {
+        if (rState.status === 'waiting') { setHostDollFrame(1); box.style.background = '#111111'; lbl.textContent = '等待開始'; tmr.textContent = String(DURATION_S); }
+        else if (rState.status === 'ended') { setHostDollFrame(5); box.style.background = '#334155'; lbl.textContent = '時間到！結束'; tmr.textContent = '0'; }
+        else if (rState.light === 'warning') { setHostDollFrame(3); box.style.background = '#d97706'; lbl.textContent = '⚠️ 正在轉頭！'; }
+        else if (rState.light === 'red') { setHostDollFrame(5); box.style.background = '#dc2626'; lbl.textContent = '🔴 紅燈停！不許動'; }
+        else { setHostDollFrame(1); box.style.background = '#0e9f88'; lbl.textContent = '🟢 綠燈前進！'; }
+        const listEl = document.getElementById('rlgl-host-ranking');
+        const pMap = currentData.players || {};
+        const items = Object.entries(rProg).map(([id, pr]) => {
+          const p = pMap[id] || {};
+          return { id, nickname: pr.nickname || p.nickname || '???', dept: pr.dept || p.dept || '', teamId: pr.teamId || p.teamId || '', teamName: pr.teamName || p.teamName || '', dist: pr.dist || 0, status: pr.status || 'running', finishedAt: pr.finishedAt || 0 };
+        }).sort((a, b) => {
+          const rk = (x) => x.status === 'finished' ? 0 : x.status === 'running' ? 1 : 2;
+          if (rk(a) !== rk(b)) return rk(a) - rk(b);
+          return a.status === 'finished' ? a.finishedAt - b.finishedAt : b.dist - a.dist;
+        });
+        document.getElementById('rlgl-host-count').textContent = items.length;
+        const hTeamBars = document.getElementById('rlgl-host-team-bars');
+        if (hTeamBars) {
+          const teamTotals = { t1: 0, t2: 0, t3: 0 };
+          const teamNamesRl = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+          items.forEach((p) => {
+            if (p.status === 'out') return;
+            if (p.teamId && teamTotals[p.teamId] !== undefined) teamTotals[p.teamId] += (p.dist || 0);
+          });
+          const maxT = Math.max(0, teamTotals.t1, teamTotals.t2, teamTotals.t3);
+          hTeamBars.innerHTML = ['t1', 't2', 't3'].map((tid) => {
+            const val = teamTotals[tid];
+            const pct = maxT > 0 ? Math.max(3, (val / maxT) * 100) : 0;
+            const lead = maxT > 0 && val === maxT ? '👑 ' : '';
+            const c = TEAM_COLORS_RL[tid];
+            return `<div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;"><span class="team-pill" style="background:${c};color:#fff;font-size:0.78rem;height:22px;padding:0 8px;line-height:1;display:inline-flex;align-items:center;">${teamNamesRl[tid]}</span><span style="color:${c};font-weight:800;font-size:0.9rem;">${lead}${val.toFixed(1)}m</span></div><div style="width:100%;height:14px;background:rgba(0,0,0,0.08);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:${c};border-radius:999px;transition:width 0.15s;"></div></div></div>`;
+          }).join('');
+        }
+        listEl.innerHTML = items.length ? '' : '<div class="hint-text center" style="margin:0;">尚未有玩家開始奔跑</div>';
+        const teamNamesRlRank = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+        items.forEach((p, idx) => {
+          const pct = Math.min(100, Math.round((p.dist / GOAL_M) * 100));
+          const bg = TEAM_COLORS_RL[p.teamId] || '#64748b';
+          const tName = teamNamesRlRank[p.teamId] || p.teamName || '';
+          const st = p.status === 'finished' ? '🏁 已抵達' : p.status === 'out' ? '💥 淘汰' : `${p.dist.toFixed(1)}m`;
+          const row = document.createElement('div');
+          row.className = 'rank-item';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
+          row.innerHTML = `<div style="display:flex;align-items:center;gap:10px;min-width:0;"><span class="rank-num ${idx < 3 ? 'top3' : ''}" style="display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto;">${idx + 1}</span><div style="display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;"><div style="display:flex;align-items:center;gap:5px;">${tName ? `<span class="team-pill" style="background:${bg};box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${tName}</span>` : ''}${p.dept ? `<span class="dept-pill" style="box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${p.dept}</span>` : ''}</div><strong style="font-size:0.95rem;text-align:left;word-break:break-word;line-height:1.2;">${p.nickname}</strong></div></div><strong style="white-space:nowrap;font-size:0.95rem;line-height:1;flex:0 0 auto;">${st}</strong>`;
+          listEl.appendChild(row);
+        });
+      };
+      document.getElementById('btn-rlgl-start').onclick = () => {
+        autoMode = true;
+        if (autoTimer) clearTimeout(autoTimer);
+        bgm.pause(); bgm.currentTime = 0;
+        const goAt = Date.now() + 3000;
+        rlglRef.child('state').set({ status: 'countdown', light: 'green', goAt, endAt: goAt + DURATION_S * 1000 });
+        setTimeout(() => {
+          rlglRef.child('state').update({ status: 'running', light: 'green' });
+          bgm.playbackRate = 1.0; bgm.currentTime = 0; bgm.play().catch(() => {});
+          setTimeout(sched, 120);
+        }, 3000);
+      };
+      document.getElementById('btn-rlgl-reset').onclick = () => {
+        if (autoTimer) clearTimeout(autoTimer);
+        bgm.pause(); bgm.currentTime = 0;
+        rlglRef.set({ state: { status: 'waiting', light: 'green', endAt: 0 }, progress: null });
+      };
+      setInterval(() => {
+        const cdEl = document.getElementById('rlgl-cd-overlay');
+        const cdNum = document.getElementById('rlgl-cd-num');
+        if (rState.status === 'countdown') {
+          const left = Math.max(1, Math.ceil(((rState.goAt || 0) - Date.now()) / 1000));
+          if (cdEl) cdEl.classList.remove('hidden');
+          if (cdNum) cdNum.textContent = String(left);
+          return;
+        }
+        if (cdEl) cdEl.classList.add('hidden');
+        if (rState.status !== 'running') return;
+        const left = Math.max(0, Math.ceil(((rState.endAt || 0) - Date.now()) / 1000));
+        tmr.textContent = String(left);
+        if (left <= 0) { rlglRef.child('state').update({ status: 'ended', light: 'red' }); bgm.pause(); if (autoTimer) clearTimeout(autoTimer); }
+      }, 150);
+      rlglRef.on('value', (snap) => {
+        const val = snap.val() || {};
+        rState = val.state || { status: 'waiting', light: 'green', endAt: 0 };
+        rProg = val.progress || {};
+        renderRlglHost();
+      });
     })();
   </script>
 </body>

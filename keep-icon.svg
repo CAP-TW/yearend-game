@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    
+    <radialGradient id="heartBase" cx="42%" cy="36%" r="65%" fx="38%" fy="32%">
+      <stop offset="0%" stop-color="#5ced91" />
+      <stop offset="30%" stop-color="#27cc68" />
+      <stop offset="62%" stop-color="#149446" />
+      <stop offset="88%" stop-color="#0a692e" />
+      <stop offset="100%" stop-color="#043d1a" />
+    </radialGradient>
+
+    
+    <linearGradient id="heartRim" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#a6f7c4" stop-opacity="0.6" />
+      <stop offset="40%" stop-color="#27cc68" stop-opacity="0.2" />
+      <stop offset="80%" stop-color="#05451e" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#02210e" stop-opacity="0.9" />
+    </linearGradient>
+
+    
+    <linearGradient id="softGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#5ced91" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <filter id="matteGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="11" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.08
+                0 0 0 0 0.15
+                0 0 0 0 0.06
+                0 0 0 0 0.14 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+    </filter>
+
+    
+    <filter id="softDepth" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#021f0d" flood-opacity="0.48" />
+    </filter>
+
+    
+    <path id="heartPath" d="
+      M 128 214
+      C 112 198, 42 136, 42 86
+      C 42 50, 72 26, 106 26
+      C 126 26, 142 38, 148 48
+      L 128 66
+      L 108 48
+      C 114 38, 130 26, 150 26
+      C 184 26, 214 50, 214 86
+      C 214 136, 144 198, 128 214 Z" />
+
+    
+    <path id="smoothHeart" d="
+      M 128 218
+      C 112 201, 36 136, 36 85
+      C 36 49, 66 28, 102 28
+      C 124 28, 142 42, 148 54
+      C 154 42, 172 28, 194 28
+      C 230 28, 260 49, 260 85
+      C 260 136, 184 201, 168 218
+      L 148 234
+      Z" />
+  </defs>
+
+  
+  <g id="green-heart" filter="url(#softDepth)" transform="translate(-20, -6) scale(1.15)" transform-origin="128 128">
+    
+    <path d="
+      M 128 208
+      C 113 192, 42 131, 42 84
+      C 42 49, 70 28, 104 28
+      C 122 28, 137 38, 144 49
+      C 151 38, 166 28, 184 28
+      C 218 28, 246 49, 246 84
+      C 246 131, 175 192, 160 208
+      L 144 222
+      Z" fill="url(#heartBase)" filter="url(#matteGrain)" />
+
+    
+    <path d="
+      M 128 208
+      C 113 192, 42 131, 42 84
+      C 42 49, 70 28, 104 28
+      C 122 28, 137 38, 144 49
+      C 151 38, 166 28, 184 28
+      C 218 28, 246 49, 246 84
+      C 246 131, 175 192, 160 208
+      L 144 222
+      Z" fill="none" stroke="url(#heartRim)" stroke-width="4.5" stroke-linejoin="round" />
+
+    
+    <path d="
+      M 60 76
+      C 56 62, 70 42, 94 40
+      C 114 38, 126 50, 126 50
+      C 118 64, 100 68, 82 72
+      C 70 74, 62 76, 60 76 Z" fill="url(#softGloss)" opacity="0.45" />
+
+    
+    <path d="
+      M 166 48
+      C 178 40, 198 38, 216 48
+      C 226 54, 230 66, 226 76
+      C 218 74, 206 70, 188 64
+      C 172 58, 166 50, 166 48 Z" fill="url(#softGloss)" opacity="0.35" />
+
+    
+    <path d="M 64 64 C 70 48, 88 42, 102 44" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.5" />
+  </g>
+</svg>

@@ -337,6 +337,20 @@ body.phase-draw-bg #partyCanvas {
   box-shadow: none;
 }
 
+.guard-icon {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  background-image: url("./guards.svg");
+  background-size: 300% 100%;
+  background-repeat: no-repeat;
+  vertical-align: middle;
+  flex: 0 0 auto;
+}
+.guard-icon.t1 { background-position: 0% 0%; }
+.guard-icon.t2 { background-position: 50% 0%; }
+.guard-icon.t3 { background-position: 100% 0%; }
+
 .container {
   position: relative;
   z-index: 1;

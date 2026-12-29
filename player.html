@@ -304,7 +304,7 @@
 
       <!-- 階段：123 木頭人 -->
       <div id="phase-rlgl" class="card hidden">
-        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;">🚦 123 木頭人</div></div>
+        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />123 木頭人</div></div>
         <div id="rlgl-light-banner" style="background:#111111;color:#ffffff;border-radius:14px;padding:16px 12px;margin:12px 0;text-align:center;transition:background 0.2s;">
           <div id="rlgl-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:132px;margin:0 auto 6px;"><img id="rlgl-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));" /></div>
           <div id="rlgl-status-text" style="font-size:1.35rem;font-weight:900;letter-spacing:0.05em;">等待主持人開始…</div>
@@ -319,8 +319,10 @@
         </div>
         <button id="btn-rlgl-run" class="tug-tap-btn" style="background:#0e9f88;box-shadow:0 8px 0 #097062;margin-top:4px;" disabled>往前衝！</button>
         <p id="rlgl-hint" class="hint-text center" style="margin-top:10px;margin-bottom:0;">綠燈時狂點前進，紅燈時立刻停手！</p>
-        <h3 style="color:var(--accent);font-size:1.05rem;margin-top:16px;">即時前 5 名</h3>
+        <h3 style="color:var(--accent);font-size:1.05rem;margin-top:16px;">即時排行</h3>
         <div id="rlgl-top5" class="ranking-list"></div>
+        <button type="button" id="btn-reopen-rlgl-punish" class="btn danger hidden" style="width:100%;margin-top:12px;padding:10px 14px;font-size:0.92rem;">查看懲罰結果</button>
+        <div id="rlgl-swaps-list" class="ranking-list hidden" style="margin-top:12px;"></div>
       </div>
 
       <!-- 階段：結束畫面 -->
@@ -1109,7 +1111,10 @@
           return;
         }
 
-        const pickedId = available[Math.floor(Math.random() * available.length)];
+        // 平衡隨機分組：優先從人數最少的組別中隨機挑選，避免全擠在同一隊
+        const minCount = Math.min(...available.map((id) => counts[id]));
+        const leastFull = available.filter((id) => counts[id] === minCount);
+        const pickedId = leastFull[Math.floor(Math.random() * leastFull.length)];
         const pickedName = (teamsObj[pickedId] && teamsObj[pickedId].name) || TEAM_NAMES[pickedId] || pickedId;
 
         // 播放隨機分組滾動動畫
@@ -1485,6 +1490,64 @@
       const mineSwaps = punishments.mine && punishments.mine.swaps ? Object.values(punishments.mine.swaps) : [];
       const mineKeeps = punishments.mine && punishments.mine.keeps ? Object.values(punishments.mine.keeps) : [];
       renderSwapsInto(mineSwapsEl, mineSwaps, mineKeeps);
+      const rlglSwapsEl = document.getElementById('rlgl-swaps-list');
+      const rlglSwaps = punishments.rlgl && punishments.rlgl.swaps ? Object.values(punishments.rlgl.swaps) : [];
+      const rlglKeeps = punishments.rlgl && punishments.rlgl.keeps ? Object.values(punishments.rlgl.keeps) : [];
+      renderSwapsInto(rlglSwapsEl, rlglSwaps, rlglKeeps);
+      const reopenRlglBtn = document.getElementById('btn-reopen-rlgl-punish');
+      if (reopenRlglBtn) {
+        const hasRlglPunish = !!(punishments.rlgl && punishments.rlgl.at && punishments.rlgl.punishment);
+        reopenRlglBtn.classList.toggle('hidden', !hasRlglPunish);
+        reopenRlglBtn.onclick = () => {
+          const ap = punishments.rlgl;
+          if (!ap) return;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
+          badgeEl.textContent = '🦶 步步驚心';
+          if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+          const challengers = ap.winners || [];
+          const chipsHtml = challengers.map((p) => {
+            const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+            const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+            const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+            return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+          }).join('');
+          punishLoserEl.textContent = '';
+          punishResultEl.innerHTML = `
+            <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;">
+              <div style="font-size:1.15rem;font-weight:900;margin-bottom:10px;">指壓板開合跳 5 下</div>
+              <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:10px;">最後一名隊伍：${ap.teamName || '--'}</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;">${chipsHtml}</div>
+              <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者站上指壓板完成 5 下開合跳！</div>
+            </div>`;
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          const alreadyKept = !!(ap.keeps && ap.keeps[playerId]);
+          const alreadySwapped = !!(ap.swaps && ap.swaps[playerId]);
+          const amDrawn = challengers.some((w) => (w.id && w.id === playerId) || (myInfo && w.nickname === myInfo.nickname));
+          if (fateChoiceEl && myInfo && window.myFateCard && !window.myFateCard.used && amDrawn && !alreadyKept && !alreadySwapped) {
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/rlgl/swaps/${playerId}`]: { from: myLabel, to: targetLabel, at: serverNow() },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/rlgl/keeps/${playerId}`).set({ who: myLabel, at: serverNow() });
+              fateChoiceEl.classList.add('hidden');
+            };
+          } else if (fateChoiceEl) {
+            fateChoiceEl.classList.add('hidden');
+          }
+          punishModal.classList.remove('hidden');
+        };
+      }
       const reopenMineBtn = document.getElementById('btn-reopen-mine-punish');
       if (reopenMineBtn) {
         const hasMinePunish = !!(punishments.mine && punishments.mine.at && punishments.mine.punishment);
@@ -1723,7 +1786,7 @@
 
           const maybeShowFateChoice = () => {
             if (!fateChoiceEl || !myInfo || !window.myFateCard || window.myFateCard.used) return;
-            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive' || activePunish.type === 'tug_acupressure'
+            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive' || activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure'
               ? (activePunish.winners || []).some((w) => (w.id && w.id === playerId) || w.nickname === myInfo.nickname)
               : (activePunish.loserText || '').includes(myInfo.nickname);
             if (!amDrawn) return;
@@ -1753,7 +1816,7 @@
             };
           };
 
-          if (activePunish.type === 'tug_acupressure') {
+          if (activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure') {
             badgeEl.textContent = '🦶 步步驚心';
             const challengers = activePunish.winners || [];
             if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
@@ -2076,6 +2139,14 @@
               const readySec = Math.ceil((tugStartAt - now) / 1000);
               tugCanTap = false;
               tugPendingTaps = 0;
+              const cdEl = document.getElementById('rlgl-cd-overlay');
+              const cdNum = document.getElementById('rlgl-cd-num');
+              if (cdEl) {
+                cdEl.classList.remove('hidden');
+                const sub = cdEl.querySelector('div:last-child');
+                if (sub) sub.textContent = '狂點拔河 準備！';
+              }
+              if (cdNum) cdNum.textContent = String(readySec);
               timerEl.style.fontSize = '';
               timerEl.style.letterSpacing = '';
               timerEl.textContent = `${readySec}`;
@@ -2759,11 +2830,16 @@
         const cdNum = document.getElementById('rlgl-cd-num');
         if (rState.status === 'countdown') {
           const left = Math.max(1, Math.ceil(((rState.goAt || 0) - Date.now()) / 1000));
-          if (cdEl) cdEl.classList.remove('hidden');
+          if (cdEl) {
+            cdEl.classList.remove('hidden');
+            const sub = cdEl.querySelector('div:last-child');
+            if (sub) sub.textContent = '123 木頭人 準備！';
+          }
           if (cdNum) cdNum.textContent = String(left);
           return;
         }
-        if (cdEl) cdEl.classList.add('hidden');
+        const inTugCd = typeof tugStartAt === 'number' && tugStartAt > 0 && serverNow() < tugStartAt;
+        if (cdEl && !inTugCd) cdEl.classList.add('hidden');
         if (rState.status === 'running') timerEl.textContent = String(Math.max(0, Math.ceil(((rState.endAt || 0) - Date.now()) / 1000)));
       }, 150);
       rlglRef.on('value', (snap) => {
@@ -2797,7 +2873,7 @@
           const rk = (x) => x.status === 'finished' ? 0 : x.status === 'running' ? 1 : 2;
           if (rk(a) !== rk(b)) return rk(a) - rk(b);
           return a.status === 'finished' ? (a.finishedAt || 0) - (b.finishedAt || 0) : (b.dist || 0) - (a.dist || 0);
-        }).slice(0, 5);
+        });
         top5El.innerHTML = sorted.length ? '' : '<div class="hint-text center" style="margin:0;">尚未有人開始奔跑</div>';
         const teamNamesRlTop = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
         sorted.forEach((p, idx) => {

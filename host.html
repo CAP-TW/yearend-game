@@ -164,7 +164,7 @@
     <!-- 123 木頭人面板 -->
     <div class="card hidden" id="panel-rlgl">
       <div class="center" style="margin-bottom: 10px;">
-        <h2 style="margin-bottom: 6px;">🚦 123 木頭人</h2>
+        <h2 style="margin-bottom: 6px; display:inline-flex;align-items:center;gap:6px;"><img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />123 木頭人</h2>
       </div>
       <div id="rlgl-host-light-box" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 16px 12px; margin-bottom: 12px; text-align: center; transition: background 0.2s;">
         <div id="rlgl-host-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:96px;height:114px;margin:0 auto 6px;"><img id="rlgl-host-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.35));" /></div>
@@ -178,6 +178,12 @@
       <div id="rlgl-host-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時進度排行（<span id="rlgl-host-count">0</span> 人）</h3>
       <div id="rlgl-host-ranking" class="ranking-list"></div>
+      <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#be123c;">🦶 步步驚心</strong>
+          <button type="button" class="btn danger" id="btn-punish-rlgl" style="padding:6px 12px;font-size:0.88rem;">抽出 2 位成員</button>
+        </div>
+      </div>
       <audio id="rlgl-bgm" src="./rlgl-bgm.mp4" loop preload="auto"></audio>
   <div id="rlgl-cd-overlay" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,0.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;pointer-events:none;">
     <div id="rlgl-cd-num" style="font-family:'Open24DisplayNum',monospace;font-size:clamp(7rem,32vw,14rem);font-weight:900;color:#ed1b76;line-height:1;text-shadow:0 0 40px rgba(237,27,118,0.65);">3</div>
@@ -219,10 +225,7 @@
     <div class="card" id="panel-lobby">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
         <h2 style="margin:0;">已加入玩家（<span id="player-count">0</span> 人）</h2>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-          <button type="button" id="btn-add-test-players" class="btn secondary" style="padding:5px 10px;font-size:0.78rem;white-space:nowrap;">+ 測試</button>
-          <button type="button" id="btn-close-players-modal" class="hidden" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
-        </div>
+        <button type="button" id="btn-close-players-modal" class="hidden" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
       </div>
       <div id="player-list" class="player-list" style="margin-top:12px;max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;align-content:flex-start;gap:8px;padding-right:4px;"></div>
     </div>
@@ -325,7 +328,7 @@
       tug: '<img src="./tug-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />狂點拔河',
       mine: '<span style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;background:url(\'./dalgona-whole.svg\') 0% 0%/400% 100% no-repeat;"></span>貪婪糖餅',
       bingo: '<img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />破冰賓果',
-      rlgl: '<span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:1.15rem;margin-right:4px;">🚦</span>123 木頭人',
+      rlgl: '<img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />123 木頭人',
     };
     const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo', 'rlgl'];
     let gameOrder = (() => {
@@ -683,19 +686,6 @@
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
       roomRef.child('teams').set(DEFAULT_TEAMS);
-    });
-    document.getElementById('btn-add-test-players').addEventListener('click', () => {
-      const samples = [
-        { id: 'test_1', nickname: '測試員A', dept: 'RT', teamId: 't1', teamName: '圓形隊', code: '901' },
-        { id: 'test_2', nickname: '測試員B', dept: '設計', teamId: 't1', teamName: '圓形隊', code: '902' },
-        { id: 'test_3', nickname: '測試員C', dept: '投資', teamId: 't2', teamName: '三角隊', code: '903' },
-        { id: 'test_4', nickname: '測試員D', dept: 'TTS', teamId: 't2', teamName: '三角隊', code: '904' },
-        { id: 'test_5', nickname: '測試員E', dept: 'RT', teamId: 't3', teamName: '方形隊', code: '905' },
-        { id: 'test_6', nickname: '測試員F', dept: '設計', teamId: 't3', teamName: '方形隊', code: '906' },
-      ];
-      const updates = {};
-      samples.forEach((p) => { updates[`players/${p.id}`] = p; });
-      roomRef.update(updates);
     });
     document.getElementById('btn-reset-blind10').addEventListener('click', () => {
       roomRef.update({
@@ -2020,6 +2010,42 @@
         if (autoTimer) clearTimeout(autoTimer);
         bgm.pause(); bgm.currentTime = 0;
         rlglRef.set({ state: { status: 'waiting', light: 'green', endAt: 0 }, progress: null });
+        roomRef.child('punishments/rlgl').remove();
+      };
+      document.getElementById('btn-punish-rlgl').onclick = () => {
+        const pMap = currentData.players || {};
+        const teamNamesRl = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+        const totals = { t1: 0, t2: 0, t3: 0 };
+        Object.values(rProg).forEach((pr) => {
+          if (pr.status === 'out') return;
+          if (pr.teamId && totals[pr.teamId] !== undefined) totals[pr.teamId] += (pr.dist || 0);
+        });
+        const activeTeams = ['t1', 't2', 't3'].filter((tid) =>
+          Object.values(pMap).some((p) => p.teamId === tid)
+        );
+        if (!activeTeams.length) { alert('目前尚無玩家資料！'); return; }
+        activeTeams.sort((a, b) => (totals[a] || 0) - (totals[b] || 0));
+        const worstId = activeTeams[0];
+        const worstName = teamNamesRl[worstId] || worstId;
+        const members = Object.entries(pMap)
+          .filter(([, p]) => p.teamId === worstId)
+          .map(([id, p]) => ({ id, ...p }));
+        for (let i = members.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [members[i], members[j]] = [members[j], members[i]];
+        }
+        const winners = members.slice(0, 2).map((p) => ({
+          id: p.id, nickname: p.nickname || '???', dept: p.dept || '', teamId: p.teamId || worstId, teamName: worstName,
+        }));
+        const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');
+        roomRef.child('punishments/rlgl').set({
+          type: 'rlgl_acupressure',
+          teamName: worstName,
+          loserText,
+          winners,
+          punishment: '步步驚心（指壓板開合跳 5 下）',
+          at: serverNow(),
+        });
       };
       setInterval(() => {
         const cdEl = document.getElementById('rlgl-cd-overlay');

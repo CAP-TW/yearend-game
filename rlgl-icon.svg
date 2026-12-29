@@ -1,0 +1,280 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 380" width="360" height="380">
+  <defs>
+    
+    <radialGradient id="skinMain" cx="34%" cy="44%" r="68%" fx="28%" fy="40%">
+      <stop offset="0%" stop-color="#fff4ec" />
+      <stop offset="38%" stop-color="#f7d3be" />
+      <stop offset="70%" stop-color="#d49e84" />
+      <stop offset="100%" stop-color="#8c5f4c" />
+    </radialGradient>
+
+    
+    <radialGradient id="cheekHighlight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72" />
+      <stop offset="60%" stop-color="#ffe8d9" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#ffe8d9" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <linearGradient id="neckGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#d9ab95" />
+      <stop offset="45%" stop-color="#c9957d" />
+      <stop offset="100%" stop-color="#704a3b" />
+    </linearGradient>
+
+    
+    <radialGradient id="hairBase" cx="36%" cy="22%" r="76%" fx="32%" fy="18%">
+      <stop offset="0%" stop-color="#5a4938" />
+      <stop offset="42%" stop-color="#362a20" />
+      <stop offset="80%" stop-color="#1e1610" />
+      <stop offset="100%" stop-color="#120c08" />
+    </radialGradient>
+
+    
+    <linearGradient id="pigtailL" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#4a3b2c" />
+      <stop offset="60%" stop-color="#291f17" />
+      <stop offset="100%" stop-color="#120c08" />
+    </linearGradient>
+    <linearGradient id="pigtailR" x1="20%" y1="0%" x2="90%" y2="100%">
+      <stop offset="0%" stop-color="#3d3024" />
+      <stop offset="60%" stop-color="#211812" />
+      <stop offset="100%" stop-color="#0f0a06" />
+    </linearGradient>
+
+    
+    <radialGradient id="beadGrad" cx="35%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#9e87bd" />
+      <stop offset="55%" stop-color="#5d487a" />
+      <stop offset="100%" stop-color="#2c1e3d" />
+    </radialGradient>
+
+    
+    <radialGradient id="eyeRed" cx="46%" cy="46%" r="54%">
+      <stop offset="0%" stop-color="#ff5e5e" />
+      <stop offset="28%" stop-color="#d41414" />
+      <stop offset="68%" stop-color="#5c0303" />
+      <stop offset="100%" stop-color="#170000" />
+    </radialGradient>
+
+    
+    <linearGradient id="shirtYellow" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffd57a" />
+      <stop offset="48%" stop-color="#f2b850" />
+      <stop offset="85%" stop-color="#a87428" />
+      <stop offset="100%" stop-color="#694513" />
+    </linearGradient>
+
+    
+    <linearGradient id="strapOrange" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff7e42" />
+      <stop offset="55%" stop-color="#e3531b" />
+      <stop offset="100%" stop-color="#992d06" />
+    </linearGradient>
+
+    
+    <linearGradient id="strapDark" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#78282b" />
+      <stop offset="55%" stop-color="#4d1417" />
+      <stop offset="100%" stop-color="#260709" />
+    </linearGradient>
+
+    
+    <linearGradient id="clipSilver" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e8e0f0" />
+      <stop offset="50%" stop-color="#8c7d96" />
+      <stop offset="100%" stop-color="#3b3042" />
+    </linearGradient>
+
+    
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#1a0b07" flood-opacity="0.38" />
+    </filter>
+
+    
+    <filter id="matteGrain" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="11" result="noise" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.15
+                0 0 0 0 0.10
+                0 0 0 0 0.08
+                0 0 0 0.08 0" in="noise" result="coloredNoise" />
+      <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
+      <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
+    </filter>
+  </defs>
+
+  <g id="young-hee-doll" filter="url(#softShadow)">
+    
+    <g id="pigtails">
+      
+      <path d="M 96 226 C 68 232, 34 252, 32 284 C 30 306, 48 328, 72 328 C 92 328, 108 314, 114 288 C 118 270, 112 240, 96 226 Z" fill="url(#pigtailL)" filter="url(#matteGrain)" />
+      <path d="M 88 248 C 66 264, 52 288, 56 318 M 96 254 C 78 274, 70 296, 76 322" stroke="#594738" stroke-width="2.5" fill="none" opacity="0.35" stroke-linecap="round" />
+
+      
+      <path d="M 264 226 C 292 232, 326 252, 328 284 C 330 306, 312 328, 288 328 C 268 328, 252 314, 246 288 C 242 270, 248 240, 264 226 Z" fill="url(#pigtailR)" filter="url(#matteGrain)" />
+      <path d="M 272 248 C 294 264, 308 288, 304 318 M 264 254 C 282 274, 290 296, 284 322" stroke="#4a3a2d" stroke-width="2.5" fill="none" opacity="0.3" stroke-linecap="round" />
+
+      
+      <g id="hair-tie-left">
+        <circle cx="80" cy="242" r="8" fill="url(#beadGrad)" />
+        <circle cx="89" cy="251" r="8.5" fill="url(#beadGrad)" />
+        <circle cx="99" cy="259" r="8" fill="url(#beadGrad)" />
+        <circle cx="109" cy="264" r="7.5" fill="url(#beadGrad)" />
+      </g>
+
+      
+      <g id="hair-tie-right">
+        <circle cx="280" cy="242" r="8" fill="url(#beadGrad)" />
+        <circle cx="271" cy="251" r="8.5" fill="url(#beadGrad)" />
+        <circle cx="261" cy="259" r="8" fill="url(#beadGrad)" />
+        <circle cx="251" cy="264" r="7.5" fill="url(#beadGrad)" />
+      </g>
+    </g>
+
+    
+    <path d="M 76 168 C 72 218, 84 266, 126 276 L 234 276 C 276 266, 288 218, 284 168 Z" fill="#1f1610" />
+
+    
+    <g id="body">
+      
+      <path d="M 138 266 L 222 266 L 224 316 Q 180 330 136 316 Z" fill="url(#neckGrad)" />
+      
+      <path d="M 138 266 L 222 266 L 222 288 Q 180 296 138 282 Z" fill="#4f2f23" opacity="0.5" />
+
+      
+      <path d="M 18 370 C 26 334, 62 320, 102 314 L 136 304 Q 180 322 224 304 L 258 314 C 298 320, 334 334, 342 370 Z" fill="url(#shirtYellow)" filter="url(#matteGrain)" />
+
+      
+      <path d="M 136 304 Q 112 318 118 334 Q 146 348 176 322 Q 160 314 136 304 Z" fill="#f7c865" stroke="#a67224" stroke-width="1.6" />
+      <path d="M 224 304 Q 248 318 242 334 Q 214 348 184 322 Q 200 314 224 304 Z" fill="#b88435" stroke="#704b14" stroke-width="1.6" />
+
+      
+      <path d="M 78 322 L 106 316 L 114 370 L 82 370 Z" fill="url(#strapOrange)" />
+      
+      <path d="M 282 322 L 254 316 L 246 370 L 278 370 Z" fill="url(#strapDark)" />
+    </g>
+
+    
+    <g id="ears">
+      
+      <path d="M 86 184 C 70 180, 62 198, 66 218 C 70 236, 82 246, 92 238 Z" fill="#e8bda6" />
+      <path d="M 81 196 C 72 198, 72 218, 82 226" fill="none" stroke="#b88269" stroke-width="3" stroke-linecap="round" />
+      
+      <path d="M 274 184 C 290 180, 298 198, 294 218 C 290 236, 278 246, 268 238 Z" fill="#9c705d" />
+      <path d="M 279 196 C 288 198, 288 218, 278 226" fill="none" stroke="#634133" stroke-width="3" stroke-linecap="round" />
+    </g>
+
+    
+    <g id="face">
+      <path d="
+        M 86 132
+        C 86 86, 128 66, 180 66
+        C 232 66, 274 86, 274 132
+        C 276 168, 280 202, 264 232
+        C 248 260, 222 276, 180 276
+        C 138 276, 112 260, 96 232
+        C 80 202, 84 168, 86 132 Z" fill="url(#skinMain)" filter="url(#matteGrain)" />
+
+      
+      <path d="M 88 128 Q 180 86 272 128 L 270 108 Q 180 68 90 108 Z" fill="#4f2d1e" opacity="0.28" />
+
+      
+      <ellipse cx="122" cy="198" rx="34" ry="26" fill="url(#cheekHighlight)" />
+      
+      <ellipse cx="148" cy="108" rx="40" ry="18" fill="#ffffff" opacity="0.24" />
+      
+      <path d="M 118 242 Q 180 264 242 242" fill="none" stroke="#80503e" stroke-width="8" opacity="0.18" stroke-linecap="round" />
+
+      
+      <path d="M 116 125 Q 138 119 158 123" fill="none" stroke="#a67c65" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+      <path d="M 202 123 Q 222 119 244 125" fill="none" stroke="#805a46" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+
+      
+      <g id="eye-left">
+        
+        <path d="M 106 144 Q 134 128 160 148" fill="none" stroke="#99644d" stroke-width="6" opacity="0.32" stroke-linecap="round" />
+        
+        <path d="M 110 150 Q 134 134 156 151 Q 134 158 110 150 Z" fill="#f7f2f0" />
+        
+        <circle cx="136" cy="147" r="9.5" fill="url(#eyeRed)" />
+        <circle cx="136" cy="147" r="2.6" fill="#ff9999" opacity="0.9" />
+        <circle cx="132" cy="143.5" r="2" fill="#ffffff" opacity="0.85" />
+        
+        <path d="M 108 150 Q 134 131 157 151" fill="none" stroke="#140c0a" stroke-width="3.6" stroke-linecap="round" />
+      </g>
+
+      
+      <g id="eye-right">
+        <path d="M 200 148 Q 226 128 254 144" fill="none" stroke="#6b4130" stroke-width="6" opacity="0.38" stroke-linecap="round" />
+        <path d="M 204 151 Q 226 134 250 150 Q 226 158 204 151 Z" fill="#e6dcda" />
+        <circle cx="224" cy="147" r="9.5" fill="url(#eyeRed)" />
+        <circle cx="224" cy="147" r="2.6" fill="#ff9999" opacity="0.9" />
+        <circle cx="220" cy="143.5" r="2" fill="#ffffff" opacity="0.85" />
+        <path d="M 203 151 Q 226 131 252 150" fill="none" stroke="#140c0a" stroke-width="3.6" stroke-linecap="round" />
+      </g>
+
+      
+      <g id="nose">
+        
+        <path d="M 176 148 Q 172 168 168 179" fill="none" stroke="#fff6f0" stroke-width="6" stroke-linecap="round" opacity="0.45" />
+        
+        <path d="M 183 148 Q 189 169 196 184 Q 184 192 174 186" fill="#704333" opacity="0.36" />
+        
+        <ellipse cx="171" cy="183" rx="4.5" ry="2.6" transform="rotate(-12 171 183)" fill="#4a271b" />
+        <ellipse cx="188" cy="183" rx="4.8" ry="2.7" transform="rotate(14 188 183)" fill="#3b1d13" />
+      </g>
+
+      
+      <g id="mouth">
+        
+        <path d="M 152 212 Q 168 202 178 206 Q 188 202 206 212 Q 180 215 152 212 Z" fill="#9c554d" />
+        
+        <path d="M 154 212 Q 180 217 204 212 Q 180 220 154 212 Z" fill="#1f0a09" />
+        
+        <path d="M 159 216 Q 180 226 199 216 Q 180 219 159 216 Z" fill="#c77e6f" />
+        <path d="M 168 218 Q 180 221 190 218" fill="none" stroke="#ffd8cc" stroke-width="1.8" stroke-linecap="round" opacity="0.65" />
+        
+        <ellipse cx="204" cy="212" rx="4" ry="3" fill="#593026" opacity="0.45" />
+      </g>
+    </g>
+
+    
+    <g id="hair-top">
+      <path d="
+        M 82 184
+        C 72 152, 74 114, 92 84
+        C 114 46, 146 28, 180 28
+        C 214 28, 246 46, 268 84
+        C 286 114, 288 152, 278 184
+        C 272 154, 268 122, 252 104
+        Q 234 90 212 86
+        Q 180 78 148 86
+        Q 126 90 108 104
+        C 92 122, 88 154, 82 184 Z" fill="url(#hairBase)" filter="url(#matteGrain)" />
+
+      
+      <g fill="none" stroke-linecap="round">
+        <path d="M 104 98 C 102 78, 114 54, 132 42" stroke="#1a120d" stroke-width="4" opacity="0.7" />
+        <path d="M 124 88 C 122 68, 134 46, 148 34" stroke="#1a120d" stroke-width="4" opacity="0.75" />
+        <path d="M 148 82 C 148 62, 156 42, 166 30" stroke="#1a120d" stroke-width="4" opacity="0.75" />
+        <path d="M 176 79 C 176 58, 178 40, 180 29" stroke="#1a120d" stroke-width="4" opacity="0.75" />
+        <path d="M 206 82 C 204 62, 198 42, 194 31" stroke="#1a120d" stroke-width="4" opacity="0.7" />
+        <path d="M 232 89 C 228 69, 218 48, 210 36" stroke="#1a120d" stroke-width="4" opacity="0.7" />
+        <path d="M 254 102 C 248 80, 238 60, 226 46" stroke="#1a120d" stroke-width="4" opacity="0.7" />
+
+        
+        <path d="M 114 82 C 118 66, 128 52, 140 42" stroke="#8c755e" stroke-width="2.6" opacity="0.52" />
+        <path d="M 136 74 C 140 58, 148 44, 156 36" stroke="#8c755e" stroke-width="2.8" opacity="0.56" />
+        <path d="M 162 72 C 164 56, 168 42, 172 34" stroke="#9e866c" stroke-width="3" opacity="0.58" />
+        <path d="M 190 74 C 190 58, 188 44, 186 35" stroke="#8c755e" stroke-width="2.4" opacity="0.45" />
+      </g>
+
+      
+      <g id="hair-clip" transform="translate(226, 56) rotate(22)">
+        <rect x="-14" y="-8" width="38" height="16" rx="6" fill="#2b202e" opacity="0.75" />
+        <circle cx="-4" cy="0" r="6" fill="none" stroke="url(#clipSilver)" stroke-width="2.8" />
+        <polygon points="10,-6 18,6 2,6" fill="none" stroke="url(#clipSilver)" stroke-width="2.6" stroke-linejoin="round" />
+      </g>
+    </g>
+  </g>
+</svg>

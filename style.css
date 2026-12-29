@@ -920,7 +920,8 @@ select option {
 }
 
 .player-chip .dept-pill,
-.rank-left .dept-pill {
+.rank-left .dept-pill,
+.rank-item .dept-pill {
   transform: none;
   margin-right: 0 !important;
 }

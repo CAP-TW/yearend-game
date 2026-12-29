@@ -1997,7 +1997,14 @@
       document.getElementById('btn-rlgl-start').onclick = () => {
         autoMode = true;
         if (autoTimer) clearTimeout(autoTimer);
-        bgm.pause(); bgm.currentTime = 0;
+        // 在點擊事件內先解鎖音訊播放權限，避免 3 秒後 setTimeout 被瀏覽器靜音攔截
+        bgm.muted = false;
+        bgm.volume = 1.0;
+        bgm.currentTime = 0;
+        const unlock = bgm.play();
+        if (unlock && unlock.then) {
+          unlock.then(() => { bgm.pause(); bgm.currentTime = 0; }).catch(() => {});
+        }
         const goAt = Date.now() + 3000;
         rlglRef.child('state').set({ status: 'countdown', light: 'green', goAt, endAt: goAt + DURATION_S * 1000 });
         setTimeout(() => {

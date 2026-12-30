@@ -2053,6 +2053,7 @@
       const lbl = document.getElementById('rlgl-host-light-label');
       const tmr = document.getElementById('rlgl-host-timer-label');
       const setLight = (color) => {
+        rState.light = color;
         rlglRef.child('state/light').set(color);
         if (rState.status !== 'running' || color === 'red') { if (bgm) bgm.pause(); return; }
         if (bgm) {
@@ -2060,10 +2061,10 @@
           bgm.play().catch(() => {});
         }
       };
-      const sched = () => {
+      const sched = (currentLight = rState.light) => {
         if (autoTimer) clearTimeout(autoTimer);
         if (!autoMode || rState.status !== 'running') return;
-        if (rState.light === 'green') {
+        if (currentLight === 'green') {
           const isTrap = Math.random() < 0.25; // 25% 機率陷阱：短綠燈後突然回頭
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
@@ -2073,14 +2074,14 @@
             autoTimer = setTimeout(() => {
               if (!autoMode || rState.status !== 'running') return;
               setLight('red');
-              sched();
+              sched('red');
             }, warnMs);
           }, isTrap ? (900 + Math.random() * 500) : (2600 + Math.random() * 2000));
         } else {
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
             setLight('green');
-            sched();
+            sched('green');
           }, 1800 + Math.random() * 1400);
         }
       };

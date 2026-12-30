@@ -35,6 +35,7 @@
       will-change: transform;
     }
     .slot-item {
+      width: 100%;
       height: 70px;
       flex: 0 0 70px;
       display: flex;
@@ -43,8 +44,71 @@
       gap: 8px;
       font-size: 1.28rem;
       font-weight: 900;
+      line-height: 1;
       color: #1a1a1a;
       background: #ffffff;
+      box-sizing: border-box;
+      padding: 0;
+      margin: 0;
+    }
+    .slot-item .dept-pill {
+      transform: none;
+      margin: 0 !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .slot-item > span:not(.dept-pill) {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+    @keyframes winnerChipIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.92);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 64px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+      }
+    }
+    .winner-chip-enter {
+      overflow: hidden;
+      animation: winnerChipIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #p-survivor-winner {
+      transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* 全遊戲頁面動態列表與展開區塊統一滑順過渡動畫 */
+    @keyframes listItemExpandIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: 0;
+        margin-bottom: 0;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 220px;
+      }
+    }
+    .ranking-list {
+      transition: all 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ranking-list > .rank-item {
+      animation: listItemExpandIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
   </style>
 </head>
@@ -219,7 +283,7 @@
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:14px;">
-          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時前三名</h3>
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時排行榜</h3>
           <span id="bingo-my-rank-tag" style="font-size:0.78rem;font-weight:700;color:var(--muted);"></span>
         </div>
         <div id="bingo-player-top3" class="ranking-list"></div>
@@ -2217,11 +2281,11 @@
           const slotLabel = document.getElementById('p-survivor-slot-label');
           const slotWin = document.getElementById('p-slot-window');
           const slotStrip = document.getElementById('p-slot-strip');
-          const renderWinnersList = () => {
+          const renderWinnersList = (animateLatest = false) => {
             if (!winEl) return;
             winEl.innerHTML = winners.length
               ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者（已抽出 ${winners.length} 位）</div>` +
-                winners.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${TEAM_COLORS[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
+                winners.map((w, idx) => `<span class="player-chip${animateLatest && idx === winners.length - 1 ? ' winner-chip-enter' : ''}" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${TEAM_COLORS[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
               : '<span style="color:#6b7280;font-size:0.9rem;font-weight:700;">尚未抽出得獎者</span>';
           };
           // 真實上下滾動拉霸輪盤動畫（減速煞車停在得獎者 + 彈跳揭示）
@@ -2230,7 +2294,7 @@
             if (slotLabel) slotLabel.textContent = '🎰 拉霸抽獎中…';
             if (slotWin) slotWin.classList.remove('slot-winner-pop');
             const reelPool = (surv.pool && surv.pool.length) ? surv.pool : (pool.length ? pool : [lastW]);
-            const itemCount = 26;
+            const itemCount = 42;
             const itemsHtml = [];
             for (let i = 0; i < itemCount - 1; i++) {
               const cand = reelPool[Math.floor(Math.random() * reelPool.length)];
@@ -2244,15 +2308,15 @@
               const finalY = -(itemCount - 1) * 70;
               requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                  slotStrip.style.transition = 'transform 2.8s cubic-bezier(0.12, 0.88, 0.22, 1)';
+                  slotStrip.style.transition = 'transform 5.2s cubic-bezier(0.06, 0.94, 0.12, 1)';
                   slotStrip.style.transform = `translateY(${finalY}px)`;
                 });
               });
               setTimeout(() => {
                 if (slotLabel) slotLabel.textContent = '🎉 本輪得獎者';
                 if (slotWin) slotWin.classList.add('slot-winner-pop');
-                renderWinnersList();
-              }, 2850);
+                renderWinnersList(true);
+              }, 5300);
             }
           } else {
             if (slotStrip && !winners.length) {
@@ -2915,7 +2979,7 @@
             if ((b.filled || 0) !== (a.filled || 0)) return (b.filled || 0) - (a.filled || 0);
             return (a.updatedAt || 0) - (b.updatedAt || 0);
           });
-        const top3 = allBingoRanked.slice(0, 3);
+        const top3 = allBingoRanked;
         const top3El = document.getElementById('bingo-player-top3');
         top3El.innerHTML = '';
         if (!top3.length) {

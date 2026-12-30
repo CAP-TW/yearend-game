@@ -221,6 +221,16 @@
       </div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 10px;">即時前三名（連線數 → 完成格數 → 達成時間）</h3>
       <div id="bingo-host-top3" class="ranking-list"></div>
+      <button type="button" class="btn secondary" id="btn-open-bingo-rank-modal" style="width: 100%; margin-top: 10px; white-space: nowrap;">📊 查看完整排行榜（<span id="bingo-host-rank-count">0</span> 人）</button>
+      <div id="bingo-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;">
+        <div class="card" id="bingo-rank-modal" style="margin:0;width:100%;max-width:420px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+            <h3 style="margin:0;color:var(--accent);font-size:1.05rem;">破冰賓果完整排行榜</h3>
+            <button type="button" id="btn-close-bingo-rank-modal" style="border:none;background:rgba(0,0,0,0.06);width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;">×</button>
+          </div>
+          <div id="bingo-host-full-rank" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;"></div>
+        </div>
+      </div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">前三名題目與驗證答案</h3>
       <div id="bingo-host-details" class="ranking-list"></div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
@@ -1335,30 +1345,39 @@
           if ((b.filled || 0) !== (a.filled || 0)) return (b.filled || 0) - (a.filled || 0);
           return (a.updatedAt || 0) - (b.updatedAt || 0);
         })
-        .slice(0, 3);
+        ;
       const bingoTopEl = document.getElementById('bingo-host-top3');
+      const bingoFullEl = document.getElementById('bingo-host-full-rank');
+      const bingoCountEl = document.getElementById('bingo-host-rank-count');
       const bingoDetailsEl = document.getElementById('bingo-host-details');
       bingoTopEl.innerHTML = '';
+      if (bingoFullEl) bingoFullEl.innerHTML = '';
+      if (bingoCountEl) bingoCountEl.textContent = bingoTop3.length;
       bingoDetailsEl.innerHTML = '';
       if (!bingoTop3.length) {
         bingoTopEl.innerHTML = '<span class="hint-text">尚未有人填入代碼</span>';
+        if (bingoFullEl) bingoFullEl.innerHTML = '<span class="hint-text">尚未有人填入代碼</span>';
         bingoDetailsEl.innerHTML = '<span class="hint-text">尚無作答明細</span>';
       } else {
         const medals = ['🥇 第 1 名', '🥈 第 2 名', '🥉 第 3 名'];
         const cardsObj = currentData.bingoCards || {};
         bingoTop3.forEach((p, idx) => {
-          const row = document.createElement('div');
-          row.className = 'rank-item';
-          if (idx === 0) row.classList.add('rank-best');
-          const left = getRankNameLeft(idx, p);
-          const right = document.createElement('strong');
-          right.textContent = `${p.lines || 0} 條線 / ${p.filled || 0} 格`;
-          row.appendChild(left);
-          row.appendChild(right);
-          bingoTopEl.appendChild(row);
+          const makeRow = () => {
+            const row = document.createElement('div');
+            row.className = 'rank-item';
+            if (idx === 0) row.classList.add('rank-best');
+            const left = getRankNameLeft(idx, p);
+            const right = document.createElement('strong');
+            right.textContent = `${p.lines || 0} 條線 / ${p.filled || 0} 格`;
+            row.appendChild(left);
+            row.appendChild(right);
+            return row;
+          };
+          if (idx < 3) bingoTopEl.appendChild(makeRow());
+          if (bingoFullEl) bingoFullEl.appendChild(makeRow());
 
-          // 顯示該玩家的已填題目與驗證答案
-          const card = cardsObj[p.id];
+          // 顯示前三名玩家的已填題目與驗證答案
+          const card = idx < 3 ? cardsObj[p.id] : null;
           if (card && card.items && card.marks) {
             const box = document.createElement('div');
             box.className = 'team-row';
@@ -1978,6 +1997,7 @@
       bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
       bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
       bindRankModal('btn-open-rlgl-rank-modal', 'btn-close-rlgl-rank-modal', 'rlgl-rank-modal-backdrop', 'rlgl-rank-modal');
+      bindRankModal('btn-open-bingo-rank-modal', 'btn-close-bingo-rank-modal', 'bingo-rank-modal-backdrop', 'bingo-rank-modal');
     })();
 
     (function () {
@@ -2071,6 +2091,7 @@
       bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
       bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
       bindRankModal('btn-open-rlgl-rank-modal', 'btn-close-rlgl-rank-modal', 'rlgl-rank-modal-backdrop', 'rlgl-rank-modal');
+      bindRankModal('btn-open-bingo-rank-modal', 'btn-close-bingo-rank-modal', 'bingo-rank-modal-backdrop', 'bingo-rank-modal');
     })();
 
     // === 123 木頭人（內建關卡控制） ===
@@ -2344,6 +2365,7 @@
         'mine-rank-modal-backdrop',
         'rlgl-rank-modal-backdrop',
         'players-modal-backdrop',
+        'bingo-rank-modal-backdrop',
         'host-surv-pool-backdrop',
       ];
       const syncScrollLock = () => {

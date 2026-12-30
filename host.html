@@ -55,7 +55,7 @@
     <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left; display: inline-flex; align-items: center; gap: 6px;"><img src="./draw-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />命運抽卡</button>
     <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
-    <button class="btn secondary" id="btn-phase-survivor" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex:0 0 24px;">🏆</span>倖存者拉霸</button>
+    <button class="btn secondary" id="btn-phase-survivor" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><img src="./survivor-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />倖存者拉霸</button>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><img src="./ended-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />結束畫面</button>
     <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
     <button class="btn secondary" id="btn-disconnect-all" style="width: 100%; margin-top: 6px; font-size: 0.88rem;">🔌 斷開所有玩家連線</button>
@@ -257,7 +257,7 @@
     <!-- 倖存者拉霸面板 -->
     <div class="card hidden" id="panel-survivor">
       <div class="center">
-        <h2 style="margin-bottom: 10px;">🏆 倖存者拉霸</h2>
+        <h2 style="margin-bottom: 10px;"><img src="./survivor-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />倖存者拉霸</h2>
       </div>
       <button type="button" id="btn-open-host-surv-pool" class="btn secondary" style="width: 100%; margin-bottom: 10px;">
         👥 參與抽獎名單（<span id="survivor-pool-count-btn">0</span> 人）

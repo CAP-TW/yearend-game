@@ -1192,17 +1192,48 @@
 
       const awardEl = document.getElementById('b10-team-awards');
       awardEl.innerHTML = '';
+      const awardTeamColors = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      const awardMedals = ['🥇', '🥈', '🥉'];
       (currentData.blind10TeamAwards || []).forEach((a, idx) => {
         const row = document.createElement('div');
         row.className = 'rank-item';
         if (idx === 0) row.classList.add('rank-best');
-        const left = document.createElement('div');
-        const detail = a.members && a.members.length ? `（${a.members.join('、')}）` : '';
-        left.textContent = `組別加分第 ${idx + 1} 名：${a.teamName}${detail}`;
+        row.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;';
+
+        const head = document.createElement('div');
+        head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
+        const titleWrap = document.createElement('div');
+        titleWrap.style.cssText = 'display:flex;align-items:center;gap:6px;';
+        const medal = document.createElement('span');
+        medal.style.cssText = 'font-size:1.1rem;line-height:1;';
+        medal.textContent = awardMedals[idx] || `${idx + 1}`;
+        const tPill = document.createElement('span');
+        tPill.className = 'team-pill';
+        tPill.style.cssText = `background:${awardTeamColors[a.teamId] || '#64748b'};color:#fff;padding:3px 10px;border-radius:999px;font-size:0.82rem;font-weight:700;line-height:1.2;`;
+        tPill.textContent = a.teamName;
+        titleWrap.appendChild(medal);
+        titleWrap.appendChild(tPill);
         const right = document.createElement('strong');
+        right.style.cssText = 'font-size:1.05rem;white-space:nowrap;';
         right.textContent = `+${a.total ?? a.points ?? 0} 分`;
-        row.appendChild(left);
-        row.appendChild(right);
+        head.appendChild(titleWrap);
+        head.appendChild(right);
+        row.appendChild(head);
+
+        if (a.members && a.members.length) {
+          const chips = document.createElement('div');
+          chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;';
+          a.members.forEach((m) => {
+            const isOver = String(m).includes('超時');
+            const chip = document.createElement('span');
+            chip.style.cssText = isOver
+              ? 'font-size:0.76rem;font-weight:600;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;padding:3px 8px;border-radius:999px;line-height:1.2;white-space:nowrap;'
+              : 'font-size:0.76rem;font-weight:600;background:rgba(0,0,0,0.045);color:#333;border:1px solid rgba(0,0,0,0.08);padding:3px 8px;border-radius:999px;line-height:1.2;white-space:nowrap;';
+            chip.textContent = m;
+            chips.appendChild(chip);
+          });
+          row.appendChild(chips);
+        }
         awardEl.appendChild(row);
       });
       renderRanking(document.getElementById('b10-ranking'), ranking);

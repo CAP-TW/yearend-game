@@ -304,7 +304,8 @@
 
       <!-- 階段：123 木頭人 -->
       <div id="phase-rlgl" class="card hidden">
-        <div class="center"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />123 木頭人</div></div>
+        <div class="center" style="display:flex;align-items:center;justify-content:center;gap:8px;"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />123 木頭人</div><button type="button" id="btn-rlgl-sfx" class="btn secondary" style="padding:4px 10px;font-size:0.78rem;border-radius:999px;line-height:1.2;">🔊 音效開</button></div>
+        <audio id="rlgl-player-bgm" src="./rlgl-bgm.mp4" loop preload="auto"></audio>
         <div id="rlgl-light-banner" style="background:#111111;color:#ffffff;border-radius:14px;padding:16px 12px;margin:12px 0;text-align:center;transition:background 0.2s;">
           <div id="rlgl-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:132px;margin:0 auto 6px;"><img id="rlgl-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));" /></div>
           <div id="rlgl-status-text" style="font-size:1.35rem;font-weight:900;letter-spacing:0.05em;">等待主持人開始…</div>
@@ -2855,8 +2856,36 @@
           btnRun.style.boxShadow = '0 8px 0 #097062';
         }
       };
+      const pBgm = document.getElementById('rlgl-player-bgm');
+      const btnSfx = document.getElementById('btn-rlgl-sfx');
+      let sfxEnabled = true;
+      const syncPlayerBgm = () => {
+        if (!pBgm) return;
+        if (!sfxEnabled || rState.status !== 'running' || rState.light === 'red') {
+          pBgm.pause();
+          return;
+        }
+        pBgm.playbackRate = rState.light === 'warning' ? 1.25 : 1.0;
+        pBgm.play().catch(() => {});
+      };
+      if (btnSfx) {
+        btnSfx.addEventListener('click', () => {
+          sfxEnabled = !sfxEnabled;
+          btnSfx.textContent = sfxEnabled ? '🔊 音效開' : '🔇 已靜音';
+          if (sfxEnabled && pBgm) {
+            pBgm.muted = false;
+            pBgm.volume = 1.0;
+            syncPlayerBgm();
+          } else if (pBgm) {
+            pBgm.pause();
+          }
+        });
+      }
       btnRun.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        if (sfxEnabled && pBgm && pBgm.paused && rState.status === 'running' && rState.light !== 'red') {
+          pBgm.play().catch(() => {});
+        }
         if (rState.status !== 'running' || myStatus !== 'running') return;
         if (rState.light === 'red') {
           myDist = 0;
@@ -2917,6 +2946,7 @@
         if (me && !progress[me.id] && nextState.status === 'waiting') { myDist = 0; myStatus = 'running'; }
         rState = nextState;
         updateRlglUI();
+        syncPlayerBgm();
         // 渲染三組總進度
         const teamBarsEl = document.getElementById('rlgl-team-bars');
         if (teamBarsEl) {

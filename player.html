@@ -306,6 +306,8 @@
       <div id="phase-rlgl" class="card hidden">
         <div class="center" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />123 木頭人</div><button type="button" id="btn-rlgl-sfx" class="btn secondary" style="padding:4px 12px;font-size:0.78rem;border-radius:999px;line-height:1.2;">🔊 音效開</button></div>
         <audio id="rlgl-player-bgm" src="./rlgl-bgm.mp4" loop preload="auto"></audio>
+        <audio id="rlgl-player-chant" src="./rlgl-chant.mp4" preload="auto"></audio>
+        <audio id="rlgl-player-scan-sfx" src="./rlgl-scan-sfx.mp4" preload="auto"></audio>
         <div id="rlgl-light-banner" style="background:#111111;color:#ffffff;border-radius:14px;padding:16px 12px;margin:12px 0;text-align:center;transition:background 0.2s;">
           <div id="rlgl-doll-face" style="display:inline-flex;align-items:center;justify-content:center;width:110px;height:132px;margin:0 auto 6px;"><img id="rlgl-doll-img" src="./doll-1.png" alt="木頭人" style="width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,0.35));" /></div>
           <div id="rlgl-status-text" style="font-size:1.35rem;font-weight:900;letter-spacing:0.05em;">等待主持人開始…</div>
@@ -328,7 +330,7 @@
 
       <!-- 階段：結束畫面 -->
       <div id="phase-ended" class="card center hidden">
-        <div class="badge">🎉 活動結束</div>
+        <div class="badge" style="display:inline-flex;align-items:center;gap:6px;"><img src="./ended-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />活動結束</div>
         <h2>感謝參與，祝大家尾牙大獎抱回家！</h2>
         <h3 style="color: var(--accent); font-size: 1.1rem; margin-top: 16px;">最終組別排名</h3>
         <div id="ended-player-podium" class="ranking-list"></div>
@@ -815,6 +817,13 @@
           mineBombs += 1;
           popImg = './dalgona-crack.svg';
           popColor = '#ed1b23';
+          if (navigator.vibrate) navigator.vibrate([180, 60, 180]);
+          const mineCardEl = document.getElementById('phase-mine');
+          if (mineCardEl) {
+            mineCardEl.classList.remove('rlgl-busted-shake');
+            void mineCardEl.offsetWidth;
+            mineCardEl.classList.add('rlgl-busted-shake');
+          }
           if (mineBombs >= 2) {
             mineScore = 0;
             mineStatus = 'busted';
@@ -2857,8 +2866,16 @@
         }
       };
       const pBgm = document.getElementById('rlgl-player-bgm');
+      const pChant = document.getElementById('rlgl-player-chant');
+      const pScan = document.getElementById('rlgl-player-scan-sfx');
       const btnSfx = document.getElementById('btn-rlgl-sfx');
       let sfxEnabled = true;
+      let lastLightPlayed = '';
+      const stopAllPlayerSfx = () => {
+        if (pBgm) pBgm.pause();
+        if (pChant) { pChant.pause(); pChant.currentTime = 0; }
+        if (pScan) { pScan.pause(); pScan.currentTime = 0; }
+      };
       const syncPlayerBgm = () => {
         if (!pBgm) return;
         if (!sfxEnabled || rState.status !== 'running' || rState.light === 'red') {
@@ -2868,22 +2885,37 @@
         pBgm.playbackRate = rState.light === 'warning' ? 1.25 : 1.0;
         pBgm.play().catch(() => {});
       };
+      let sfxUnlocked = false;
+      const unlockPlayerSfx = () => {
+        if (sfxUnlocked) return;
+        sfxUnlocked = true;
+        [pBgm, pChant, pScan].forEach((a) => {
+          if (!a) return;
+          a.muted = false;
+          a.volume = 1.0;
+          const p = a.play();
+          if (p && p.then) p.then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+        });
+      };
+      // 玩家在整份網頁任何地方第一次觸碰（加入、大廳、翻卡…）時就提前靜默解鎖音效
+      document.addEventListener('pointerdown', unlockPlayerSfx, { once: true, passive: true });
       if (btnSfx) {
         btnSfx.addEventListener('click', () => {
+          unlockPlayerSfx();
           sfxEnabled = !sfxEnabled;
           btnSfx.textContent = sfxEnabled ? '🔊 音效開' : '🔇 已靜音';
-          if (sfxEnabled && pBgm) {
-            pBgm.muted = false;
-            pBgm.volume = 1.0;
+          if (sfxEnabled) {
+            lastLightPlayed = '';
             syncPlayerBgm();
-          } else if (pBgm) {
-            pBgm.pause();
+          } else {
+            stopAllPlayerSfx();
           }
         });
       }
       btnRun.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        if (sfxEnabled && pBgm && pBgm.paused && rState.status === 'running' && rState.light !== 'red') {
+        unlockPlayerSfx();
+        if (sfxEnabled && rState.status === 'running' && rState.light === 'green' && pBgm && pBgm.paused) {
           pBgm.play().catch(() => {});
         }
         if (rState.status !== 'running' || myStatus !== 'running') return;

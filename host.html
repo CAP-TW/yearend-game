@@ -42,7 +42,7 @@
     <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left; display: inline-flex; align-items: center; gap: 6px;"><img src="./draw-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />命運抽卡</button>
     <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
-    <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px;">🎉 結束畫面</button>
+    <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><img src="./ended-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />結束畫面</button>
     <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
     <button class="btn secondary" id="btn-disconnect-all" style="width: 100%; margin-top: 6px; font-size: 0.88rem;">🔌 斷開所有玩家連線</button>
   </aside>
@@ -53,11 +53,18 @@
 
     <!-- 組別計分板（常駐顯示） -->
     <div class="card" id="panel-scores">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 0;">
         <h2 style="margin-bottom: 0;">組別與計分板</h2>
-        <button class="btn secondary" id="btn-reset-scores">分數歸零</button>
+        <div style="display: flex; gap: 8px; width: 100%;">
+          <button type="button" class="btn secondary" id="btn-toggle-scores" style="flex: 1; padding: 8px 12px; font-size: 0.9rem; white-space: nowrap;">▾ 收合</button>
+          <button type="button" class="btn secondary" id="btn-reset-scores" style="flex: 1; padding: 8px 12px; font-size: 0.9rem; white-space: nowrap;">分數歸零</button>
+        </div>
       </div>
-      <div id="team-controls" class="ranking-list"></div>
+      <div id="team-controls-wrap" class="apple-collapse">
+        <div class="apple-collapse-inner" style="padding-top: 0;">
+          <div id="team-controls" class="ranking-list" style="margin-top: 12px;"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 命運抽卡面板 -->
@@ -140,7 +147,7 @@
         </div>
       </div>
       <div id="mine-team-awards" class="ranking-list"></div>
-      <button type="button" class="btn secondary" id="btn-open-mine-rank-modal" style="width: 100%; margin-top: 14px; padding: 10px 16px;">📊 查看即時戰況 / 排行</button>
+      <button type="button" class="btn secondary" id="btn-open-mine-rank-modal" style="width: 100%; margin-top: 10px; padding: 10px 16px;">📊 查看即時戰況 / 排行</button>
       <div id="mine-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
       <div class="card hidden" id="mine-rank-modal" style="margin:0;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
@@ -150,12 +157,12 @@
         <div id="mine-host-ranking" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
       </div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;flex-direction:column;gap:10px;">
           <strong style="color:#be123c;">🍪 額頭吃餅乾懲罰</strong>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn secondary" id="btn-show-mine-pool" style="padding:6px 12px;font-size:0.88rem;">展示抽池名單</button>
-            <button type="button" class="btn danger" id="btn-punish-mine" style="padding:6px 12px;font-size:0.88rem;">開始抽 2 位！</button>
-            <button type="button" class="btn danger" id="btn-punish-mine-last2" style="padding:6px 12px;font-size:0.88rem;">最後兩名直接懲罰</button>
+          <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+            <button type="button" class="btn secondary" id="btn-show-mine-pool" style="width:100%;padding:9px 14px;font-size:0.9rem;">展示抽池名單</button>
+            <button type="button" class="btn danger" id="btn-punish-mine" style="width:100%;padding:9px 14px;font-size:0.9rem;">開始抽 2 位！</button>
+            <button type="button" class="btn danger" id="btn-punish-mine-last2" style="width:100%;padding:9px 14px;font-size:0.9rem;">最後兩名直接懲罰</button>
           </div>
         </div>
         <div id="punish-info-mine" class="hidden"></div>
@@ -173,7 +180,7 @@
         <div id="rlgl-host-timer-label" style="font-family: 'Open24DisplayNum', monospace; font-size: 1.85rem; margin-top: 2px;">60</div>
       </div>
       <div class="btn-row" style="flex-direction: row; gap: 10px;">
-        <button id="btn-rlgl-start" class="btn gold" style="flex: 1;">開始 60 秒遊戲</button>
+        <button id="btn-rlgl-start" class="btn gold" style="flex: 1;">開始遊戲</button>
         <button id="btn-rlgl-reset" class="btn secondary" style="flex: 1;">重置本局</button>
       </div>
       <div id="rlgl-host-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
@@ -195,6 +202,8 @@
         </div>
       </div>
       <audio id="rlgl-bgm" src="./rlgl-bgm.mp4" loop preload="auto"></audio>
+      <audio id="rlgl-chant" src="./rlgl-chant.mp4" preload="auto"></audio>
+      <audio id="rlgl-scan-sfx" src="./rlgl-scan-sfx.mp4" preload="auto"></audio>
   <div id="rlgl-cd-overlay" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(17,17,17,0.92);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;pointer-events:none;">
     <div id="rlgl-cd-num" style="font-family:'Open24DisplayNum',monospace;font-size:clamp(7rem,32vw,14rem);font-weight:900;color:#ed1b76;line-height:1;text-shadow:0 0 40px rgba(237,27,118,0.65);">3</div>
     <div style="font-size:1.3rem;font-weight:800;margin-top:12px;letter-spacing:0.15em;">123 木頭人 準備！</div>
@@ -334,10 +343,10 @@
     const hostGameListEl = document.getElementById('host-game-list');
     const GAME_ORDER_KEY = 'cap2027_host_game_order';
     const GAME_META = {
-      blind10: '<img src="./blind10-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />盲按 10 秒',
-      mine: '<span style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;background:url(\'./dalgona-whole.svg\') 0% 0%/400% 100% no-repeat;"></span>貪婪糖餅',
-      bingo: '<img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />破冰賓果',
-      rlgl: '<img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />123 木頭人',
+      blind10: '<img src="./blind10-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />盲按 10 秒',
+      mine: '<span style="width:24px;height:24px;display:inline-block;flex:0 0 24px;background:url(\'./dalgona-whole.svg\') 0% 0%/400% 100% no-repeat;"></span>貪婪糖餅',
+      bingo: '<img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />破冰賓果',
+      rlgl: '<img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />123 木頭人',
     };
     const DEFAULT_GAME_ORDER = ['rlgl', 'blind10', 'mine', 'bingo'];
     let gameOrder = (() => {
@@ -409,7 +418,7 @@
         btn.type = 'button';
         btn.className = `btn ${activePhase === key ? 'gold' : 'secondary'}`;
         btn.id = `btn-phase-${key}`;
-        btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${GAME_META[key]}</span>`;
+        btn.innerHTML = `<span style="display:flex;align-items:center;gap:8px;line-height:1;">${GAME_META[key]}</span>`;
         btn.addEventListener('click', () => {
           showPanel(key);
           roomRef.child('state').update({ phase: key });
@@ -694,8 +703,30 @@
       });
     });
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
-      roomRef.child('teams').set(DEFAULT_TEAMS);
+      const m = document.getElementById('host-confirm-modal');
+      document.getElementById('host-confirm-msg').textContent = '確定要將所有組別分數歸零嗎？';
+      document.getElementById('host-confirm-ok').textContent = '確定歸零';
+      m.classList.remove('hidden');
+      document.getElementById('host-confirm-cancel').onclick = () => m.classList.add('hidden');
+      document.getElementById('host-confirm-ok').onclick = () => {
+        m.classList.add('hidden');
+        roomRef.child('teams').set(DEFAULT_TEAMS);
+      };
     });
+    (() => {
+      const wrap = document.getElementById('team-controls-wrap');
+      const btn = document.getElementById('btn-toggle-scores');
+      const KEY = 'cap2027_scores_collapsed';
+      if (localStorage.getItem(KEY) === '1') {
+        wrap.classList.add('is-collapsed');
+        btn.textContent = '▸ 展開';
+      }
+      btn.addEventListener('click', () => {
+        const isCollapsed = wrap.classList.toggle('is-collapsed');
+        btn.textContent = isCollapsed ? '▸ 展開' : '▾ 收合';
+        localStorage.setItem(KEY, isCollapsed ? '1' : '0');
+      });
+    })();
     document.getElementById('btn-reset-blind10').addEventListener('click', () => {
       roomRef.update({
         'state/blind10Scored': false,
@@ -1892,6 +1923,8 @@
     (() => {
       const rlglRef = roomRef.child('rlgl');
       const bgm = document.getElementById('rlgl-bgm');
+      const chantSfx = document.getElementById('rlgl-chant');
+      const scanSfx = document.getElementById('rlgl-scan-sfx');
       const GOAL_M = 60, DURATION_S = 60;
       const TEAM_COLORS_RL = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
       let rState = { status: 'waiting', light: 'green', endAt: 0 };
@@ -1902,9 +1935,11 @@
       const tmr = document.getElementById('rlgl-host-timer-label');
       const setLight = (color) => {
         rlglRef.child('state/light').set(color);
-        if (color === 'green' && rState.status === 'running') { bgm.playbackRate = 1.0; bgm.play().catch(() => {}); }
-        else if (color === 'warning' && rState.status === 'running') { bgm.playbackRate = 1.25; bgm.play().catch(() => {}); }
-        else bgm.pause();
+        if (rState.status !== 'running' || color === 'red') { if (bgm) bgm.pause(); return; }
+        if (bgm) {
+          bgm.playbackRate = color === 'warning' ? 1.25 : 1.0;
+          bgm.play().catch(() => {});
+        }
       };
       const sched = () => {
         if (autoTimer) clearTimeout(autoTimer);
@@ -1913,17 +1948,15 @@
           const isTrap = Math.random() < 0.25; // 25% 機率陷阱：短綠燈後突然回頭
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
+            const isFast = Math.random() < 0.5;
+            const warnMs = isFast ? 180 : 480;
             setLight('warning');
-            sched();
+            autoTimer = setTimeout(() => {
+              if (!autoMode || rState.status !== 'running') return;
+              setLight('red');
+              sched();
+            }, warnMs);
           }, isTrap ? (900 + Math.random() * 500) : (2600 + Math.random() * 2000));
-        } else if (rState.light === 'warning') {
-          const isFast = Math.random() < 0.5;
-          bgm.playbackRate = isFast ? 1.45 : 1.25;
-          autoTimer = setTimeout(() => {
-            if (!autoMode || rState.status !== 'running') return;
-            setLight('red');
-            sched();
-          }, isFast ? 180 : 480);
         } else {
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
@@ -2033,19 +2066,18 @@
       document.getElementById('btn-rlgl-start').onclick = () => {
         autoMode = true;
         if (autoTimer) clearTimeout(autoTimer);
-        // 在點擊事件內先解鎖音訊播放權限，避免 3 秒後 setTimeout 被瀏覽器靜音攔截
-        bgm.muted = false;
-        bgm.volume = 1.0;
-        bgm.currentTime = 0;
-        const unlock = bgm.play();
-        if (unlock && unlock.then) {
-          unlock.then(() => { bgm.pause(); bgm.currentTime = 0; }).catch(() => {});
-        }
+        // 在點擊事件內一次解鎖三個音軌，避免 3 秒後 setTimeout 被瀏覽器攔截
+        [bgm, chantSfx, scanSfx].forEach((a) => {
+          if (!a) return;
+          a.muted = false; a.volume = 1.0;
+          const p = a.play();
+          if (p && p.then) p.then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
+        });
         const goAt = Date.now() + 3000;
         rlglRef.child('state').set({ status: 'countdown', light: 'green', goAt, endAt: goAt + DURATION_S * 1000 });
         setTimeout(() => {
           rlglRef.child('state').update({ status: 'running', light: 'green' });
-          bgm.playbackRate = 1.0; bgm.currentTime = 0; bgm.play().catch(() => {});
+          if (bgm) { bgm.playbackRate = 1.0; bgm.currentTime = 0; bgm.play().catch(() => {}); }
           setTimeout(sched, 120);
         }, 3000);
       };
@@ -2143,5 +2175,15 @@
       syncScrollLock();
     })();
   </script>
+  <!-- 自訂風格確認彈窗 -->
+  <div id="host-confirm-modal" class="hidden" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;padding:20px;">
+    <div style="width:min(90vw,340px);background:#fff;border:3px solid #ed1b76;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);">
+      <div id="host-confirm-msg" style="font-size:1.05rem;font-weight:800;color:#1a1a1a;margin-bottom:18px;line-height:1.5;">確定要執行嗎？</div>
+      <div style="display:flex;gap:10px;">
+        <button type="button" id="host-confirm-cancel" class="btn secondary" style="flex:1;">取消</button>
+        <button type="button" id="host-confirm-ok" class="btn danger" style="flex:1;">確定</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

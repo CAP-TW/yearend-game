@@ -6,6 +6,7 @@
   <title>主持人控制台 - CAP 2027尾牙</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
   <link rel="stylesheet" href="./style.css" />
+  <link rel="preload" as="audio" href="./rlgl-bgm.mp4" />
 </head>
 <body>
   <!-- 主持人密碼驗證層 -->
@@ -176,8 +177,17 @@
         <button id="btn-rlgl-reset" class="btn secondary" style="flex: 1;">重置本局</button>
       </div>
       <div id="rlgl-host-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
-      <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">即時進度排行（<span id="rlgl-host-count">0</span> 人）</h3>
-      <div id="rlgl-host-ranking" class="ranking-list"></div>
+      <button type="button" class="btn secondary" id="btn-open-rlgl-rank-modal" style="width: 100%; margin-top: 12px; padding: 10px 16px;">
+        📊 查看即時進度排行（<span id="rlgl-host-count">0</span> 人）
+      </button>
+      <div id="rlgl-rank-modal-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
+      <div class="card hidden" id="rlgl-rank-modal" style="margin:0;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時進度排行</h3>
+          <button type="button" id="btn-close-rlgl-rank-modal" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="rlgl-host-ranking" class="ranking-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px;"></div>
+      </div>
       <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
           <strong style="color:#be123c;">🦶 步步驚心</strong>
@@ -1793,6 +1803,7 @@
       };
       bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
       bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
+      bindRankModal('btn-open-rlgl-rank-modal', 'btn-close-rlgl-rank-modal', 'rlgl-rank-modal-backdrop', 'rlgl-rank-modal');
     })();
 
     (function () {
@@ -1885,6 +1896,7 @@
       };
       bindRankModal('btn-open-b10-rank-modal', 'btn-close-b10-rank-modal', 'b10-rank-modal-backdrop', 'b10-rank-modal');
       bindRankModal('btn-open-tug-rank-modal', 'btn-close-tug-rank-modal', 'tug-rank-modal-backdrop', 'tug-rank-modal');
+      bindRankModal('btn-open-rlgl-rank-modal', 'btn-close-rlgl-rank-modal', 'rlgl-rank-modal-backdrop', 'rlgl-rank-modal');
     })();
 
     // === 123 木頭人（內建關卡控制） ===
@@ -1909,19 +1921,20 @@
         if (autoTimer) clearTimeout(autoTimer);
         if (!autoMode || rState.status !== 'running') return;
         if (rState.light === 'green') {
+          const isTrap = Math.random() < 0.25; // 25% 機率陷阱：短綠燈後突然回頭
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
             setLight('warning');
             sched();
-          }, 2600 + Math.random() * 2000);
+          }, isTrap ? (900 + Math.random() * 500) : (2600 + Math.random() * 2000));
         } else if (rState.light === 'warning') {
-          const isFast = Math.random() < 0.45;
-          bgm.playbackRate = isFast ? 1.4 : 1.25;
+          const isFast = Math.random() < 0.5;
+          bgm.playbackRate = isFast ? 1.45 : 1.25;
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
             setLight('red');
             sched();
-          }, isFast ? 220 : 480);
+          }, isFast ? 180 : 480);
         } else {
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
@@ -1930,27 +1943,61 @@
           }, 1800 + Math.random() * 1400);
         }
       };
-      const setHostDollFrame = (targetIdx) => {
+      const setHostDollFrame = (targetIdx, showScan = false) => {
         const img = document.getElementById('rlgl-host-doll-img');
+        const box = document.getElementById('rlgl-host-doll-face');
         if (!img) return;
+        if (window.__hostDollScanTimer) { clearTimeout(window.__hostDollScanTimer); window.__hostDollScanTimer = null; }
         const cur = Number(img.dataset.frame || 1);
-        if (cur === targetIdx) return;
+        const resetBox = () => {
+          if (box) { box.classList.remove('doll-scanning'); box.style.width = '96px'; box.style.height = '114px'; }
+          img.style.objectFit = 'contain';
+          img.style.borderRadius = '0';
+          img.style.boxShadow = 'none';
+        };
+        const applyScan = () => {
+          img.src = 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG9xbHh3cWZuZ3lnbnR5b2pxdnNsaHVwZTFoYWw3eHNtaDViM3lsdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/hH0J9ym3mEmng9AkcZ/giphy.gif';
+          img.dataset.frame = '5';
+          if (box) { box.classList.add('doll-scanning'); box.style.width = '100%'; box.style.height = '114px'; }
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '10px';
+          img.style.boxShadow = '0 0 18px rgba(239,68,68,0.65)';
+        };
+        if (cur === targetIdx) {
+          if (showScan && !img.src.includes('giphy.com')) {
+            applyScan();
+          } else if (!showScan) {
+            resetBox();
+            img.src = `./doll-${targetIdx}.png`;
+          }
+          return;
+        }
+        resetBox();
         if (window.__hostDollTimer) clearInterval(window.__hostDollTimer);
         let step = cur;
         const dir = targetIdx > cur ? 1 : -1;
         const speed = dir > 0 ? 18 : 65; // 轉過來快、轉回去正常
         window.__hostDollTimer = setInterval(() => {
           step += dir;
+          if (showScan && targetIdx === 5 && step === 5) {
+            clearInterval(window.__hostDollTimer);
+            window.__hostDollTimer = null;
+            applyScan();
+            return;
+          }
           img.src = `./doll-${step}.png`;
           img.dataset.frame = String(step);
-          if (step === targetIdx) { clearInterval(window.__hostDollTimer); window.__hostDollTimer = null; }
+          if (step === targetIdx) {
+            clearInterval(window.__hostDollTimer);
+            window.__hostDollTimer = null;
+          }
         }, speed);
       };
       const renderRlglHost = () => {
         if (rState.status === 'waiting') { setHostDollFrame(1); box.style.background = '#111111'; lbl.textContent = '等待開始'; tmr.textContent = String(DURATION_S); }
         else if (rState.status === 'ended') { setHostDollFrame(5); box.style.background = '#334155'; lbl.textContent = '時間到！結束'; tmr.textContent = '0'; }
         else if (rState.light === 'warning') { setHostDollFrame(3); box.style.background = '#d97706'; lbl.textContent = '⚠️ 正在轉頭！'; }
-        else if (rState.light === 'red') { setHostDollFrame(5); box.style.background = '#dc2626'; lbl.textContent = '🔴 紅燈停！不許動'; }
+        else if (rState.light === 'red') { setHostDollFrame(5, true); box.style.background = '#dc2626'; lbl.textContent = '🔴 紅燈停！不許動'; }
         else { setHostDollFrame(1); box.style.background = '#0e9f88'; lbl.textContent = '🟢 綠燈前進！'; }
         const listEl = document.getElementById('rlgl-host-ranking');
         const pMap = currentData.players || {};
@@ -2075,6 +2122,36 @@
         rProg = val.progress || {};
         renderRlglHost();
       });
+      // 背景預先載入娃娃圖片與掃描 GIF
+      [
+        './doll-1.png', './doll-2.png', './doll-3.png', './doll-4.png', './doll-5.png',
+        'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG9xbHh3cWZuZ3lnbnR5b2pxdnNsaHVwZTFoYWw3eHNtaDViM3lsdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/hH0J9ym3mEmng9AkcZ/giphy.gif',
+      ].forEach((url) => { const im = new Image(); im.src = url; });
+    })();
+
+    // === 鎖定背景頁面捲動（任一排行／已加入玩家彈窗開啟時不滑動背景） ===
+    (() => {
+      const backdropIds = [
+        'b10-rank-modal-backdrop',
+        'tug-rank-modal-backdrop',
+        'mine-rank-modal-backdrop',
+        'rlgl-rank-modal-backdrop',
+        'players-modal-backdrop',
+      ];
+      const syncScrollLock = () => {
+        const anyOpen = backdropIds.some((id) => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+        document.documentElement.style.overflow = anyOpen ? 'hidden' : '';
+      };
+      const obs = new MutationObserver(syncScrollLock);
+      backdropIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
+      });
+      syncScrollLock();
     })();
   </script>
 </body>

@@ -317,8 +317,8 @@
           </div>
           <div id="rlgl-team-bars" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;"></div>
         </div>
-        <button id="btn-rlgl-run" class="tug-tap-btn" style="background:#0e9f88;box-shadow:0 8px 0 #097062;margin-top:4px;" disabled>往前衝！</button>
-        <p id="rlgl-hint" class="hint-text center" style="margin-top:10px;margin-bottom:0;">綠燈時狂點前進，紅燈時立刻停手！</p>
+        <button id="btn-rlgl-run" class="tug-tap-btn" style="background:#0e9f88;box-shadow:0 8px 0 #097062;margin-top:8px;height:210px;min-height:210px;padding:0 16px;font-size:2rem;" disabled>往前衝！</button>
+        <p id="rlgl-hint" class="hint-text center hidden" style="margin:0;"></p>
         <h3 style="color:var(--accent);font-size:1.05rem;margin-top:16px;">即時排行</h3>
         <div id="rlgl-top5" class="ranking-list"></div>
         <button type="button" id="btn-reopen-rlgl-punish" class="btn danger hidden" style="width:100%;margin-top:12px;padding:10px 14px;font-size:0.92rem;">查看懲罰結果</button>
@@ -1201,7 +1201,8 @@
         const t = (teamsObj && teamsObj[id]) || { name: TEAM_NAMES[id], score: 0 };
         const card = document.createElement('div');
         card.className = 'score-card';
-        card.innerHTML = `<div class="team-name" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;"><span class="guard-icon ${id}" style="width:36px;height:36px;"></span><span style="white-space:nowrap;font-size:0.86rem;font-weight:700;"></span></div><div class="team-score" style="margin-top:2px;"></div>`;
+        card.style.cssText = 'display:flex;flex-direction:column;align-items:center;justify-content:center;';
+        card.innerHTML = `<div class="team-name" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;"><span class="guard-icon ${id}" style="width:36px;height:36px;"></span><span style="white-space:nowrap;font-size:0.86rem;font-weight:700;"></span></div><div class="team-score" style="margin-top:2px;display:flex;justify-content:center;align-items:center;width:100%;text-align:center;"></div>`;
         card.querySelector('.team-name span:last-child').textContent = t.name;
         card.querySelector('.team-score').textContent = t.score || 0;
         scoreboardEl.appendChild(card);
@@ -2725,6 +2726,16 @@
     document.addEventListener('contextmenu', (e) => {
       if (!e.target.closest('input, textarea, select')) e.preventDefault();
     });
+    // 背景預先載入遊戲圖片與 GIF，避免開始當下才緩衝或不同步
+    (() => {
+      const preloadUrls = [
+        './doll-1.png', './doll-2.png', './doll-3.png', './doll-4.png', './doll-5.png',
+        'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG9xbHh3cWZuZ3lnbnR5b2pxdnNsaHVwZTFoYWw3eHNtaDViM3lsdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/hH0J9ym3mEmng9AkcZ/giphy.gif',
+        'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHE4cmRtNW9kNmFhZmFnZDdnNmhleHVrbHNrNnZ0bWppeWJpOHducSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/zU771okgGsXQIIvVzx/giphy.gif',
+        'https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHQ5bG94bDYwNHNsaXl0MHpuNzJncnBnbTh2dmU2eDM0aW5vZjNkcSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/RDMxJ1ymYmtmXPqfY6/giphy.gif',
+      ];
+      preloadUrls.forEach((url) => { const im = new Image(); im.src = url; });
+    })();
 
     // === 123 木頭人（內建關卡邏輯） ===
     (() => {
@@ -2754,17 +2765,48 @@
         if (myStatus === 'finished') payload.finishedAt = now;
         rlglRef.child(`progress/${me.id}`).set(payload);
       };
-      const setDollFrame = (targetIdx) => {
+      const setDollFrame = (targetIdx, showScan = false) => {
         const img = document.getElementById('rlgl-doll-img');
+        const box = document.getElementById('rlgl-doll-face');
         if (!img) return;
+        if (window.__dollScanTimer) { clearTimeout(window.__dollScanTimer); window.__dollScanTimer = null; }
         const cur = Number(img.dataset.frame || 1);
-        if (cur === targetIdx) return;
+        const resetBox = () => {
+          if (box) { box.classList.remove('doll-scanning'); box.style.width = '110px'; box.style.height = '132px'; }
+          img.style.objectFit = 'contain';
+          img.style.borderRadius = '0';
+          img.style.boxShadow = 'none';
+        };
+        const applyScan = () => {
+          img.src = 'https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExdG9xbHh3cWZuZ3lnbnR5b2pxdnNsaHVwZTFoYWw3eHNtaDViM3lsdiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/hH0J9ym3mEmng9AkcZ/giphy.gif';
+          img.dataset.frame = '5';
+          if (box) { box.classList.add('doll-scanning'); box.style.width = '100%'; box.style.height = '132px'; }
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '10px';
+          img.style.boxShadow = '0 0 18px rgba(239,68,68,0.65)';
+        };
+        if (cur === targetIdx) {
+          if (showScan && !img.src.includes('giphy.com')) {
+            applyScan();
+          } else if (!showScan) {
+            resetBox();
+            img.src = `./doll-${targetIdx}.png`;
+          }
+          return;
+        }
+        resetBox();
         if (window.__dollAnimTimer) clearInterval(window.__dollAnimTimer);
         let step = cur;
         const dir = targetIdx > cur ? 1 : -1;
         const speed = dir > 0 ? 18 : 65; // 轉過來快、轉回去正常
         window.__dollAnimTimer = setInterval(() => {
           step += dir;
+          if (showScan && targetIdx === 5 && step === 5) {
+            clearInterval(window.__dollAnimTimer);
+            window.__dollAnimTimer = null;
+            applyScan();
+            return;
+          }
           img.src = `./doll-${step}.png`;
           img.dataset.frame = String(step);
           if (step === targetIdx) {
@@ -2802,23 +2844,48 @@
           banner.style.background = '#d97706'; statusText.textContent = '⚠️ 正在轉頭！準備停';
           btnRun.disabled = false; btnRun.textContent = '快停下來！'; btnRun.style.background = '#d97706'; btnRun.style.boxShadow = '0 8px 0 #b45309';
         } else if (rState.light === 'red') {
-          setDollFrame(5);
+          setDollFrame(5, true);
           banner.style.background = '#dc2626'; statusText.textContent = '🔴 紅燈停！不許動';
           btnRun.disabled = false; btnRun.textContent = '停住！！'; btnRun.style.background = '#dc2626'; btnRun.style.boxShadow = '0 8px 0 #991b1b';
         } else {
           setDollFrame(1);
           banner.style.background = '#0e9f88'; statusText.textContent = '🟢 綠燈前進！';
           btnRun.disabled = false; btnRun.textContent = '往前衝！';
-          btnRun.style.background = TEAM_COLORS_RL[tid] || '#0e9f88';
-          btnRun.style.boxShadow = `0 8px 0 ${TEAM_SHADOWS_RL[tid] || '#097062'}`;
+          btnRun.style.background = '#0e9f88';
+          btnRun.style.boxShadow = '0 8px 0 #097062';
         }
       };
       btnRun.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         if (rState.status !== 'running' || myStatus !== 'running') return;
         if (rState.light === 'red') {
-          myStatus = 'out';
-          if (navigator.vibrate) navigator.vibrate([150, 80, 150]);
+          myDist = 0;
+          if (navigator.vibrate) navigator.vibrate([180, 60, 180]);
+          // 全螢幕紅光閃爍 + 卡片震動 + 醒目提示
+          const phaseRlglEl = document.getElementById('phase-rlgl');
+          if (phaseRlglEl) {
+            phaseRlglEl.classList.remove('rlgl-busted-shake');
+            void phaseRlglEl.offsetWidth;
+            phaseRlglEl.classList.add('rlgl-busted-shake');
+          }
+          let flash = document.getElementById('rlgl-bust-flash');
+          if (!flash) {
+            flash = document.createElement('div');
+            flash.id = 'rlgl-bust-flash';
+            flash.style.cssText = 'position:fixed;inset:0;z-index:9998;pointer-events:none;background:rgba(220,38,38,0.48);display:flex;align-items:center;justify-content:center;transition:opacity 0.55s ease;';
+            flash.innerHTML = '<div style="background:#111;color:#fff;border:3px solid #ef4444;border-radius:16px;padding:16px 26px;font-size:1.35rem;font-weight:900;box-shadow:0 12px 32px rgba(0,0,0,0.5);">💥 被抓到了！距離歸零</div>';
+            document.body.appendChild(flash);
+          }
+          flash.style.opacity = '1';
+          clearTimeout(window.__rlglFlashTimer);
+          window.__rlglFlashTimer = setTimeout(() => { flash.style.opacity = '0'; }, 950);
+          hintEl.textContent = '💥 紅燈動了！距離歸零，等綠燈從頭再跑！';
+          hintEl.style.color = '#dc2626';
+          clearTimeout(window.__rlglPenaltyMsgTimer);
+          window.__rlglPenaltyMsgTimer = setTimeout(() => {
+            hintEl.innerHTML = '綠燈時狂點前進<br />紅燈時立刻停手！';
+            hintEl.style.color = '';
+          }, 1800);
           pushProg(true); updateRlglUI(); return;
         }
         myDist = myDist + STEP_M;

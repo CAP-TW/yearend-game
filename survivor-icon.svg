@@ -1,51 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <defs>
     
-    <radialGradient id="pinkBall" cx="38%" cy="30%" r="68%">
+    <radialGradient id="pinkBall" cx="36%" cy="30%" r="68%">
       <stop offset="0%" stop-color="#ffa6c4" />
-      <stop offset="45%" stop-color="#f53272" />
-      <stop offset="84%" stop-color="#b8164e" />
+      <stop offset="46%" stop-color="#f53272" />
+      <stop offset="85%" stop-color="#b8164e" />
       <stop offset="100%" stop-color="#6e072b" />
     </radialGradient>
 
-    
-    <linearGradient id="topCapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ff6699" />
-      <stop offset="50%" stop-color="#d62460" />
-      <stop offset="100%" stop-color="#7a0d32" />
+    <linearGradient id="pinkBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c41954" />
+      <stop offset="50%" stop-color="#ff6699" />
+      <stop offset="100%" stop-color="#c41954" />
     </linearGradient>
 
     
-    <radialGradient id="bodyBase" cx="42%" cy="32%" r="72%" fx="38%" fy="28%">
-      <stop offset="0%" stop-color="#575757" />
-      <stop offset="48%" stop-color="#333333" />
-      <stop offset="85%" stop-color="#1f1f1f" />
-      <stop offset="100%" stop-color="#121212" />
+    <radialGradient id="bodyBase" cx="40%" cy="30%" r="76%">
+      <stop offset="0%" stop-color="#595959" />
+      <stop offset="52%" stop-color="#303030" />
+      <stop offset="100%" stop-color="#171717" />
     </radialGradient>
 
     
-    <linearGradient id="bodyRim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#ff99bc" stop-opacity="0.18" />
-      <stop offset="18%" stop-color="#000000" stop-opacity="0" />
-      <stop offset="82%" stop-color="#000000" stop-opacity="0" />
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.35" />
+    <linearGradient id="reelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a6a6a6" />
+      <stop offset="22%" stop-color="#f0f0f0" />
+      <stop offset="50%" stop-color="#ffffff" />
+      <stop offset="78%" stop-color="#f0f0f0" />
+      <stop offset="100%" stop-color="#999999" />
     </linearGradient>
 
     
     <linearGradient id="leverMetal" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#4d4d4d" />
-      <stop offset="38%" stop-color="#e8e8e8" />
-      <stop offset="72%" stop-color="#9e9e9e" />
-      <stop offset="100%" stop-color="#333333" />
-    </linearGradient>
-
-    
-    <linearGradient id="reelGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#8f8f8f" />
-      <stop offset="18%" stop-color="#e8e8e8" />
-      <stop offset="50%" stop-color="#ffffff" />
-      <stop offset="82%" stop-color="#e8e8e8" />
-      <stop offset="100%" stop-color="#828282" />
+      <stop offset="42%" stop-color="#ededed" />
+      <stop offset="100%" stop-color="#383838" />
     </linearGradient>
 
     
@@ -54,7 +43,7 @@
       <feColorMatrix type="matrix" values="0 0 0 0 0.15
                 0 0 0 0 0.10
                 0 0 0 0 0.12
-                0 0 0 0.12 0" in="noise" result="coloredNoise" />
+                0 0 0 0.11 0" in="noise" result="coloredNoise" />
       <feComposite operator="in" in="coloredNoise" in2="SourceGraphic" result="clippedNoise" />
       <feBlend mode="multiply" in="SourceGraphic" in2="clippedNoise" />
     </filter>
@@ -65,103 +54,37 @@
     </filter>
 
     
-    <filter id="bulbGlow" x="-50%" y="-50%" width="200%" height="200%">
-      <feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#ff6699" flood-opacity="0.8" />
-    </filter>
-
-    
-    <path id="machineBody" d="
-      M 62 56
-      C 48 56, 40 66, 39 84
-      C 37 120, 37 156, 40 190
-      C 41 206, 50 214, 66 214
-      L 166 214
-      C 182 214, 191 206, 192 190
-      C 195 156, 195 120, 193 84
-      C 192 66, 184 56, 170 56 Z" />
-
-    <clipPath id="bodyClip">
-      <use href="#machineBody" />
-    </clipPath>
-
-    
-    <path id="sparkle" d="M 0 -9 L 2.2 -2.2 L 9 0 L 2.2 2.2 L 0 9 L -2.2 2.2 L -9 0 L -2.2 -2.2 Z" />
+    <path id="seven" d="M -9 -17 L 9 -17 L -2 17" fill="none" stroke="#f53272" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
   </defs>
 
-  <g id="slot-machine" filter="url(#softDepth)">
+  <g id="slot-icon" filter="url(#softDepth)">
     
     <g id="slot-lever">
-      
-      <path d="M 186 116 C 204 116, 206 160, 186 160 Z" fill="url(#bodyBase)" />
-      
-      <rect x="195" y="131" width="16" height="14" rx="7" fill="url(#leverMetal)" />
-      
-      <path d="M 207 138 Q 214 108 218 78" fill="none" stroke="url(#leverMetal)" stroke-width="8.5" stroke-linecap="round" />
-      
-      <circle cx="218" cy="76" r="14" fill="url(#pinkBall)" filter="url(#matteGrain)" />
-      <ellipse cx="213" cy="70" rx="4.5" ry="3" transform="rotate(-25 213 70)" fill="#ffe0ec" opacity="0.72" />
+      <rect x="182" y="114" width="28" height="36" rx="12" fill="url(#bodyBase)" />
+      <line x1="204" y1="132" x2="218" y2="74" stroke="url(#leverMetal)" stroke-width="13" stroke-linecap="round" />
+      <circle cx="220" cy="62" r="22" fill="url(#pinkBall)" filter="url(#matteGrain)" />
+      <ellipse cx="212" cy="53" rx="6.5" ry="4" transform="rotate(-28 212 53)" fill="#ffe3ee" opacity="0.72" />
     </g>
 
     
-    <rect x="56" y="34" width="120" height="30" rx="15" fill="url(#topCapGrad)" filter="url(#matteGrain)" />
-    <path d="M 70 39 L 162 39" stroke="#ffb3cd" stroke-width="2" stroke-linecap="round" opacity="0.45" />
-    
-    <g filter="url(#bulbGlow)">
-      <circle cx="78" cy="47" r="4" fill="#ff99bc" />
-      <circle cx="97" cy="47" r="4" fill="#ffffff" />
-      <circle cx="116" cy="47" r="4" fill="#ff99bc" />
-      <circle cx="135" cy="47" r="4" fill="#ffffff" />
-      <circle cx="154" cy="47" r="4" fill="#ff99bc" />
-    </g>
+    <rect x="22" y="48" width="170" height="160" rx="34" fill="url(#bodyBase)" filter="url(#matteGrain)" />
 
     
-    <g clip-path="url(#bodyClip)">
-      <use href="#machineBody" fill="url(#bodyBase)" filter="url(#matteGrain)" />
-      <use href="#machineBody" fill="url(#bodyRim)" />
-      
-      <path d="M 58 60 L 174 60" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.16" />
-      
-      <rect x="38" y="154" width="156" height="5" fill="#f53272" opacity="0.55" />
-    </g>
+    <rect x="68" y="65" width="78" height="10" rx="5" fill="url(#pinkBar)" />
 
     
-    <rect x="56" y="75" width="120" height="72" rx="14" fill="#121212" />
-    <rect x="56" y="75" width="120" height="72" rx="14" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.08" />
+    <rect x="38" y="88" width="138" height="88" rx="18" fill="#121212" />
 
     
-    <g id="reel-1">
-      <rect x="64" y="83" width="31" height="56" rx="7" fill="url(#reelGrad)" />
-      <circle cx="79.5" cy="111" r="9" fill="none" stroke="#f53272" stroke-width="3.8" />
-    </g>
+    <rect x="46" y="96" width="38" height="72" rx="10" fill="url(#reelGrad)" />
+    <use href="#seven" transform="translate(65, 132)" />
 
     
-    <g id="reel-2">
-      <rect x="100.5" y="83" width="31" height="56" rx="7" fill="url(#reelGrad)" />
-      <polygon points="116,101.5 126,119 106,119" fill="none" stroke="#f53272" stroke-width="3.8" stroke-linejoin="round" />
-    </g>
+    <rect x="88" y="96" width="38" height="72" rx="10" fill="url(#reelGrad)" />
+    <use href="#seven" transform="translate(107, 132)" />
 
     
-    <g id="reel-3">
-      <rect x="137" y="83" width="31" height="56" rx="7" fill="url(#reelGrad)" />
-      <rect x="143" y="101.5" width="19" height="19" rx="2" fill="none" stroke="#f53272" stroke-width="3.8" stroke-linejoin="round" />
-    </g>
-
-    
-    <path d="M 52 106 L 60 111 L 52 116 Z" fill="#ff6699" stroke="#ff6699" stroke-width="1.5" stroke-linejoin="round" />
-    <path d="M 180 106 L 172 111 L 180 116 Z" fill="#ff6699" stroke="#ff6699" stroke-width="1.5" stroke-linejoin="round" />
-
-    
-    <rect x="64" y="168" width="104" height="28" rx="10" fill="#141414" />
-    <rect x="74" y="175" width="84" height="14" rx="7" fill="#080808" />
-    <line x1="84" y1="178" x2="148" y2="178" stroke="#ff85ae" stroke-width="1.8" stroke-linecap="round" opacity="0.35" />
-
-    
-    <rect x="34" y="206" width="164" height="18" rx="9" fill="url(#bodyBase)" filter="url(#matteGrain)" />
-    <path d="M 48 209 L 184 209" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.14" />
-
-    
-    <use href="#sparkle" transform="translate(28, 66) scale(0.9)" fill="#ff85ae" opacity="0.9" />
-    <use href="#sparkle" transform="translate(226, 40) scale(0.75)" fill="#ffffff" opacity="0.88" />
-    <circle cx="22" cy="90" r="2.2" fill="#e6e6e6" opacity="0.7" />
+    <rect x="130" y="96" width="38" height="72" rx="10" fill="url(#reelGrad)" />
+    <use href="#seven" transform="translate(149, 132)" />
   </g>
 </svg>

@@ -1753,10 +1753,45 @@
           const card = fateCardsObj[pid];
           const row = document.createElement('div');
           row.className = 'rank-item';
+          row.style.flexWrap = 'wrap';
+          row.style.whiteSpace = 'normal';
+          row.style.padding = '10px 12px';
           const left = document.createElement('div');
-          const ownerLabel = owner ? [owner.dept, owner.nickname].filter(Boolean).join(' ') : '已離開玩家';
-          const targetLabel = [card.dept, card.nickname].filter(Boolean).join(' ');
-          left.textContent = `${ownerLabel} → ${targetLabel}`;
+          left.style.display = 'flex';
+          left.style.alignItems = 'center';
+          left.style.flexWrap = 'wrap';
+          left.style.gap = '4px 6px';
+          left.style.minWidth = '0';
+          left.style.flex = '1';
+          const appendPlayerWithPill = (dept, nickname) => {
+            const grp = document.createElement('span');
+            grp.style.display = 'inline-flex';
+            grp.style.alignItems = 'center';
+            grp.style.gap = '5px';
+            grp.style.whiteSpace = 'nowrap';
+            if (dept) {
+              const dp = document.createElement('span');
+              dp.className = 'dept-pill';
+              dp.textContent = dept;
+              grp.appendChild(dp);
+            }
+            const nm = document.createElement('span');
+            nm.textContent = nickname || '';
+            grp.appendChild(nm);
+            left.appendChild(grp);
+          };
+          if (owner) {
+            appendPlayerWithPill(owner.dept, owner.nickname);
+          } else {
+            const gone = document.createElement('span');
+            gone.textContent = '已離開玩家';
+            left.appendChild(gone);
+          }
+          const arrow = document.createElement('span');
+          arrow.textContent = '→';
+          arrow.style.color = 'var(--muted)';
+          left.appendChild(arrow);
+          appendPlayerWithPill(card.dept, card.nickname);
           row.appendChild(left);
           if (card.used) {
             const right = document.createElement('strong');
@@ -2065,10 +2100,10 @@
         if (autoTimer) clearTimeout(autoTimer);
         if (!autoMode || rState.status !== 'running') return;
         if (currentLight === 'green') {
-          const isTrap = Math.random() < 0.25; // 25% 機率陷阱：短綠燈後突然回頭
+          const isTrap = Math.random() < 0.12; // 12% 機率陷阱：短綠燈後突然回頭
           autoTimer = setTimeout(() => {
             if (!autoMode || rState.status !== 'running') return;
-            const isFast = Math.random() < 0.5;
+            const isFast = Math.random() < 0.25;
             const warnMs = isFast ? 180 : 480;
             setLight('warning');
             autoTimer = setTimeout(() => {

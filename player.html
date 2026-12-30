@@ -2340,6 +2340,43 @@
             const peekCand = nextCands[Math.floor(Math.random() * nextCands.length)];
             if (peekCand) itemsHtml.push(`<div class="slot-item" style="opacity:0.6;">${peekCand.dept ? `<span class="dept-pill">${peekCand.dept}</span>` : ''}<span>${peekCand.nickname}</span></div>`);
             if (slotStrip) {
+              // 抽獎拉霸音效（Web Audio 機械滴答聲漸慢 + 中獎叮咚和弦）
+              try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                  const ctx = new AudioCtx();
+                  const playTick = (delay, freq) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = 'triangle';
+                    o.frequency.value = freq;
+                    g.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.045);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + 0.05);
+                  };
+                  let t = 0.05;
+                  for (let k = 0; k < 28; k++) {
+                    playTick(t, 520 + (k % 3) * 60);
+                    t += 0.065 + Math.pow(k / 27, 2.4) * 0.34;
+                    if (t > 5.05) break;
+                  }
+                  const playChime = (delay, freq) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = 'sine';
+                    o.frequency.value = freq;
+                    g.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.45);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + 0.46);
+                  };
+                  playChime(5.25, 523.25);
+                  playChime(5.38, 659.25);
+                  playChime(5.51, 783.99);
+                  playChime(5.65, 1046.5);
+                }
+              } catch (_) {}
               slotStrip.style.transition = 'none';
               slotStrip.style.transform = 'translateY(0px)';
               slotStrip.innerHTML = itemsHtml.join('');

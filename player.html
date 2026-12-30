@@ -52,7 +52,7 @@
       margin: 0;
     }
     .slot-item .dept-pill {
-      transform: none;
+      transform: translateY(1.5px) !important;
       margin: 0 !important;
       display: inline-flex;
       align-items: center;
@@ -177,7 +177,10 @@
           <div id="b10-my-diff" style="display: inline-flex; align-items: center; background: #fff; border: 1px solid var(--border); color: var(--text); font-size: 0.88rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-top: 2px;"></div>
         </div>
 
-        <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 12px;">即時排名</h3>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:12px;">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時排名</h3>
+          <span id="b10-my-rank-tag" style="font-size:0.78rem;font-weight:700;color:var(--muted);"></span>
+        </div>
         <div id="b10-ranking" class="ranking-list"></div>
         <button type="button" id="btn-reopen-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
         <div id="b10-swaps-list" class="ranking-list hidden" style="margin-top: 12px;"></div>
@@ -236,7 +239,10 @@
         <div id="mine-ended-box" class="answer-box hidden"></div>
 
         <div id="mine-live-board" class="hidden" style="margin-top: 16px;">
-          <h3 style="color: var(--accent); font-size: 1.05rem; margin-bottom: 8px;">即時戰況（還在賭 / 已結算排行）</h3>
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">即時戰況（還在賭 / 已結算排行）</h3>
+            <span id="mine-my-rank-tag" style="font-size:0.78rem;font-weight:700;color:var(--muted);white-space:nowrap;"></span>
+          </div>
           <div id="mine-player-ranking" class="ranking-list"></div>
         </div>
         <button type="button" id="btn-reopen-mine-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
@@ -429,7 +435,10 @@
         </div>
         <button id="btn-rlgl-run" class="tug-tap-btn" style="background:#0e9f88;box-shadow:0 8px 0 #097062;margin-top:8px;height:210px;min-height:210px;padding:0 16px;font-size:2rem;" disabled>往前衝！</button>
         <p id="rlgl-hint" class="hint-text center hidden" style="margin:0;"></p>
-        <h3 style="color:var(--accent);font-size:1.05rem;margin-top:16px;">即時排行</h3>
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:16px;">
+          <h3 style="color:var(--accent);font-size:1.05rem;margin:0;">即時排行</h3>
+          <span id="rlgl-my-rank-tag" style="font-size:0.78rem;font-weight:700;color:var(--muted);"></span>
+        </div>
         <div id="rlgl-top5" class="ranking-list"></div>
         <button type="button" id="btn-reopen-rlgl-punish" class="btn danger hidden" style="width:100%;margin-top:12px;padding:10px 14px;font-size:0.92rem;">查看懲罰結果</button>
         <div id="rlgl-swaps-list" class="ranking-list hidden" style="margin-top:12px;"></div>
@@ -1364,19 +1373,34 @@
     function getRankNameLeft(idx, item, extraText = '') {
       const left = document.createElement('div');
       left.className = 'rank-left';
-      left.style.flexWrap = 'nowrap';
-      left.style.alignItems = 'center';
+      left.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:nowrap;';
       left.insertAdjacentHTML('beforeend', getMedalHtml(idx));
       const info = document.createElement('div');
       info.className = 'rank-info';
-      info.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 6px;min-width:0;text-align:left;';
+      info.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;text-align:left;';
+      const pillRow = document.createElement('div');
+      pillRow.className = 'pill-row';
+      pillRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;';
+      const T_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      const T_NAMES = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+      const tName = T_NAMES[item.teamId] || item.teamName || '';
+      if (tName) {
+        const tp = document.createElement('span');
+        tp.className = 'team-pill';
+        tp.style.cssText = `background:${T_COLORS[item.teamId] || '#64748b'};color:#fff;box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;border-radius:999px;font-size:0.76rem;font-weight:700;white-space:nowrap;`;
+        tp.textContent = tName;
+        pillRow.appendChild(tp);
+      }
       if (item.dept) {
         const dp = document.createElement('span');
         dp.className = 'dept-pill';
+        dp.style.cssText = 'box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;transform:none;';
         dp.textContent = item.dept;
-        info.appendChild(dp);
+        pillRow.appendChild(dp);
       }
+      if (pillRow.children.length > 0) info.appendChild(pillRow);
       const name = document.createElement('strong');
+      name.style.cssText = 'font-size:0.95rem;text-align:left;word-break:break-word;line-height:1.2;';
       name.textContent = `${item.nickname || ''}${extraText}`;
       info.appendChild(name);
       left.appendChild(info);
@@ -1403,7 +1427,7 @@
           row.style.background = '#f0f7ff';
         }
         const left = getRankNameLeft(idx, item);
-        const infoTarget = left.querySelector('.rank-info') || left;
+        const infoTarget = left.querySelector('.pill-row') || left.querySelector('.rank-info') || left;
         if (isMe) {
           const meTag = document.createElement('span');
           meTag.style.cssText = 'font-size:0.72rem;font-weight:700;background:#4a6e8a;color:#fff;height:22px;padding:0 8px;border-radius:999px;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
@@ -1432,6 +1456,11 @@
         row.appendChild(right);
         b10RankingEl.appendChild(row);
       });
+      const myB10Idx = playerId ? ranking.findIndex((item) => item.id === playerId) : -1;
+      const myB10TagEl = document.getElementById('b10-my-rank-tag');
+      if (myB10TagEl) {
+        myB10TagEl.textContent = myB10Idx >= 0 ? `目前你第 ${myB10Idx + 1} 名` : '';
+      }
     }
 
     const pageLoadAt = Date.now();
@@ -2296,11 +2325,20 @@
             const reelPool = (surv.pool && surv.pool.length) ? surv.pool : (pool.length ? pool : [lastW]);
             const itemCount = 42;
             const itemsHtml = [];
+            let prevId = null;
             for (let i = 0; i < itemCount - 1; i++) {
-              const cand = reelPool[Math.floor(Math.random() * reelPool.length)];
+              const candidates = reelPool.length > 1
+                ? reelPool.filter((c) => c.id !== prevId && !(i === itemCount - 2 && c.id === lastW.id))
+                : reelPool;
+              const src = candidates.length ? candidates : reelPool;
+              const cand = src[Math.floor(Math.random() * src.length)];
+              prevId = cand.id;
               itemsHtml.push(`<div class="slot-item">${cand.dept ? `<span class="dept-pill">${cand.dept}</span>` : ''}<span>${cand.nickname}</span></div>`);
             }
-            itemsHtml.push(`<div class="slot-item" style="color:#ed1b76;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`);
+            itemsHtml.push(`<div class="slot-item" id="p-slot-last-item" style="transition:color 0.25s ease;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`);
+            const nextCands = reelPool.length > 1 ? reelPool.filter((c) => c.id !== lastW.id) : reelPool;
+            const peekCand = nextCands[Math.floor(Math.random() * nextCands.length)];
+            if (peekCand) itemsHtml.push(`<div class="slot-item" style="opacity:0.6;">${peekCand.dept ? `<span class="dept-pill">${peekCand.dept}</span>` : ''}<span>${peekCand.nickname}</span></div>`);
             if (slotStrip) {
               slotStrip.style.transition = 'none';
               slotStrip.style.transform = 'translateY(0px)';
@@ -2308,11 +2346,13 @@
               const finalY = -(itemCount - 1) * 70;
               requestAnimationFrame(() => {
                 requestAnimationFrame(() => {
-                  slotStrip.style.transition = 'transform 5.2s cubic-bezier(0.06, 0.94, 0.12, 1)';
+                  slotStrip.style.transition = 'transform 5.2s cubic-bezier(0.08, 0.96, 0.25, 1.06)';
                   slotStrip.style.transform = `translateY(${finalY}px)`;
                 });
               });
               setTimeout(() => {
+                const winItem = document.getElementById('p-slot-last-item');
+                if (winItem) { winItem.style.color = '#ed1b76'; winItem.style.fontWeight = '900'; }
                 if (slotLabel) slotLabel.textContent = '🎉 本輪得獎者';
                 if (slotWin) slotWin.classList.add('slot-winner-pop');
                 renderWinnersList(true);
@@ -2324,6 +2364,11 @@
               slotStrip.style.transform = 'translateY(0px)';
               slotStrip.innerHTML = '<div class="slot-item" style="font-size:1.05rem;color:#666;">等待開始抽獎</div>';
               if (slotLabel) slotLabel.textContent = '🎰 幸運拉霸';
+            } else if (slotStrip && lastW) {
+              slotStrip.style.transition = 'none';
+              slotStrip.style.transform = 'translateY(0px)';
+              slotStrip.innerHTML = `<div class="slot-item" style="color:#ed1b76;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`;
+              if (slotLabel) slotLabel.textContent = '🎉 本輪得獎者';
             }
             renderWinnersList();
           }
@@ -2553,7 +2598,7 @@
               const meTag = document.createElement('span');
               meTag.style.cssText = 'font-size:0.72rem;font-weight:700;background:#4a6e8a;color:#fff;height:22px;padding:0 8px;border-radius:999px;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
               meTag.textContent = '你';
-              (left.querySelector('.rank-info') || left).appendChild(meTag);
+              (left.querySelector('.pill-row') || left.querySelector('.rank-info') || left).appendChild(meTag);
             }
             if (idx === 0) {
               const b = document.createElement('span');
@@ -2630,7 +2675,7 @@
               const meTag = document.createElement('span');
               meTag.style.cssText = 'font-size:0.72rem;font-weight:700;background:#4a6e8a;color:#fff;height:22px;padding:0 8px;border-radius:999px;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
               meTag.textContent = '你';
-              (left.querySelector('.rank-info') || left).appendChild(meTag);
+              (left.querySelector('.pill-row') || left.querySelector('.rank-info') || left).appendChild(meTag);
             }
             const tag = document.createElement('span');
             tag.className = 'mine-status-tag';
@@ -2654,6 +2699,11 @@
             row.appendChild(right);
             mineRankEl.appendChild(row);
           });
+          const myMineIdx = playerId ? sortedMine.findIndex((p) => p.id === playerId) : -1;
+          const myMineTagEl = document.getElementById('mine-my-rank-tag');
+          if (myMineTagEl) {
+            myMineTagEl.textContent = myMineIdx >= 0 ? `目前你第 ${myMineIdx + 1} 名` : '';
+          }
         }
       }
 
@@ -3318,6 +3368,11 @@
           return a.status === 'finished' ? (a.finishedAt || 0) - (b.finishedAt || 0) : (b.dist || 0) - (a.dist || 0);
         });
         top5El.innerHTML = sorted.length ? '' : '<div class="hint-text center" style="margin:0;">尚未有人開始奔跑</div>';
+        const myRlglIdx = playerId ? sorted.findIndex((p) => p.id === playerId) : -1;
+        const myRlglTagEl = document.getElementById('rlgl-my-rank-tag');
+        if (myRlglTagEl) {
+          myRlglTagEl.textContent = myRlglIdx >= 0 ? `目前你第 ${myRlglIdx + 1} 名` : '';
+        }
         const teamNamesRlTop = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
         sorted.forEach((p, idx) => {
           const bg = TEAM_COLORS_RL[p.teamId] || '#64748b';
@@ -3325,7 +3380,10 @@
           const st = p.status === 'finished' ? '🏁 已抵達' : p.status === 'out' ? '💥 淘汰' : `${(p.dist || 0).toFixed(1)}m`;
           const row = document.createElement('div');
           row.className = 'rank-item';
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
+          const isMeRl = playerId && p.id === playerId;
+          row.style.cssText = isMeRl
+            ? 'display:flex;align-items:center;justify-content:space-between;gap:10px;border-color:#4a6e8a;background:#f0f7ff;'
+            : 'display:flex;align-items:center;justify-content:space-between;gap:10px;';
           row.innerHTML = `
             <div style="display:flex;align-items:center;gap:10px;min-width:0;">
               <span class="rank-num ${idx < 3 ? 'top3' : ''}" style="display:inline-flex;align-items:center;justify-content:center;line-height:1;flex:0 0 auto;">${idx + 1}</span>
@@ -3333,6 +3391,7 @@
                 <div style="display:flex;align-items:center;gap:5px;">
                   ${tName ? `<span class="team-pill" style="background:${bg};box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${tName}</span>` : ''}
                   ${p.dept ? `<span class="dept-pill" style="box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;vertical-align:middle;">${p.dept}</span>` : ''}
+                  ${isMeRl ? `<span style="font-size:0.72rem;font-weight:700;background:#4a6e8a;color:#fff;height:22px;padding:0 8px;border-radius:999px;line-height:1;display:inline-flex;align-items:center;justify-content:center;">你</span>` : ''}
                 </div>
                 <strong style="font-size:0.95rem;text-align:left;word-break:break-word;line-height:1.2;">${p.nickname || '???'}</strong>
               </div>

@@ -5,7 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>主持人控制台 - CAP 2027尾牙</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261230" />
+  <style>
+    .slot-window { position:relative; width:100%; height:76px; overflow:hidden; border:3px solid #ed1b76; border-radius:14px; background:#fff; box-shadow:inset 0 10px 16px -8px rgba(0,0,0,0.35),inset 0 -10px 16px -8px rgba(0,0,0,0.35),0 0 18px rgba(237,27,118,0.35); }
+    .slot-strip { display:flex; flex-direction:column; will-change:transform; }
+    .slot-item { width:100%; height:70px; flex:0 0 70px; display:flex; align-items:center; justify-content:center; gap:8px; font-size:1.25rem; font-weight:900; line-height:1; color:#1a1a1a; background:#fff; box-sizing:border-box; padding:0; margin:0; }
+    .slot-item .dept-pill { transform:translateY(1.5px) !important; margin:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+    .slot-item > span:not(.dept-pill) { display:inline-flex; align-items:center; line-height:1; }
+    @keyframes listItemExpandIn {
+      0% { opacity:0; transform:translateY(-8px) scale(0.96); max-height:0; padding-top:0; padding-bottom:0; margin-top:0; margin-bottom:0; }
+      100% { opacity:1; transform:translateY(0) scale(1); max-height:220px; }
+    }
+    .ranking-list, .player-list, #survivor-host-winner { transition:all 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ranking-list > .rank-item, #survivor-host-winner > .player-chip { animation:listItemExpandIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  </style>
   <link rel="preload" as="audio" href="./rlgl-bgm.mp4" />
 </head>
 <body>
@@ -244,8 +257,7 @@
     <!-- 倖存者拉霸面板 -->
     <div class="card hidden" id="panel-survivor">
       <div class="center">
-        <h2 style="margin-bottom: 6px;">🏆 倖存者拉霸</h2>
-        <p class="hint-text" style="margin-bottom: 12px;">資格：持有未使用命運交換卡的玩家（目前 <span id="survivor-pool-count">0</span> 人）</p>
+        <h2 style="margin-bottom: 10px;">🏆 倖存者拉霸</h2>
       </div>
       <button type="button" id="btn-open-host-surv-pool" class="btn secondary" style="width: 100%; margin-bottom: 10px;">
         👥 參與抽獎名單（<span id="survivor-pool-count-btn">0</span> 人）
@@ -258,11 +270,18 @@
         </div>
         <div id="survivor-host-pool" class="player-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:center;padding-right:4px;"></div>
       </div>
-      <div id="survivor-host-winner" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 20px 14px; text-align: center; font-size: 1.15rem; font-weight: 900; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">尚未抽出</div>
-      <div style="display: flex; gap: 10px;">
-        <button type="button" class="btn gold" id="btn-draw-survivor" style="flex: 1; white-space: nowrap;">開始抽 1 位</button>
-        <button type="button" class="btn secondary" id="btn-reset-survivor" style="flex: 1;">重置抽獎</button>
+      <div style="background:#111111;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;align-items:center;">
+        <div class="slot-window" id="h-slot-window">
+          <div class="slot-strip" id="h-slot-strip">
+            <div class="slot-item" style="font-size:1rem;color:#666;">等待開始抽獎</div>
+          </div>
+        </div>
       </div>
+      <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+        <button type="button" class="btn gold" id="btn-draw-survivor" style="flex: 1; white-space: nowrap;">開始抽 1 位</button>
+        <button type="button" class="btn secondary" id="btn-reset-survivor" style="flex: 1; white-space: nowrap;">重置抽獎</button>
+      </div>
+      <div id="survivor-host-winner" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 20px 14px; text-align: center; font-size: 1.15rem; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 8px;">尚未抽出</div>
     </div>
 
     <!-- 結束畫面面板 -->
@@ -701,14 +720,16 @@
       showPanel('survivor');
       roomRef.child('state').update({ phase: 'survivor' });
       renderSurvivorHost();
+      closeSidebar();
     });
     function getSurvivorPool() {
       const pMap = currentData.players || {};
       const fMap = currentData.fateCards || {};
       const existingWinners = (currentData.survivor && currentData.survivor.winners) || [];
       const drawnIds = new Set(existingWinners.map((w) => w.id));
+      const excludedMap = (currentData.survivor && currentData.survivor.excluded) || {};
       return Object.entries(pMap)
-        .filter(([pid]) => fMap[pid] && fMap[pid].used !== true && !drawnIds.has(pid))
+        .filter(([pid]) => fMap[pid] && fMap[pid].used !== true && !drawnIds.has(pid) && !excludedMap[pid])
         .map(([id, p]) => ({
           id,
           nickname: p.nickname || '???',
@@ -753,15 +774,92 @@
       const tc = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
       if (poolEl) {
         poolEl.innerHTML = pool.length
-          ? pool.map((p) => `<span class="player-chip">${p.teamName ? `<span class="team-pill" style="background:${tc[p.teamId] || '#64748b'};">${p.teamName}</span>` : ''}${p.dept ? `<span class="dept-pill">${p.dept}</span>` : ''}<span>${p.nickname}</span></span>`).join('')
+          ? pool.map((p) => `<span class="player-chip" style="padding-right:6px;">${p.teamName ? `<span class="team-pill" style="background:${tc[p.teamId] || '#64748b'};">${p.teamName}</span>` : ''}${p.dept ? `<span class="dept-pill">${p.dept}</span>` : ''}<span>${p.nickname}</span><button type="button" class="btn-rm-surv-pool" data-pid="${p.id}" data-name="${p.nickname}" style="border:none;background:rgba(237,27,118,0.12);color:#ed1b76;width:20px;height:20px;border-radius:50%;font-size:0.85rem;font-weight:900;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;margin-left:4px;">×</button></span>`).join('')
           : '<span class="hint-text">目前沒有符合資格的倖存者</span>';
+        poolEl.querySelectorAll('.btn-rm-surv-pool').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pid = btn.getAttribute('data-pid');
+            const name = btn.getAttribute('data-name') || '此玩家';
+            const modal = document.getElementById('host-confirm-modal');
+            const msgEl = document.getElementById('host-confirm-msg');
+            const okBtn = document.getElementById('host-confirm-ok');
+            const cancelBtn = document.getElementById('host-confirm-cancel');
+            if (!modal || !okBtn || !cancelBtn) return;
+            msgEl.textContent = `確定要將「${name}」從抽獎名單中移除嗎？`;
+            modal.classList.remove('hidden');
+            const cleanup = () => {
+              modal.classList.add('hidden');
+              okBtn.onclick = null;
+              cancelBtn.onclick = null;
+            };
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+              roomRef.child(`survivor/excluded/${pid}`).set(true);
+              cleanup();
+            };
+          });
+        });
       }
+      const surv = currentData.survivor || {};
+      const ws = surv.winners || (surv.winner ? [surv.winner] : []);
+      const lastW = surv.lastWinner || ws[ws.length - 1] || null;
+      const hSlotLabel = document.getElementById('h-slot-label');
+      const hSlotStrip = document.getElementById('h-slot-strip');
       if (winEl) {
-        const ws = (currentData.survivor && currentData.survivor.winners) || (currentData.survivor && currentData.survivor.winner ? [currentData.survivor.winner] : []);
-        winEl.innerHTML = ws.length
-          ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者</div>` +
-            ws.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${tc[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
-          : '尚未抽出';
+        const renderHostWin = () => {
+          winEl.innerHTML = ws.length
+            ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者</div>` +
+              ws.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${tc[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
+            : '尚未抽出';
+        };
+        if (surv.at && lastW && window.__hostLastSurvAt !== surv.at && (Date.now() - surv.at) < 8000) {
+          window.__hostLastSurvAt = surv.at;
+          if (hSlotLabel) hSlotLabel.textContent = '🎰 拉霸抽獎中…';
+          const reelPool = (surv.pool && surv.pool.length) ? surv.pool : (pool.length ? pool : [lastW]);
+          const itemCount = 42;
+          const itemsHtml = [];
+          let prevId = null;
+          for (let i = 0; i < itemCount - 1; i++) {
+            const cands = reelPool.length > 1 ? reelPool.filter((c) => c.id !== prevId && !(i === itemCount - 2 && c.id === lastW.id)) : reelPool;
+            const src = cands.length ? cands : reelPool;
+            const cand = src[Math.floor(Math.random() * src.length)];
+            prevId = cand.id;
+            itemsHtml.push(`<div class="slot-item">${cand.dept ? `<span class="dept-pill">${cand.dept}</span>` : ''}<span>${cand.nickname}</span></div>`);
+          }
+          itemsHtml.push(`<div class="slot-item" id="h-slot-last-item" style="transition:color 0.25s ease;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`);
+          const nextCandsH = reelPool.length > 1 ? reelPool.filter((c) => c.id !== lastW.id) : reelPool;
+          const peekCandH = nextCandsH[Math.floor(Math.random() * nextCandsH.length)];
+          if (peekCandH) itemsHtml.push(`<div class="slot-item" style="opacity:0.6;">${peekCandH.dept ? `<span class="dept-pill">${peekCandH.dept}</span>` : ''}<span>${peekCandH.nickname}</span></div>`);
+          if (hSlotStrip) {
+            hSlotStrip.style.transition = 'none';
+            hSlotStrip.style.transform = 'translateY(0px)';
+            hSlotStrip.innerHTML = itemsHtml.join('');
+            const finalY = -(itemCount - 1) * 70;
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              hSlotStrip.style.transition = 'transform 5.2s cubic-bezier(0.08, 0.96, 0.25, 1.06)';
+              hSlotStrip.style.transform = `translateY(${finalY}px)`;
+            }));
+          }
+          renderHostWin();
+          setTimeout(() => {
+            const winItem = document.getElementById('h-slot-last-item');
+            if (winItem) { winItem.style.color = '#ed1b76'; winItem.style.fontWeight = '900'; }
+            if (hSlotLabel) hSlotLabel.textContent = '🎉 本輪抽獎完成';
+          }, 5300);
+        } else {
+          if (hSlotStrip && !ws.length) {
+            hSlotStrip.style.transition = 'none';
+            hSlotStrip.style.transform = 'translateY(0px)';
+            hSlotStrip.innerHTML = '<div class="slot-item" style="font-size:1rem;color:#666;">等待開始抽獎</div>';
+            if (hSlotLabel) hSlotLabel.textContent = '等待開始抽獎';
+          } else if (hSlotStrip && lastW) {
+            hSlotStrip.style.transition = 'none';
+            hSlotStrip.style.transform = 'translateY(0px)';
+            hSlotStrip.innerHTML = `<div class="slot-item" style="color:#ed1b76;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`;
+            if (hSlotLabel) hSlotLabel.textContent = '🎉 本輪抽獎完成';
+          }
+          renderHostWin();
+        }
       }
     }
     document.getElementById('btn-draw-survivor').addEventListener('click', () => {
@@ -919,39 +1017,35 @@
     function getRankNameLeft(idx, item, extraText = '') {
       const left = document.createElement('div');
       left.className = 'rank-left';
-      left.style.flexWrap = 'nowrap';
-      left.style.alignItems = 'center';
+      left.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:nowrap;';
       left.insertAdjacentHTML('beforeend', getMedalHtml(idx));
       const info = document.createElement('div');
       info.className = 'rank-info';
-      info.style.cssText = 'display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:4px 6px;min-width:0;text-align:left;';
+      info.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;text-align:left;';
+      const pillRow = document.createElement('div');
+      pillRow.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:5px;';
+      const HOST_TEAM_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      const HOST_TEAM_NAMES = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
+      const tName = HOST_TEAM_NAMES[item.teamId] || item.teamName || '';
+      if (tName) {
+        const tp = document.createElement('span');
+        tp.className = 'team-pill';
+        tp.style.cssText = `background:${HOST_TEAM_COLORS[item.teamId] || '#64748b'};color:#fff;box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;border-radius:999px;font-size:0.76rem;font-weight:700;white-space:nowrap;`;
+        tp.textContent = tName;
+        pillRow.appendChild(tp);
+      }
       if (item.dept) {
         const dp = document.createElement('span');
         dp.className = 'dept-pill';
+        dp.style.cssText = 'box-sizing:border-box;border:0;margin:0;display:inline-flex;align-items:center;justify-content:center;line-height:1;height:22px;padding:0 9px;font-size:0.76rem;transform:none;';
         dp.textContent = item.dept;
-        info.appendChild(dp);
+        pillRow.appendChild(dp);
       }
+      if (pillRow.children.length > 0) info.appendChild(pillRow);
       const name = document.createElement('strong');
+      name.style.cssText = 'font-size:0.95rem;text-align:left;word-break:break-word;line-height:1.2;';
       name.textContent = `${item.nickname || ''}${extraText}`;
       info.appendChild(name);
-      if (item.teamName || item.teamId) {
-        const HOST_TEAM_COLORS = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
-        const tp = document.createElement('span');
-        tp.className = 'team-pill';
-        tp.style.background = HOST_TEAM_COLORS[item.teamId] || '#64748b';
-        tp.style.color = '#fff';
-        tp.style.padding = '3px 8px';
-        tp.style.borderRadius = '999px';
-        tp.style.fontSize = '0.74rem';
-        tp.style.fontWeight = '700';
-        tp.style.whiteSpace = 'nowrap';
-        tp.style.display = 'inline-flex';
-        tp.style.alignItems = 'center';
-        tp.style.justifyContent = 'center';
-        tp.style.lineHeight = '1';
-        tp.textContent = item.teamName || (item.teamId ? `第 ${String(item.teamId).replace(/\D/g, '')} 組` : '');
-        info.appendChild(tp);
-      }
       left.appendChild(info);
       return left;
     }

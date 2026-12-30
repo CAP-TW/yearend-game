@@ -42,6 +42,7 @@
     <button class="btn secondary" id="btn-phase-draw" style="width: 100%; text-align: left; display: inline-flex; align-items: center; gap: 6px;"><img src="./draw-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;" />命運抽卡</button>
     <div class="hint-text" style="font-size: 0.78rem; margin: 4px 0 0;">遊戲順序（點上下鍵排序）：</div>
     <div id="host-game-list" class="sidebar-game-list"></div>
+    <button class="btn secondary" id="btn-phase-survivor" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><span style="width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-size:1.1rem;flex:0 0 24px;">🏆</span>倖存者拉霸</button>
     <button class="btn secondary" id="btn-phase-ended" style="width: 100%; text-align: left; margin-top: 4px; display: inline-flex; align-items: center; gap: 8px; line-height: 1;"><img src="./ended-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;flex:0 0 24px;" />結束畫面</button>
     <button class="btn danger" id="btn-reset" style="width: 100%; margin-top: 8px;">重置全部</button>
     <button class="btn secondary" id="btn-disconnect-all" style="width: 100%; margin-top: 6px; font-size: 0.88rem;">🔌 斷開所有玩家連線</button>
@@ -222,6 +223,36 @@
       <div id="bingo-host-top3" class="ranking-list"></div>
       <h3 style="color: var(--accent); font-size: 1.05rem; margin-top: 14px;">前三名題目與驗證答案</h3>
       <div id="bingo-host-details" class="ranking-list"></div>
+      <div class="card" style="margin-top: 14px; margin-bottom: 0; background: #fff1f2; border-color: #fecdd3;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <strong style="color:#be123c;">🎭 破繭而出</strong>
+          <button type="button" class="btn danger" id="btn-punish-bingo" style="padding:6px 12px;font-size:0.88rem;">公布最後兩名</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 倖存者拉霸面板 -->
+    <div class="card hidden" id="panel-survivor">
+      <div class="center">
+        <h2 style="margin-bottom: 6px;">🏆 倖存者拉霸</h2>
+        <p class="hint-text" style="margin-bottom: 12px;">資格：持有未使用命運交換卡的玩家（目前 <span id="survivor-pool-count">0</span> 人）</p>
+      </div>
+      <button type="button" id="btn-open-host-surv-pool" class="btn secondary" style="width: 100%; margin-bottom: 10px;">
+        👥 參與抽獎名單（<span id="survivor-pool-count-btn">0</span> 人）
+      </button>
+      <div id="host-surv-pool-backdrop" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:990;transition:opacity 0.24s ease;opacity:0;"></div>
+      <div class="card hidden" id="host-surv-pool-modal" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.92);width:min(92vw,420px);max-height:78vh;background:#fff;border:3px solid #ed1b76;border-radius:18px;padding:18px;z-index:1000;box-shadow:0 20px 50px rgba(0,0,0,0.35);margin:0;opacity:0;transition:transform 0.28s cubic-bezier(0.32,0.72,0,1),opacity 0.24s ease;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);">
+          <h3 style="color: var(--accent); font-size: 1.05rem; margin: 0;">參與抽獎名單</h3>
+          <button type="button" id="btn-close-host-surv-pool" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:32px;height:32px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="survivor-host-pool" class="player-list" style="margin-top:12px;max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch;justify-content:center;padding-right:4px;"></div>
+      </div>
+      <div id="survivor-host-winner" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 20px 14px; text-align: center; font-size: 1.15rem; font-weight: 900; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;">尚未抽出</div>
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn gold" id="btn-draw-survivor" style="flex: 1;">開始抽 1 位！</button>
+        <button type="button" class="btn secondary" id="btn-reset-survivor" style="flex: 1;">重置抽獎</button>
+      </div>
     </div>
 
     <!-- 結束畫面面板 -->
@@ -332,6 +363,7 @@
       bingo: '破冰賓果進行中',
       rlgl: '123 木頭人進行中',
       ended: '活動結束',
+      survivor: '倖存者拉霸',
     };
 
     let currentData = {};
@@ -465,6 +497,7 @@
       document.getElementById('panel-mine').classList.toggle('hidden', panel !== 'mine');
       document.getElementById('panel-bingo').classList.toggle('hidden', panel !== 'bingo');
       document.getElementById('panel-rlgl').classList.toggle('hidden', panel !== 'rlgl');
+      document.getElementById('panel-survivor').classList.toggle('hidden', panel !== 'survivor');
       document.getElementById('panel-ended').classList.toggle('hidden', panel !== 'ended');
 
       const lobbyBtn = document.getElementById('btn-phase-lobby');
@@ -523,6 +556,7 @@
     });
     document.getElementById('btn-bingo-reset').addEventListener('click', () => {
       roomRef.update({
+        'punishments/bingo': null,
         bingo: {
           status: 'ready',
           endAt: 0,
@@ -651,6 +685,90 @@
     document.getElementById('btn-phase-ended').addEventListener('click', () => {
       showPanel('ended');
       roomRef.child('state').update({ phase: 'ended' });
+    });
+    const survBtn = document.getElementById('btn-phase-survivor');
+    if (survBtn) survBtn.addEventListener('click', () => {
+      showPanel('survivor');
+      roomRef.child('state').update({ phase: 'survivor' });
+      renderSurvivorHost();
+    });
+    function getSurvivorPool() {
+      const pMap = currentData.players || {};
+      const fMap = currentData.fateCards || {};
+      const existingWinners = (currentData.survivor && currentData.survivor.winners) || [];
+      const drawnIds = new Set(existingWinners.map((w) => w.id));
+      return Object.entries(pMap)
+        .filter(([pid]) => fMap[pid] && fMap[pid].used !== true && !drawnIds.has(pid))
+        .map(([id, p]) => ({
+          id,
+          nickname: p.nickname || '???',
+          dept: p.dept || '',
+          teamId: p.teamId || '',
+          teamName: p.teamName || '',
+        }));
+    }
+    function renderSurvivorHost() {
+      const pool = getSurvivorPool();
+      const cntEl = document.getElementById('survivor-pool-count');
+      const poolEl = document.getElementById('survivor-host-pool');
+      const winEl = document.getElementById('survivor-host-winner');
+      if (cntEl) cntEl.textContent = pool.length;
+      const cntBtnEl = document.getElementById('survivor-pool-count-btn');
+      if (cntBtnEl) cntBtnEl.textContent = pool.length;
+      const openHostSurvBtn = document.getElementById('btn-open-host-surv-pool');
+      const closeHostSurvBtn = document.getElementById('btn-close-host-surv-pool');
+      const hostSurvBackdrop = document.getElementById('host-surv-pool-backdrop');
+      const hostSurvModal = document.getElementById('host-surv-pool-modal');
+      if (openHostSurvBtn && hostSurvModal && !openHostSurvBtn.dataset.bound) {
+        openHostSurvBtn.dataset.bound = '1';
+        const openM = () => {
+          hostSurvBackdrop.classList.remove('hidden');
+          hostSurvModal.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            hostSurvBackdrop.style.opacity = '1';
+            hostSurvModal.style.opacity = '1';
+            hostSurvModal.style.transform = 'translate(-50%, -50%) scale(1)';
+          });
+        };
+        const closeM = () => {
+          hostSurvBackdrop.style.opacity = '0';
+          hostSurvModal.style.opacity = '0';
+          hostSurvModal.style.transform = 'translate(-50%, -50%) scale(0.92)';
+          setTimeout(() => { hostSurvBackdrop.classList.add('hidden'); hostSurvModal.classList.add('hidden'); }, 240);
+        };
+        openHostSurvBtn.addEventListener('click', openM);
+        if (closeHostSurvBtn) closeHostSurvBtn.addEventListener('click', closeM);
+        if (hostSurvBackdrop) hostSurvBackdrop.addEventListener('click', closeM);
+      }
+      const tc = { t1: '#0e9f88', t2: '#e87a1e', t3: '#1959c4' };
+      if (poolEl) {
+        poolEl.innerHTML = pool.length
+          ? pool.map((p) => `<span class="player-chip">${p.teamName ? `<span class="team-pill" style="background:${tc[p.teamId] || '#64748b'};">${p.teamName}</span>` : ''}${p.dept ? `<span class="dept-pill">${p.dept}</span>` : ''}<span>${p.nickname}</span></span>`).join('')
+          : '<span class="hint-text">目前沒有符合資格的倖存者</span>';
+      }
+      if (winEl) {
+        const ws = (currentData.survivor && currentData.survivor.winners) || (currentData.survivor && currentData.survivor.winner ? [currentData.survivor.winner] : []);
+        winEl.innerHTML = ws.length
+          ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者</div>` +
+            ws.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${tc[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
+          : '尚未抽出';
+      }
+    }
+    document.getElementById('btn-draw-survivor').addEventListener('click', () => {
+      const pool = getSurvivorPool();
+      if (!pool.length) { alert('所有符合資格的倖存者都已抽完！'); return; }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      const existing = (currentData.survivor && currentData.survivor.winners) || [];
+      const nextWinners = [...existing, picked];
+      roomRef.child('survivor').set({
+        pool,
+        lastWinner: picked,
+        winners: nextWinners,
+        at: serverNow(),
+      });
+    });
+    document.getElementById('btn-reset-survivor').addEventListener('click', () => {
+      roomRef.child('survivor').remove();
     });
     document.getElementById('btn-disconnect-all').addEventListener('click', () => {
       if (!confirm('確定要讓所有玩家一鍵斷開 Firebase 連線嗎？（活動結束時使用）')) return;
@@ -870,6 +988,7 @@
 
     roomRef.on('value', (snap) => {
       currentData = snap.val() || {};
+      if (typeof renderSurvivorHost === 'function') renderSurvivorHost();
       if (Array.isArray(currentData.hostGameOrder) && currentData.hostGameOrder.length === DEFAULT_GAME_ORDER.length && currentData.hostGameOrder.every((k) => GAME_META[k])) {
         gameOrder = currentData.hostGameOrder;
         localStorage.setItem(GAME_ORDER_KEY, JSON.stringify(gameOrder));
@@ -2087,6 +2206,37 @@
         rlglRef.set({ state: { status: 'waiting', light: 'green', endAt: 0 }, progress: null });
         roomRef.child('punishments/rlgl').remove();
       };
+      // 破冰賓果懲罰：取最後兩名（連線數最少 → 完成格數最少）
+      const bingoPunishBtn = document.getElementById('btn-punish-bingo');
+      if (bingoPunishBtn) {
+        bingoPunishBtn.onclick = () => {
+          const pMap = currentData.players || {};
+          const progMap = currentData.bingoProgress || {};
+          const allPlayers = Object.entries(pMap).map(([id, p]) => {
+            const pr = progMap[id] || {};
+            return {
+              id,
+              nickname: p.nickname || pr.nickname || '???',
+              dept: p.dept || pr.dept || '',
+              teamId: p.teamId || pr.teamId || '',
+              teamName: p.teamName || pr.teamName || '',
+              lines: pr.lines || 0,
+              checked: pr.checkedCount || pr.checked || 0,
+            };
+          });
+          if (!allPlayers.length) { alert('目前尚無玩家資料！'); return; }
+          allPlayers.sort((a, b) => (a.lines - b.lines) || (a.checked - b.checked));
+          const winners = allPlayers.slice(0, 2);
+          const loserText = winners.map((w) => [w.dept, w.nickname].filter(Boolean).join(' ')).join('、');
+          roomRef.child('punishments/bingo').set({
+            type: 'bingo_cocoon',
+            loserText,
+            winners,
+            punishment: '破繭而出（用臉衝破保鮮膜）',
+            at: serverNow(),
+          });
+        };
+      }
       document.getElementById('btn-punish-rlgl').onclick = () => {
         const pMap = currentData.players || {};
         const teamNamesRl = { t1: '圓形隊', t2: '三角隊', t3: '方形隊' };
@@ -2158,6 +2308,7 @@
         'mine-rank-modal-backdrop',
         'rlgl-rank-modal-backdrop',
         'players-modal-backdrop',
+        'host-surv-pool-backdrop',
       ];
       const syncScrollLock = () => {
         const anyOpen = backdropIds.some((id) => {

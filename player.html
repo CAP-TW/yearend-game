@@ -182,6 +182,8 @@
           <span id="bingo-my-rank-tag" style="font-size:0.78rem;font-weight:700;color:var(--muted);"></span>
         </div>
         <div id="bingo-player-top3" class="ranking-list"></div>
+        <button type="button" id="btn-reopen-bingo-punish" class="btn danger hidden" style="width: 100%; margin-top: 12px; padding: 10px 14px; font-size: 0.92rem;">查看懲罰結果</button>
+        <div id="bingo-swaps-list" class="ranking-list hidden" style="margin-top: 12px;"></div>
       </div>
 
       <!-- 階段：命運抽卡 -->
@@ -326,6 +328,35 @@
         <div id="rlgl-top5" class="ranking-list"></div>
         <button type="button" id="btn-reopen-rlgl-punish" class="btn danger hidden" style="width:100%;margin-top:12px;padding:10px 14px;font-size:0.92rem;">查看懲罰結果</button>
         <div id="rlgl-swaps-list" class="ranking-list hidden" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- 階段：倖存者抽獎 -->
+      <div id="phase-survivor" class="card center hidden">
+        <div class="badge" style="background: rgba(237, 27, 118, 0.12); color: #ed1b76; border-color: rgba(237, 27, 118, 0.35);">🏆 倖存者拉霸</div>
+        <h2 style="margin-top: 8px; margin-bottom: 4px;">保留命運交換卡的玩家</h2>
+        <div id="p-survivor-elig" style="margin: 12px 0; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 0.98rem;">確認資格中…</div>
+        <div id="p-survivor-slot-box" style="background: #111111; color: #ffffff; border-radius: 14px; padding: 16px 14px; margin-bottom: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px;">
+          <div id="p-survivor-slot-label" class="hidden"></div>
+          <div class="slot-window" id="p-slot-window">
+            <div class="slot-strip" id="p-slot-strip">
+              <div class="slot-item" style="font-size:1.05rem;color:#666;">等待開始抽獎</div>
+            </div>
+          </div>
+        </div>
+        <div id="p-survivor-winner" style="background: #fff5f8; border: 2px solid rgba(237,27,118,0.28); border-radius: 14px; padding: 14px 12px; font-size: 1rem; font-weight: 900; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 54px; justify-content: center; margin-bottom: 12px;">尚未抽出得獎者</div>
+        <button type="button" id="btn-open-survivor-pool" class="btn secondary" style="width: 100%; margin-bottom: 0;">
+          參與抽獎名單（<span id="p-survivor-count">0</span> 人）
+        </button>
+      </div>
+      <!-- 倖存者參與名單彈窗 -->
+      <div id="survivor-pool-modal" class="bingo-modal hidden">
+        <div class="bingo-modal-card" style="border: 3px solid #ed1b76; max-width: 360px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid rgba(163,67,71,0.14);margin-bottom:12px;">
+            <h3 style="margin:0;color:var(--accent);font-size:1.05rem;">參與抽獎名單</h3>
+            <button type="button" id="btn-close-survivor-pool" style="border:none;background:rgba(0,0,0,0.08);color:#333;width:30px;height:30px;border-radius:50%;font-size:1.2rem;line-height:1;cursor:pointer;">×</button>
+          </div>
+          <div id="p-survivor-pool" class="player-list" style="justify-content: center; max-height: 55vh; overflow-y: auto; -webkit-overflow-scrolling: touch;"></div>
+        </div>
       </div>
 
       <!-- 階段：結束畫面 -->
@@ -531,6 +562,7 @@
     const phaseMine = document.getElementById('phase-mine');
     const phaseBingo = document.getElementById('phase-bingo');
     const phaseEnded = document.getElementById('phase-ended');
+    const phaseSurvivor = document.getElementById('phase-survivor');
     const phaseRlgl = document.getElementById('phase-rlgl');
 
     // === 命運交換卡：右下角懸浮按鈕（隨機 ○ / △ / □） ===
@@ -1505,6 +1537,64 @@
       const rlglSwaps = punishments.rlgl && punishments.rlgl.swaps ? Object.values(punishments.rlgl.swaps) : [];
       const rlglKeeps = punishments.rlgl && punishments.rlgl.keeps ? Object.values(punishments.rlgl.keeps) : [];
       renderSwapsInto(rlglSwapsEl, rlglSwaps, rlglKeeps);
+      const bingoSwapsEl = document.getElementById('bingo-swaps-list');
+      const bingoSwaps = punishments.bingo && punishments.bingo.swaps ? Object.values(punishments.bingo.swaps) : [];
+      const bingoKeeps = punishments.bingo && punishments.bingo.keeps ? Object.values(punishments.bingo.keeps) : [];
+      renderSwapsInto(bingoSwapsEl, bingoSwaps, bingoKeeps);
+      const reopenBingoBtn = document.getElementById('btn-reopen-bingo-punish');
+      if (reopenBingoBtn) {
+        const hasBingoPunish = !!(punishments.bingo && punishments.bingo.at && punishments.bingo.punishment);
+        reopenBingoBtn.classList.toggle('hidden', !hasBingoPunish);
+        reopenBingoBtn.onclick = () => {
+          const ap = punishments.bingo;
+          if (!ap) return;
+          const badgeEl = document.getElementById('punish-modal-badge');
+          const poolEl = document.getElementById('punish-modal-pool');
+          badgeEl.textContent = '🎭 破繭而出';
+          if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+          const challengers = ap.winners || [];
+          const chipsHtml = challengers.map((p) => {
+            const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+            const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+            const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+            return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+          }).join('');
+          punishLoserEl.textContent = '';
+          punishResultEl.innerHTML = `
+            <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;">
+              <div style="font-size:1.15rem;font-weight:900;margin-bottom:10px;">用臉衝破保鮮膜</div>
+              <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:10px;">破冰賓果最後兩名懲罰</div>
+              <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;">${chipsHtml}</div>
+              <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者進行懲罰挑戰！</div>
+            </div>`;
+          const fateChoiceEl = document.getElementById('punish-fate-choice');
+          const fateTargetEl = document.getElementById('punish-fate-target');
+          const alreadyKept = !!(ap.keeps && ap.keeps[playerId]);
+          const alreadySwapped = !!(ap.swaps && ap.swaps[playerId]);
+          const amDrawn = challengers.some((w) => (w.id && w.id === playerId) || (myInfo && w.nickname === myInfo.nickname));
+          if (fateChoiceEl && myInfo && window.myFateCard && !window.myFateCard.used && amDrawn && !alreadyKept && !alreadySwapped) {
+            const targetLabel = [window.myFateCard.dept, window.myFateCard.nickname].filter(Boolean).join(' ');
+            fateTargetEl.textContent = `對象：${targetLabel}（使用後改由對方接受懲罰）`;
+            fateChoiceEl.classList.remove('hidden');
+            document.getElementById('btn-fate-use').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.update({
+                [`fateCards/${playerId}/used`]: true,
+                [`punishments/bingo/swaps/${playerId}`]: { from: myLabel, to: targetLabel, at: serverNow() },
+              });
+              fateChoiceEl.classList.add('hidden');
+            };
+            document.getElementById('btn-fate-keep').onclick = () => {
+              const myLabel = [myInfo.dept, myInfo.nickname].filter(Boolean).join(' ');
+              roomRef.child(`punishments/bingo/keeps/${playerId}`).set({ who: myLabel, at: serverNow() });
+              fateChoiceEl.classList.add('hidden');
+            };
+          } else if (fateChoiceEl) {
+            fateChoiceEl.classList.add('hidden');
+          }
+          punishModal.classList.remove('hidden');
+        };
+      }
       const reopenRlglBtn = document.getElementById('btn-reopen-rlgl-punish');
       if (reopenRlglBtn) {
         const hasRlglPunish = !!(punishments.rlgl && punishments.rlgl.at && punishments.rlgl.punishment);
@@ -1797,7 +1887,7 @@
 
           const maybeShowFateChoice = () => {
             if (!fateChoiceEl || !myInfo || !window.myFateCard || window.myFateCard.used) return;
-            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive' || activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure'
+            const amDrawn = activePunish.type === 'mine_lottery' || activePunish.type === 'blind10_overdrive' || activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure' || activePunish.type === 'bingo_cocoon'
               ? (activePunish.winners || []).some((w) => (w.id && w.id === playerId) || w.nickname === myInfo.nickname)
               : (activePunish.loserText || '').includes(myInfo.nickname);
             if (!amDrawn) return;
@@ -1827,7 +1917,26 @@
             };
           };
 
-          if (activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure') {
+          if (activePunish.type === 'bingo_cocoon') {
+            badgeEl.textContent = '🎭 破繭而出';
+            const challengers = activePunish.winners || [];
+            if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
+            const chipsHtml = challengers.map((p) => {
+              const teamBg = (typeof TEAM_COLORS !== 'undefined' && TEAM_COLORS[p.teamId]) || '#64748b';
+              const teamHtml = p.teamName ? `<span class="team-pill" style="background:${teamBg};">${p.teamName}</span>` : '';
+              const deptHtml = p.dept ? `<span class="dept-pill">${p.dept}</span>` : '';
+              return `<span class="player-chip" style="font-size:0.86rem;padding:4px 9px;">${teamHtml}${deptHtml}<span>${p.nickname || '???'}</span></span>`;
+            }).join('');
+            punishLoserEl.textContent = '';
+            punishResultEl.innerHTML = `
+              <div style="text-align:center;line-height:1.4;padding:4px 0;width:100%;">
+                <div style="font-size:1.15rem;font-weight:900;margin-bottom:10px;">用臉衝破保鮮膜</div>
+                <div style="font-size:0.95rem;font-weight:700;color:rgba(255,255,255,0.9);margin-bottom:10px;">破冰賓果最後兩名懲罰</div>
+                <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px;">${chipsHtml}</div>
+                <div style="font-size:0.86rem;color:rgba(255,255,255,0.88);font-weight:500;">請兩位挑戰者進行懲罰挑戰！</div>
+              </div>`;
+            maybeShowFateChoice();
+          } else if (activePunish.type === 'tug_acupressure' || activePunish.type === 'rlgl_acupressure') {
             badgeEl.textContent = '🦶 步步驚心';
             const challengers = activePunish.winners || [];
             if (poolEl) { poolEl.innerHTML = ''; poolEl.classList.add('hidden'); }
@@ -2015,6 +2124,106 @@
       phaseMine.classList.toggle('hidden', state.phase !== 'mine');
       phaseBingo.classList.toggle('hidden', state.phase !== 'bingo');
       phaseEnded.classList.toggle('hidden', state.phase !== 'ended');
+      if (phaseSurvivor) {
+        phaseSurvivor.classList.toggle('hidden', state.phase !== 'survivor');
+        if (state.phase === 'survivor') {
+          const fMap = data.fateCards || {};
+          const pool = players.filter((p) => fMap[p.id] && fMap[p.id].used !== true);
+          const cntEl = document.getElementById('p-survivor-count');
+          const poolEl = document.getElementById('p-survivor-pool');
+          const winEl = document.getElementById('p-survivor-winner');
+          const eligEl = document.getElementById('p-survivor-elig');
+          const isElig = !!(myInfo && fMap[myInfo.id] && fMap[myInfo.id].used !== true);
+          if (eligEl) {
+            if (isElig) {
+              eligEl.innerHTML = '<span class="fate-status-row"><span class="fate-status-dot active"></span>你具備資格</span>';
+              eligEl.style.cssText = 'margin:8px 0 12px;padding:0;font-weight:800;font-size:0.95rem;color:#15803d;background:none;border:none;';
+            } else {
+              eligEl.innerHTML = '<span class="fate-status-row"><span class="fate-status-dot used"></span>你不具備資格</span>';
+              eligEl.style.cssText = 'margin:8px 0 12px;padding:0;font-weight:700;font-size:0.9rem;color:#6b7280;background:none;border:none;';
+            }
+          }
+          const openPoolBtn = document.getElementById('btn-open-survivor-pool');
+          const closePoolBtn = document.getElementById('btn-close-survivor-pool');
+          const poolModal = document.getElementById('survivor-pool-modal');
+          if (openPoolBtn && poolModal && !openPoolBtn.dataset.bound) {
+            openPoolBtn.dataset.bound = '1';
+            openPoolBtn.addEventListener('click', () => {
+              const card = poolModal.querySelector('.bingo-modal-card');
+              if (card) { card.style.transition = 'transform 0.32s cubic-bezier(0.32,0.72,0,1), opacity 0.24s ease'; card.style.transform = 'scale(0.86) translateY(10px)'; card.style.opacity = '0'; }
+              poolModal.classList.remove('hidden');
+              requestAnimationFrame(() => {
+                if (card) { card.style.transform = 'scale(1) translateY(0)'; card.style.opacity = '1'; }
+              });
+            });
+            const closePoolSmooth = () => {
+              const card = poolModal.querySelector('.bingo-modal-card');
+              if (card) { card.style.transform = 'scale(0.88) translateY(8px)'; card.style.opacity = '0'; }
+              setTimeout(() => { poolModal.classList.add('hidden'); }, 240);
+            };
+            if (closePoolBtn) closePoolBtn.addEventListener('click', closePoolSmooth);
+            poolModal.addEventListener('click', (e) => { if (e.target === poolModal) closePoolSmooth(); });
+          }
+          if (cntEl) cntEl.textContent = pool.length;
+          if (poolEl) {
+            poolEl.innerHTML = pool.length
+              ? pool.map((p) => `<span class="player-chip">${p.teamName ? `<span class="team-pill" style="background:${TEAM_COLORS[p.teamId] || '#64748b'};">${p.teamName}</span>` : ''}${p.dept ? `<span class="dept-pill">${p.dept}</span>` : ''}<span>${p.nickname}</span></span>`).join('')
+              : '<span class="hint-text">目前沒有符合資格的倖存者</span>';
+          }
+          const surv = data.survivor || {};
+          const winners = surv.winners || (surv.winner ? [surv.winner] : []);
+          const lastW = surv.lastWinner || winners[winners.length - 1] || null;
+          const slotLabel = document.getElementById('p-survivor-slot-label');
+          const slotWin = document.getElementById('p-slot-window');
+          const slotStrip = document.getElementById('p-slot-strip');
+          const renderWinnersList = () => {
+            if (!winEl) return;
+            winEl.innerHTML = winners.length
+              ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者（已抽出 ${winners.length} 位）</div>` +
+                winners.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${TEAM_COLORS[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
+              : '<span style="color:#6b7280;font-size:0.9rem;font-weight:700;">尚未抽出得獎者</span>';
+          };
+          // 真實上下滾動拉霸輪盤動畫（減速煞車停在得獎者 + 彈跳揭示）
+          if (surv.at && lastW && window.__lastSurvivorAt !== surv.at && (serverNow() - surv.at) < 8000) {
+            window.__lastSurvivorAt = surv.at;
+            if (slotLabel) slotLabel.textContent = '🎰 拉霸抽獎中…';
+            if (slotWin) slotWin.classList.remove('slot-winner-pop');
+            const reelPool = (surv.pool && surv.pool.length) ? surv.pool : (pool.length ? pool : [lastW]);
+            const itemCount = 26;
+            const itemsHtml = [];
+            for (let i = 0; i < itemCount - 1; i++) {
+              const cand = reelPool[Math.floor(Math.random() * reelPool.length)];
+              itemsHtml.push(`<div class="slot-item">${cand.dept ? `<span class="dept-pill">${cand.dept}</span>` : ''}<span>${cand.nickname}</span></div>`);
+            }
+            itemsHtml.push(`<div class="slot-item" style="color:#ed1b76;">${lastW.dept ? `<span class="dept-pill">${lastW.dept}</span>` : ''}<span>${lastW.nickname}</span></div>`);
+            if (slotStrip) {
+              slotStrip.style.transition = 'none';
+              slotStrip.style.transform = 'translateY(0px)';
+              slotStrip.innerHTML = itemsHtml.join('');
+              const finalY = -(itemCount - 1) * 70;
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  slotStrip.style.transition = 'transform 2.8s cubic-bezier(0.12, 0.88, 0.22, 1)';
+                  slotStrip.style.transform = `translateY(${finalY}px)`;
+                });
+              });
+              setTimeout(() => {
+                if (slotLabel) slotLabel.textContent = '🎉 本輪得獎者';
+                if (slotWin) slotWin.classList.add('slot-winner-pop');
+                renderWinnersList();
+              }, 2850);
+            }
+          } else {
+            if (slotStrip && !winners.length) {
+              slotStrip.style.transition = 'none';
+              slotStrip.style.transform = 'translateY(0px)';
+              slotStrip.innerHTML = '<div class="slot-item" style="font-size:1.05rem;color:#666;">等待開始抽獎</div>';
+              if (slotLabel) slotLabel.textContent = '🎰 幸運拉霸';
+            }
+            renderWinnersList();
+          }
+        }
+      }
 
       // 大廳名單（依組別分組框起來）
       document.getElementById('lobby-count').textContent = players.length;

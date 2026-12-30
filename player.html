@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>參加者 - CAP 2027尾牙</title>
   <link rel="icon" type="image/png" href="./favicon.png" />
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261230" />
 </head>
 <body>
   <div class="container">
@@ -1494,14 +1494,14 @@
           ...swapsArr.map((sw) => ({
             kind: 'swap',
             at: sw.at || 0,
-            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./draw-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.6;word-break:break-word;white-space:normal;"><div>${formatDeptNick(sw.from)} 使用交換卡</div><div>→ 改由 ${formatDeptNick(sw.to)} 代替</div></div></div>`,
+            html: `<div style="display:flex;align-items:flex-start;gap:6px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;height:24px;"><img src="./draw-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.6;word-break:break-word;white-space:normal;"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">${formatDeptNick(sw.from)} <span>使用交換卡</span></div><div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:3px;"><span>→ 改由</span> ${formatDeptNick(sw.to)} <span>代替</span></div></div></div>`,
           })),
           ...keepsArr.map((kp) => ({
             kind: 'keep',
             at: kp.at || 0,
             html: el.id === 'punish-swaps-list'
-              ? `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.5;word-break:break-word;white-space:normal;">${formatDeptNick(kp.who)} 選擇保留交換卡</div></div>`
-              : `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.5;word-break:break-word;white-space:normal;"><div>${formatDeptNick(kp.who)}</div><div>選擇保留交換卡</div></div></div>`,
+              ? `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:5px;line-height:1.5;word-break:break-word;white-space:normal;">${formatDeptNick(kp.who)} <span>選擇保留交換卡</span></div></div>`
+              : `<div style="display:flex;align-items:center;gap:8px;text-align:left;width:100%;min-width:0;"><span style="flex:0 0 auto;display:inline-flex;align-items:center;"><img src="./keep-icon.svg" alt="" style="width:18px;height:18px;display:inline-block;" /></span><div style="flex:1;min-width:0;line-height:1.5;word-break:break-word;white-space:normal;"><div style="display:flex;align-items:center;flex-wrap:wrap;gap:5px;">${formatDeptNick(kp.who)}</div><div>選擇保留交換卡</div></div></div>`,
           })),
         ].sort((a, b) => a.at - b.at);
         if (merged.length > 0) {

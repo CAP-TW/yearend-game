@@ -335,12 +335,11 @@
     const GAME_ORDER_KEY = 'cap2027_host_game_order';
     const GAME_META = {
       blind10: '<img src="./blind10-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />盲按 10 秒',
-      tug: '<img src="./tug-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />狂點拔河',
       mine: '<span style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;background:url(\'./dalgona-whole.svg\') 0% 0%/400% 100% no-repeat;"></span>貪婪糖餅',
       bingo: '<img src="./bingo-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />破冰賓果',
       rlgl: '<img src="./rlgl-icon.svg" alt="" style="width:24px;height:24px;display:inline-block;vertical-align:middle;margin-right:4px;" />123 木頭人',
     };
-    const DEFAULT_GAME_ORDER = ['blind10', 'tug', 'mine', 'bingo', 'rlgl'];
+    const DEFAULT_GAME_ORDER = ['rlgl', 'blind10', 'mine', 'bingo'];
     let gameOrder = (() => {
       try {
         const saved = JSON.parse(localStorage.getItem(GAME_ORDER_KEY) || 'null');
@@ -908,18 +907,7 @@
 
         const actions = document.createElement('div');
         actions.className = 'btn-row';
-        actions.style.marginTop = '0';
-
-        const renameBtn = document.createElement('button');
-        renameBtn.className = 'btn secondary';
-        renameBtn.textContent = '改名';
-        renameBtn.addEventListener('click', () => {
-          const nextName = prompt(`修改「${team.name}」的名稱：`, team.name);
-          if (nextName && nextName.trim()) {
-            roomRef.child(`teams/${id}/name`).set(nextName.trim().slice(0, 16));
-          }
-        });
-        actions.appendChild(renameBtn);
+        actions.style.cssText = 'margin-top:0;width:100%;display:flex;gap:8px;flex-wrap:nowrap;';
 
         [
           { label: '-1', delta: -1, cls: 'btn secondary' },
@@ -928,6 +916,7 @@
         ].forEach(({ label, delta, cls }) => {
           const btn = document.createElement('button');
           btn.className = cls;
+          btn.style.cssText = 'flex:1;text-align:center;';
           btn.textContent = label;
           btn.addEventListener('click', () => {
             const nextScore = Math.max(0, (team.score || 0) + delta);

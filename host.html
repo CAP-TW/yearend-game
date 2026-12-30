@@ -809,7 +809,7 @@
         const renderHostWin = () => {
           winEl.innerHTML = ws.length
             ? `<div style="font-size:0.9rem;color:#ed1b76;letter-spacing:0.06em;">🏆 恭喜得獎者</div>` +
-              ws.map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${tc[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
+              ws.slice().reverse().map((w) => `<span class="player-chip" style="font-size:0.98rem;padding:6px 14px 6px 6px;">${w.teamName ? `<span class="team-pill" style="background:${tc[w.teamId] || '#64748b'};">${w.teamName}</span>` : ''}${w.dept ? `<span class="dept-pill">${w.dept}</span>` : ''}<strong>${w.nickname}</strong></span>`).join('')
             : '尚未抽出';
         };
         if (surv.at && lastW && window.__hostLastSurvAt !== surv.at && (Date.now() - surv.at) < 8000) {
